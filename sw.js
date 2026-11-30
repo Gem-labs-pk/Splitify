@@ -1,4 +1,4 @@
-const CACHE_NAME = 'splitify-v10-firebase-offline';
+const CACHE_NAME = 'splitify-v12-warm-pastel';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,9 @@ const LOCAL_ASSETS = [
 ];
 const CDN_ASSETS = [
   'https://cdn.tailwindcss.com',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+  'https://unpkg.com/lucide@latest',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+  'https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap'
 ];
 
 self.addEventListener('install', (event) => {
@@ -70,6 +72,9 @@ self.addEventListener('fetch', (event) => {
           (networkResponse.ok || networkResponse.type === 'opaque') &&
           (event.request.url.startsWith(self.location.origin) ||
             event.request.url.includes('cdn.tailwindcss.com') ||
+            event.request.url.includes('unpkg.com/lucide') ||
+            event.request.url.includes('fonts.googleapis.com') ||
+            event.request.url.includes('fonts.gstatic.com') ||
             event.request.url.includes('cdnjs.cloudflare.com'))
         ) {
           const clone = networkResponse.clone();

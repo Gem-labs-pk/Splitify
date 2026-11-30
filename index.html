@@ -1,259 +1,714 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#2563eb">
-    <title>Splitify</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#FAF8F5" id="themeColorMeta">
+    <title>Splitify — Shared Living Finance</title>
     <link rel="manifest" href="manifest.json">
-    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts: Plus Jakarta Sans for UI + JetBrains Mono for clean tabular numerals -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Minimal Feather/Lucide Line Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-    
+
+    <!-- Tailwind CSS with Soft Natural FinTech Palette -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        canvas: '#FAF8F5',
+                        card: '#FFFFFF',
+                        border: '#EFECE6',
+                        ink: {
+                            DEFAULT: '#1E1B18',
+                            secondary: '#57534E',
+                            muted: '#78716C',
+                            faint: '#A8A29E'
+                        },
+                        amber: {
+                            DEFAULT: '#F4B860',
+                            hover: '#EEA842',
+                            light: '#FEF7EC',
+                            border: '#F6D9AD'
+                        },
+                        sage: {
+                            DEFAULT: '#2E7D5B',
+                            light: '#EDF7F2',
+                            border: '#D3EFE1'
+                        },
+                        terracotta: {
+                            DEFAULT: '#C85A32',
+                            light: '#FDF2EE',
+                            border: '#F9DDD3'
+                        },
+                        bluepill: {
+                            DEFAULT: '#2563EB',
+                            light: '#EFF6FF',
+                            border: '#DBEAFE'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    },
+                    boxShadow: {
+                        'subtle': '0 2px 10px rgba(30, 27, 24, 0.04), 0 1px 3px rgba(30, 27, 24, 0.02)',
+                        'card': '0 8px 24px rgba(30, 27, 24, 0.06), 0 1px 4px rgba(30, 27, 24, 0.03)',
+                        'sheet': '0 -10px 40px rgba(30, 27, 24, 0.12)',
+                        'dock': '0 12px 36px rgba(30, 27, 24, 0.14), 0 2px 8px rgba(30, 27, 24, 0.06)'
+                    }
+                }
+            }
+        };
+    </script>
+
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: #FAF8F5;
+            color: #1E1B18;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .font-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum";
+        }
+
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
-        /* Safe Area Fixes */
-        .safe-pb, .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
-        .safe-top { padding-top: env(safe-area-inset-top); }
-        
-        .modal-overlay { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 50; }
-        .modal-overlay.active { opacity: 1; pointer-events: auto; }
-        .modal-content { transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-        .modal-overlay.active .modal-content { transform: translateY(0); }
-        
-        @media print { .no-print { display: none !important; } body { background-color: white; } }
+
+        .safe-pb { padding-bottom: max(env(safe-area-inset-bottom), 1.25rem); }
+        .safe-pt { padding-top: max(env(safe-area-inset-top), 1rem); }
+
+        .modal-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content-sheet {
+            transform: translateY(100%);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.active .modal-content-sheet {
+            transform: translateY(0);
+        }
+
+        .modal-content-center {
+            transform: scale(0.96);
+            opacity: 0;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+        }
+        .modal-overlay.active .modal-content-center {
+            transform: scale(1);
+            opacity: 1;
+        }
     </style>
 </head>
-<body class="h-screen flex flex-col text-slate-800 overflow-hidden bg-slate-50">
+<body class="h-full flex flex-col overflow-hidden bg-canvas text-ink">
 
-    <!-- HEADER -->
-    <div class="bg-blue-600 text-white p-6 pt-12 pb-10 rounded-b-[2.5rem] shadow-xl z-10 shrink-0 relative overflow-hidden no-print">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -mr-16 -mt-16"></div>
-        <div class="relative z-10">
-            <div class="flex justify-between items-center mb-6">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-md"><i class="fa-solid fa-wallet text-sm"></i></div>
-                    <div><h1 class="text-xl font-extrabold tracking-tight leading-none">Splitify</h1><p class="text-[10px] text-blue-200 font-medium leading-none mt-1" id="welcomeUser">Welcome</p></div>
-                </div>
-                <button onclick="openSettings()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition"><i class="fa-solid fa-gear text-sm"></i></button>
-            </div>
-
-            <!-- CARDS -->
-            <div class="grid grid-cols-2 gap-3 mb-4">
-                <div onclick="openAccountLedger('CASH')" class="bg-blue-700/50 p-4 rounded-2xl border border-blue-500/30 backdrop-blur-sm active:scale-95 transition cursor-pointer">
-                    <div class="flex justify-between items-start"><p class="text-blue-200 text-[10px] font-bold uppercase tracking-wider mb-1">Cash in Hand</p><i class="fa-solid fa-chevron-right text-[10px] text-blue-300"></i></div>
-                    <p class="text-2xl font-bold truncate" id="dispCash">0</p>
-                </div>
-                <div onclick="openAccountLedger('BANK')" class="bg-blue-700/50 p-4 rounded-2xl border border-blue-500/30 backdrop-blur-sm active:scale-95 transition cursor-pointer">
-                    <div class="flex justify-between items-start"><p class="text-blue-200 text-[10px] font-bold uppercase tracking-wider mb-1">Bank Account</p><i class="fa-solid fa-chevron-right text-[10px] text-blue-300"></i></div>
-                    <p class="text-2xl font-bold truncate" id="dispBank">0</p>
-                </div>
-            </div>
-
-            <div class="flex justify-between px-2 text-xs font-medium text-blue-100">
-                <div onclick="showWeekDetails()" class="cursor-pointer active:opacity-70 transition p-1 -ml-1 rounded hover:bg-blue-500/20">
-                    <span class="w-2 h-2 inline-block bg-white rounded-full mr-1"></span>Week Exp: <span id="dispWeek" class="text-white font-bold">0</span>
-                </div>
-                <div class="p-1">Get: <span id="dispRecv" class="text-white font-bold">0</span></div>
-                <div class="p-1">Give: <span id="dispPay" class="text-white font-bold">0</span></div>
-            </div>
-        </div>
+    <!-- OFFLINE TOAST BANNER (Only visible when offline) -->
+    <div id="offlineBanner" class="hidden bg-terracotta text-white px-4 py-1.5 text-xs font-semibold text-center z-50 shrink-0 flex items-center justify-center gap-1.5 shadow-sm">
+        <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i>
+        <span>You are currently offline. Changes are saved locally and will sync once reconnected.</span>
     </div>
 
-    <!-- MAIN CONTENT -->
-    <div class="flex-1 overflow-y-auto -mt-6 pt-8 pb-32 px-4 space-y-5 z-0 no-scrollbar no-print">
-        <!-- Friends Ledger -->
+    <!-- CLEAN TOP HEADER -->
+    <header class="px-5 pt-12 pb-3 shrink-0 flex items-center justify-between z-20 safe-pt border-b border-border bg-canvas/90 backdrop-blur-md">
         <div>
-            <div class="flex justify-between items-center px-1 mb-2">
-                <h2 class="font-bold text-slate-700 text-sm uppercase tracking-wide">Friends Ledger</h2>
-                <button onclick="openAllFriendsModal()" class="text-blue-600 text-xs font-bold bg-blue-50 px-3 py-1.5 rounded-full active:bg-blue-100 transition">View All</button>
+            <h1 class="text-lg font-bold text-ink tracking-tight flex items-center gap-1.5" id="headerGreeting">
+                <span>Hi</span>
+            </h1>
+            <p class="text-xs text-ink-muted font-medium" id="headerDate">Splitify Ledger</p>
+        </div>
+
+        <!-- Right: Profile Avatar Button -->
+        <button onclick="openProfileSheet()" class="flex items-center gap-2 p-1 rounded-full hover:bg-white active:scale-95 transition border border-transparent hover:border-border" title="Profile & Settings">
+            <div id="userAvatarContainer" class="w-10 h-10 rounded-full bg-white border border-border flex items-center justify-center overflow-hidden shadow-subtle">
+                <!-- SVG Avatar or IMG injected dynamically -->
+                <i data-lucide="user" class="w-5 h-5 text-ink-secondary"></i>
             </div>
-            <div class="bg-white rounded-2xl shadow-sm overflow-hidden divide-y divide-slate-50 min-h-[100px]" id="peopleList"></div>
+        </button>
+    </header>
+
+    <!-- MAIN SCROLLABLE VIEW (Home View) -->
+    <main id="homeView" class="flex-1 overflow-y-auto px-4 pt-4 pb-36 space-y-4 no-scrollbar">
+
+        <!-- UNIFIED BALANCE & WALLETS CARD -->
+        <section class="bg-card rounded-3xl p-5 border border-border shadow-subtle space-y-4">
+            <!-- Total Net Position -->
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Total Available Balance</span>
+                    <div class="flex items-baseline gap-1 mt-0.5">
+                        <span class="text-sm font-bold text-ink-muted">PKR</span>
+                        <p class="text-3xl font-extrabold font-num tracking-tight text-ink" id="dispTotalAvailable">0</p>
+                    </div>
+                </div>
+                <!-- Settle summary pill -->
+                <div class="text-right">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Net Ledger</span>
+                    <p class="text-sm font-bold font-num mt-0.5" id="dispNetBalance">0</p>
+                </div>
+            </div>
+
+            <!-- Wallets Split: Cash & Bank Pills -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div onclick="openAccountLedger('CASH')" class="bg-canvas hover:bg-stone-100 p-3.5 rounded-2xl border border-border cursor-pointer active:scale-[0.98] transition">
+                    <div class="flex items-center justify-between text-ink-muted text-[11px] font-semibold mb-1">
+                        <span class="flex items-center gap-1.5"><i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i> Cash</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-ink-faint"></i>
+                    </div>
+                    <p class="text-lg font-bold font-num text-ink truncate" id="dispCash">0</p>
+                </div>
+
+                <div onclick="openAccountLedger('BANK')" class="bg-canvas hover:bg-stone-100 p-3.5 rounded-2xl border border-border cursor-pointer active:scale-[0.98] transition">
+                    <div class="flex items-center justify-between text-ink-muted text-[11px] font-semibold mb-1">
+                        <span class="flex items-center gap-1.5"><i data-lucide="landmark" class="w-4 h-4 text-blue-600"></i> Bank</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-ink-faint"></i>
+                    </div>
+                    <p class="text-lg font-bold font-num text-ink truncate" id="dispBank">0</p>
+                </div>
+            </div>
+
+            <!-- Weekly Spending Progress -->
+            <div onclick="showWeekDetails()" class="pt-1 cursor-pointer group">
+                <div class="flex justify-between items-center text-xs mb-1.5">
+                    <span class="text-ink-secondary font-semibold flex items-center gap-1.5">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber"></i> Weekly Spend:
+                        <span class="font-bold font-num text-ink" id="dispWeek">0</span>
+                    </span>
+                    <span class="text-[11px] text-ink-muted group-hover:text-ink transition">
+                        Limit: <span class="font-bold font-num text-ink" id="dispWeekLimit">2,500</span> PKR
+                    </span>
+                </div>
+                <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+                    <div id="weekProgressBar" class="h-full bg-amber rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Get / Give Strip -->
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-border text-center text-xs">
+                <div class="p-2 bg-sage-light rounded-xl border border-sage-border flex items-center justify-between px-3">
+                    <span class="text-[11px] font-semibold text-sage flex items-center gap-1">
+                        <i data-lucide="arrow-down-left" class="w-3 h-3"></i> To Receive
+                    </span>
+                    <span class="font-bold font-num text-sage" id="dispRecv">0</span>
+                </div>
+                <div class="p-2 bg-terracotta-light rounded-xl border border-terracotta-border flex items-center justify-between px-3">
+                    <span class="text-[11px] font-semibold text-terracotta flex items-center gap-1">
+                        <i data-lucide="arrow-up-right" class="w-3 h-3"></i> To Pay
+                    </span>
+                    <span class="font-bold font-num text-terracotta" id="dispPay">0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- PEOPLE / BALANCES SECTION -->
+        <section class="space-y-2">
+            <div class="flex justify-between items-center px-1">
+                <div class="flex items-center gap-2">
+                    <h2 class="font-bold text-xs uppercase tracking-wider text-ink-muted">Friends & Balances</h2>
+                    <span id="friendsCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-border text-ink-secondary font-num">0</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openModal('addPerson')" class="text-xs font-semibold text-ink hover:text-amber flex items-center gap-1 py-1 px-2.5 rounded-lg bg-white border border-border active:scale-95 transition shadow-subtle">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Add
+                    </button>
+                    <button onclick="openAllFriendsModal()" class="text-xs font-semibold text-ink-secondary hover:text-ink">
+                        View All
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-card rounded-3xl border border-border divide-y divide-border shadow-subtle min-h-[90px] overflow-hidden" id="peopleList">
+                <!-- Injected dynamically -->
+            </div>
+        </section>
+
+        <!-- RECENT ACTIVITY PREVIEW -->
+        <section class="space-y-2">
+            <div class="flex justify-between items-center px-1">
+                <h2 class="font-bold text-xs uppercase tracking-wider text-ink-muted">Recent Activity</h2>
+                <button onclick="openActivityTab()" class="text-xs font-semibold text-ink hover:underline">
+                    See all
+                </button>
+            </div>
+            <div class="bg-card rounded-3xl border border-border divide-y divide-border shadow-subtle overflow-hidden" id="recentActivityList">
+                <!-- 3-4 recent items injected dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- FULL ACTIVITY JOURNAL VIEW (Toggleable Tab) -->
+    <main id="activityView" class="hidden flex-1 overflow-y-auto px-4 pt-4 pb-36 space-y-4 no-scrollbar">
+        <div class="flex items-center justify-between px-1">
+            <h2 class="text-base font-bold text-ink">Transaction History</h2>
+            <div class="flex items-center gap-1.5 bg-card border border-border rounded-xl p-1 text-xs">
+                <input type="text" id="activitySearchInput" oninput="filterActivityList()" placeholder="Search transactions..." class="bg-transparent px-2 py-1 text-xs outline-none text-ink w-36">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-ink-muted mr-1"></i>
+            </div>
         </div>
 
-        <!-- Attribution -->
-        <div class="text-center pb-4 pt-4">
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Created By</p>
-            <p class="text-xs font-bold text-blue-600 mt-1">Saqib Zahid <span class="text-slate-300 mx-1">&</span> Muzammil Mahmood <span class="text-slate-400 ml-1 font-normal opacity-50">v9.9</span></p>
+        <div class="bg-card rounded-3xl border border-border divide-y divide-border shadow-subtle overflow-hidden" id="fullHistoryList">
+            <!-- Full paginated list -->
+        </div>
+
+        <!-- History Pagination -->
+        <div class="flex justify-between items-center px-1">
+            <button onclick="changeHistoryPage(-1)" id="btnPrevHistory" class="px-4 py-2 rounded-xl bg-card border border-border text-xs font-bold text-ink disabled:opacity-40">Previous</button>
+            <span id="historyPageIndicator" class="text-xs font-semibold text-ink-muted font-num">Page 1</span>
+            <button onclick="changeHistoryPage(1)" id="btnNextHistory" class="px-4 py-2 rounded-xl bg-card border border-border text-xs font-bold text-ink disabled:opacity-40">Next</button>
+        </div>
+    </main>
+
+    <!-- FLOATING BOTTOM DOCK -->
+    <nav class="fixed bottom-5 left-4 right-4 z-30 pointer-events-none">
+        <div class="max-w-md mx-auto bg-card/95 backdrop-blur-xl px-4 py-2 rounded-full border border-border shadow-dock flex items-center justify-between pointer-events-auto">
+            <!-- Home -->
+            <button onclick="switchTab('home')" id="tabBtnHome" class="flex flex-col items-center py-1 px-3 rounded-full text-ink font-semibold transition active:scale-95 group">
+                <i data-lucide="home" class="w-5 h-5 text-amber"></i>
+                <span class="text-[10px] mt-0.5">Home</span>
+            </button>
+
+            <!-- Activity -->
+            <button onclick="switchTab('activity')" id="tabBtnActivity" class="flex flex-col items-center py-1 px-3 rounded-full text-ink-muted font-semibold transition active:scale-95 group">
+                <i data-lucide="activity" class="w-5 h-5 group-hover:text-ink"></i>
+                <span class="text-[10px] mt-0.5">Activity</span>
+            </button>
+
+            <!-- Center Primary Action: Add (+) -->
+            <button onclick="openAddActionSheet()" class="w-12 h-12 rounded-full bg-amber hover:bg-amber-hover text-ink flex items-center justify-center shadow-md active:scale-95 transition -mt-5 border-2 border-white" title="Add Transaction">
+                <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
+            </button>
+
+            <!-- Split Bill -->
+            <button onclick="openForm('split')" class="flex flex-col items-center py-1 px-3 rounded-full text-ink-muted font-semibold transition active:scale-95 group">
+                <i data-lucide="users" class="w-5 h-5 group-hover:text-ink"></i>
+                <span class="text-[10px] mt-0.5">Split</span>
+            </button>
+
+            <!-- AI Agent (Phase 3 slot) -->
+            <button onclick="openAiAgentSheet()" class="flex flex-col items-center py-1 px-3 rounded-full text-ink-muted font-semibold transition active:scale-95 group">
+                <i data-lucide="sparkles" class="w-5 h-5 text-amber"></i>
+                <span class="text-[10px] mt-0.5">AI</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODALS & BOTTOM SHEETS ==================== -->
+
+    <!-- ONBOARDING / GOOGLE SIGN-IN MODAL -->
+    <div id="modal-onboarding" class="modal-overlay active fixed inset-0 bg-ink/50 z-[90] flex items-center justify-center p-6">
+        <div class="modal-content-center bg-card w-full max-w-sm rounded-3xl p-7 text-center shadow-card border border-border">
+            <div class="w-14 h-14 bg-amber-light text-amber border border-amber-border rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="wallet-cards" class="w-7 h-7 text-ink"></i>
+            </div>
+            <h2 class="text-xl font-bold text-ink mb-1 tracking-tight">Welcome to Splitify</h2>
+            <p class="text-xs text-ink-muted mb-6 leading-relaxed">
+                Smart, offline-first personal expense tracking and roommate bill splitting.
+            </p>
+            <p id="authStatusMsg" class="text-xs text-ink-muted font-semibold mb-4">Checking session...</p>
+            <button id="btnGoogleSignIn" onclick="signInWithGoogle()" class="hidden w-full bg-amber hover:bg-amber-hover text-ink font-bold py-3.5 px-5 rounded-2xl shadow-subtle flex items-center justify-center gap-3 active:scale-95 transition border border-amber-border">
+                <i class="fa-brands fa-google text-base"></i>
+                <span class="text-sm">Sign in with Google</span>
+            </button>
         </div>
     </div>
 
-    <!-- BOTTOM BAR -->
-    <div class="fixed bottom-6 left-4 right-4 bg-white/90 backdrop-blur-xl p-2 rounded-[2rem] shadow-2xl border border-slate-200/50 flex justify-between items-center z-30 no-print">
-        <button onclick="openForm('expense')" class="flex-1 flex flex-col items-center py-2 rounded-[1.5rem] active:bg-slate-100 transition group">
-            <div class="w-10 h-10 rounded-full bg-red-50 text-red-500 flex items-center justify-center mb-1 group-active:scale-95 transition"><i class="fa-solid fa-receipt"></i></div>
-            <span class="text-[10px] font-bold text-slate-500">Expense</span>
-        </button>
-        <button onclick="openForm('split')" class="flex-1 flex flex-col items-center py-2 rounded-[1.5rem] active:bg-slate-100 transition group">
-            <div class="w-10 h-10 rounded-full bg-purple-50 text-purple-500 flex items-center justify-center mb-1 group-active:scale-95 transition"><i class="fa-solid fa-users-viewfinder"></i></div>
-            <span class="text-[10px] font-bold text-slate-500">Split</span>
-        </button>
-        <button onclick="openModal('menu')" class="flex-1 flex flex-col items-center py-2 rounded-[1.5rem] active:bg-slate-100 transition group">
-            <div class="w-10 h-10 rounded-full bg-slate-800 text-white flex items-center justify-center mb-1 shadow-lg shadow-slate-300 group-active:scale-95 transition"><i class="fa-solid fa-plus"></i></div>
-            <span class="text-[10px] font-bold text-slate-800">More</span>
-        </button>
+    <!-- QUICK ADD ACTION SHEET (Expense / Split / Transfer) -->
+    <div id="modal-add-sheet" class="modal-overlay fixed inset-0 bg-black/40 z-[60] flex flex-col justify-end" onclick="if(event.target===this) closeModal()">
+        <div class="modal-content-sheet bg-card w-full rounded-t-[32px] p-6 pb-safe shadow-sheet border-t border-border">
+            <div class="w-10 h-1 bg-stone-200 rounded-full mx-auto mb-4"></div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-3 px-1">Log Transaction</h3>
+            <div class="grid grid-cols-3 gap-2.5 mb-2">
+                <button onclick="closeModal(); openForm('expense')" class="p-4 bg-canvas hover:bg-stone-100 rounded-2xl border border-border flex flex-col items-center gap-2 active:scale-95 transition">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-light border border-amber-border flex items-center justify-center text-ink">
+                        <i data-lucide="receipt" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-bold text-xs text-ink">Expense</span>
+                </button>
+                <button onclick="closeModal(); openForm('split')" class="p-4 bg-canvas hover:bg-stone-100 rounded-2xl border border-border flex flex-col items-center gap-2 active:scale-95 transition">
+                    <div class="w-11 h-11 rounded-2xl bg-sage-light border border-sage-border flex items-center justify-center text-sage">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-bold text-xs text-ink">Split Bill</span>
+                </button>
+                <button onclick="closeModal(); openModal('menu')" class="p-4 bg-canvas hover:bg-stone-100 rounded-2xl border border-border flex flex-col items-center gap-2 active:scale-95 transition">
+                    <div class="w-11 h-11 rounded-2xl bg-bluepill-light border border-bluepill-border flex items-center justify-center text-bluepill">
+                        <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-bold text-xs text-ink">Transfer</span>
+                </button>
+            </div>
+        </div>
     </div>
 
-    <!-- MODALS -->
-    
-    <!-- ONBOARDING / GOOGLE SIGN-IN -->
-    <div id="modal-onboarding" class="modal-overlay active fixed inset-0 bg-blue-600 z-[90] flex flex-col items-center justify-center p-8 text-white text-center">
-        <div class="w-20 h-20 bg-white/20 rounded-3xl flex items-center justify-center mb-6 backdrop-blur-xl shadow-xl"><i class="fa-solid fa-wallet text-4xl"></i></div>
-        <h2 class="text-3xl font-extrabold mb-2">Welcome to Splitify</h2>
-        <p class="text-blue-100 mb-8 max-w-xs">Your smart finance ledger.</p>
-        <p id="authStatusMsg" class="text-sm text-blue-100 font-medium mb-6">Checking session...</p>
-        <button id="btnGoogleSignIn" onclick="signInWithGoogle()" class="hidden w-full max-w-xs bg-white text-slate-800 font-bold py-4 px-6 rounded-xl shadow-lg flex items-center justify-center gap-3 active:scale-95 transition">
-            <i class="fa-brands fa-google text-blue-600 text-lg"></i>
-            <span>Sign in with Google</span>
-        </button>
-    </div>
-
-    <!-- FORM MODAL -->
-    <div id="modal-form" class="modal-overlay fixed inset-0 bg-black/60 flex flex-col justify-end backdrop-blur-sm">
-        <div class="modal-content bg-white w-full rounded-t-[2rem] h-[95vh] flex flex-col shadow-2xl">
-            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 rounded-t-[2rem]">
-                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-500"><i class="fa-solid fa-times"></i></button>
-                <h3 id="formTitle" class="font-bold text-lg text-slate-800">Transaction</h3>
+    <!-- MAIN TRANSACTION FORM BOTTOM SHEET (With 4-Column Category Grid) -->
+    <div id="modal-form" class="modal-overlay fixed inset-0 bg-black/40 z-[60] flex flex-col justify-end" onclick="if(event.target===this) closeModal()">
+        <div class="modal-content-sheet bg-card w-full rounded-t-[32px] max-h-[92dvh] flex flex-col shadow-sheet border-t border-border">
+            <div class="p-4 border-b border-border flex justify-between items-center bg-canvas/60 rounded-t-[32px]">
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center text-ink-muted">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <h3 id="formTitle" class="font-bold text-sm text-ink">Transaction</h3>
                 <div class="w-8"></div>
             </div>
-            <div id="formContent" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
-            <div class="p-6 border-t border-slate-100 bg-white pb-safe">
-                <button onclick="submitForm()" class="w-full bg-blue-600 text-white font-bold text-lg py-4 rounded-2xl shadow-lg active:scale-[0.98] transition">Confirm</button>
+
+            <div id="formContent" class="flex-1 overflow-y-auto p-5 space-y-4">
+                <!-- Injected dynamically with category grid picker -->
+            </div>
+
+            <div class="p-4 border-t border-border bg-card safe-pb">
+                <button onclick="submitForm()" class="w-full bg-amber hover:bg-amber-hover text-ink font-bold text-sm py-3.5 rounded-2xl active:scale-[0.98] transition shadow-subtle border border-amber-border">
+                    Confirm Transaction
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- SETTINGS & OTHER MODALS -->
-    <div id="modal-settings" class="modal-overlay fixed inset-0 bg-black/60 z-[70] flex items-center justify-center px-6 backdrop-blur-sm"><div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto"><h3 class="font-bold text-xl mb-1 text-slate-800">Settings</h3><p id="settingsUserEmail" class="text-xs text-slate-400 font-medium mb-5 truncate"></p><div class="space-y-3"><button onclick="changeName()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-id-card text-blue-500"></i> Change Name</button><button onclick="openEditFriends()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-user-group text-purple-500"></i> Edit Friends</button><button onclick="downloadData()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-download text-slate-500"></i> Backup Data</button><label class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition cursor-pointer"><i class="fa-solid fa-upload text-slate-500"></i> Restore Data<input type="file" class="hidden" onchange="importData(this)" accept=".json"></label><button onclick="showResetOptions()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-calendar-week text-orange-500"></i> Start New Week</button><button onclick="signOutUser()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-right-from-bracket text-slate-500"></i> Sign Out</button><button onclick="resetApp()" class="w-full p-4 bg-red-50 rounded-xl font-bold text-red-600 flex items-center gap-3 hover:bg-red-100 transition mt-4"><i class="fa-solid fa-trash"></i> Reset All Data</button></div><button onclick="closeModal()" class="w-full py-4 mt-4 text-slate-400 font-bold">Close</button></div></div>
-    
-    <!-- MENU MODAL -->
-    <div id="modal-menu" class="modal-overlay fixed inset-0 bg-black/60 flex flex-col justify-end backdrop-blur-sm" onclick="if(event.target===this) closeModal()">
-        <div class="modal-content bg-white w-full rounded-t-[2rem] p-6 pb-safe shadow-2xl">
-            <div class="w-12 h-1 bg-slate-200 rounded-full mx-auto mb-6"></div>
-            <div class="grid grid-cols-2 gap-4 mb-4">
-                <button onclick="openForm('cash_transfer')" class="p-5 bg-emerald-50 rounded-2xl border border-emerald-100 flex flex-col items-center gap-3 active:scale-95 transition">
-                    <i class="fa-solid fa-money-bill-transfer text-2xl text-emerald-600"></i>
-                    <span class="font-bold text-emerald-800 text-[10px] uppercase tracking-wide">Cash Transfer</span>
+    <!-- TRANSFERS & SETTLE ACTIONS SHEET -->
+    <div id="modal-menu" class="modal-overlay fixed inset-0 bg-black/40 z-[60] flex flex-col justify-end" onclick="if(event.target===this) closeModal()">
+        <div class="modal-content-sheet bg-card w-full rounded-t-[32px] p-6 pb-safe shadow-sheet border-t border-border">
+            <div class="w-10 h-1 bg-stone-200 rounded-full mx-auto mb-4"></div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-ink-muted mb-3 px-1">Account Transfers & Settle</h4>
+            <div class="grid grid-cols-2 gap-3 mb-2">
+                <button onclick="closeModal(); openForm('cash_transfer')" class="p-3.5 bg-canvas hover:bg-stone-100 rounded-2xl border border-border flex items-center gap-3 active:scale-95 transition text-left">
+                    <div class="w-9 h-9 rounded-xl bg-white border border-border flex items-center justify-center text-emerald-600 shrink-0">
+                        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-xs text-ink">Cash Transfer</p>
+                        <p class="text-[10px] text-ink-muted">Deposit / Withdraw</p>
+                    </div>
                 </button>
-                <button onclick="openForm('bank_transfer')" class="p-5 bg-blue-50 rounded-2xl border border-blue-100 flex flex-col items-center gap-3 active:scale-95 transition">
-                    <i class="fa-solid fa-building-columns text-2xl text-blue-600"></i>
-                    <span class="font-bold text-blue-800 text-[10px] uppercase tracking-wide">Bank Transfer</span>
+
+                <button onclick="closeModal(); openForm('bank_transfer')" class="p-3.5 bg-canvas hover:bg-stone-100 rounded-2xl border border-border flex items-center gap-3 active:scale-95 transition text-left">
+                    <div class="w-9 h-9 rounded-xl bg-white border border-border flex items-center justify-center text-blue-600 shrink-0">
+                        <i data-lucide="landmark" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-xs text-ink">Bank Transfer</p>
+                        <p class="text-[10px] text-ink-muted">Sent / Received</p>
+                    </div>
                 </button>
-                <button onclick="openForm('paid_for')" class="p-5 bg-orange-50 rounded-2xl border border-orange-100 flex flex-col items-center gap-3 active:scale-95 transition">
-                    <i class="fa-solid fa-hand-holding-dollar text-2xl text-orange-600"></i>
-                    <span class="font-bold text-orange-800 text-[10px] uppercase tracking-wide">Paid For</span>
+
+                <button onclick="closeModal(); openForm('paid_for')" class="p-3.5 bg-canvas hover:bg-stone-100 rounded-2xl border border-border flex items-center gap-3 active:scale-95 transition text-left">
+                    <div class="w-9 h-9 rounded-xl bg-white border border-border flex items-center justify-center text-terracotta shrink-0">
+                        <i data-lucide="hand-coins" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-xs text-ink">I Paid For</p>
+                        <p class="text-[10px] text-ink-muted">Friend owes you</p>
+                    </div>
                 </button>
-                <button onclick="openForm('paid_by')" class="p-5 bg-teal-50 rounded-2xl border border-teal-100 flex flex-col items-center gap-3 active:scale-95 transition">
-                    <i class="fa-solid fa-hand-holding-hand text-2xl text-teal-600"></i>
-                    <span class="font-bold text-teal-800 text-[10px] uppercase tracking-wide">Paid By</span>
-                </button>
-                <button onclick="showAllHistory()" class="col-span-2 p-5 bg-indigo-50 rounded-2xl border border-indigo-100 flex items-center justify-center gap-4 active:scale-95 transition">
-                    <i class="fa-solid fa-clock-rotate-left text-2xl text-indigo-600"></i>
-                    <span class="font-bold text-indigo-800 text-[10px] uppercase tracking-wide">Transaction History</span>
+
+                <button onclick="closeModal(); openForm('paid_by')" class="p-3.5 bg-canvas hover:bg-stone-100 rounded-2xl border border-border flex items-center gap-3 active:scale-95 transition text-left">
+                    <div class="w-9 h-9 rounded-xl bg-white border border-border flex items-center justify-center text-sage shrink-0">
+                        <i data-lucide="coins" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-xs text-ink">Friend Paid</p>
+                        <p class="text-[10px] text-ink-muted">You owe them</p>
+                    </div>
                 </button>
             </div>
         </div>
     </div>
-    
-    <!-- LEDGERS (Manage Friends) -->
-    <div id="modal-edit-friends" class="modal-overlay fixed inset-0 bg-white flex flex-col z-[60]"><div class="p-4 border-b flex justify-between items-center bg-white safe-top"><button onclick="closeModal()" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-arrow-left"></i></button><h3 class="font-bold text-lg">Manage Friends</h3><div class="w-10"></div></div><div class="p-4 bg-white border-b"><button onclick="openModal('addPerson')" class="w-full py-3 bg-blue-50 text-blue-600 font-bold rounded-xl border border-blue-100">+ Add New Friend</button></div><div class="flex-1 overflow-y-auto bg-slate-50 p-4" id="editFriendsList"></div></div>
-    
-    <!-- ACCOUNT LEDGER (Cash/Bank) - 3 COLUMN LAYOUT -->
-    <div id="modal-account-ledger" class="modal-overlay fixed inset-0 bg-white z-[60] flex flex-col">
-        <div class="p-4 border-b flex justify-between items-center bg-white safe-top">
-            <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-arrow-left"></i></button>
-            <h3 id="accLedgerTitle" class="font-bold text-lg">Account Ledger</h3>
-            <div class="w-10"></div>
+
+    <!-- PROFILE & USER SETTINGS SHEET (Full Profile Picture Compression, Name, WhatsApp) -->
+    <div id="modal-profile" class="modal-overlay fixed inset-0 bg-black/40 z-[70] flex flex-col justify-end" onclick="if(event.target===this) closeModal()">
+        <div class="modal-content-sheet bg-card w-full rounded-t-[32px] max-h-[90dvh] flex flex-col shadow-sheet border-t border-border">
+            <div class="p-4 border-b border-border flex justify-between items-center bg-canvas/60 rounded-t-[32px]">
+                <h3 class="font-bold text-sm text-ink">Profile & Settings</h3>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center text-ink-muted">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 space-y-4">
+                <!-- Avatar & Image Upload -->
+                <div class="flex items-center gap-4 p-4 bg-canvas rounded-2xl border border-border">
+                    <div id="sheetAvatarPreview" class="w-16 h-16 rounded-full bg-white border border-border flex items-center justify-center overflow-hidden shrink-0 shadow-subtle">
+                        <i data-lucide="user" class="w-8 h-8 text-ink-secondary"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-xs font-bold text-ink">Profile Picture</p>
+                        <p class="text-[11px] text-ink-muted">Resized client-side for zero storage cost</p>
+                        <div class="flex gap-2 pt-1">
+                            <label class="px-2.5 py-1 bg-white border border-border rounded-lg text-xs font-semibold text-ink cursor-pointer hover:bg-stone-50 transition">
+                                Choose Photo
+                                <input type="file" id="avatarFileInput" accept="image/*" class="hidden" onchange="handleAvatarUpload(this)">
+                            </label>
+                            <button onclick="removeProfilePhoto()" class="px-2 py-1 text-xs font-semibold text-terracotta hover:underline">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Display Name -->
+                <div>
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-ink-muted ml-1">Display Name</label>
+                    <div class="flex gap-2 mt-1">
+                        <input type="text" id="profileNameInput" class="flex-1 p-3 bg-canvas border border-border rounded-xl text-xs font-bold outline-none focus:border-amber text-ink" placeholder="Your Name">
+                        <button onclick="saveProfileName()" class="px-3.5 py-2 bg-amber hover:bg-amber-hover text-ink font-bold text-xs rounded-xl active:scale-95 transition border border-amber-border">Save</button>
+                    </div>
+                </div>
+
+                <!-- WhatsApp Phone Number (For 1-tap reminders) -->
+                <div>
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-ink-muted ml-1">WhatsApp Number (Optional)</label>
+                    <p class="text-[11px] text-ink-faint ml-1 mb-1">Allows friends to send instant payment reminders via wa.me</p>
+                    <div class="flex gap-2">
+                        <input type="tel" id="profileWhatsappInput" class="flex-1 p-3 bg-canvas border border-border rounded-xl text-xs font-semibold outline-none focus:border-amber text-ink" placeholder="+92 300 1234567">
+                        <button onclick="saveProfileWhatsapp()" class="px-3.5 py-2 bg-amber hover:bg-amber-hover text-ink font-bold text-xs rounded-xl active:scale-95 transition border border-amber-border">Save</button>
+                    </div>
+                </div>
+
+                <!-- General App Settings -->
+                <div class="pt-2 border-t border-border space-y-2">
+                    <button onclick="setWeeklyBudgetLimit()" class="w-full p-3 bg-canvas hover:bg-stone-100 rounded-xl text-xs font-semibold text-ink flex items-center justify-between border border-border transition">
+                        <span class="flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-amber"></i> Weekly Budget Limit</span>
+                        <span class="font-num font-bold" id="sheetLimitDisplay">2,500 PKR</span>
+                    </button>
+
+                    <button onclick="openEditFriends()" class="w-full p-3 bg-canvas hover:bg-stone-100 rounded-xl text-xs font-semibold text-ink flex items-center justify-between border border-border transition">
+                        <span class="flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-bluepill"></i> Manage & Link Friends (Gmail)</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-ink-faint"></i>
+                    </button>
+
+                    <button onclick="downloadData()" class="w-full p-3 bg-canvas hover:bg-stone-100 rounded-xl text-xs font-semibold text-ink flex items-center justify-between border border-border transition">
+                        <span class="flex items-center gap-2"><i data-lucide="download" class="w-4 h-4 text-ink-muted"></i> Backup Ledger (JSON)</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-ink-faint"></i>
+                    </button>
+
+                    <label class="w-full p-3 bg-canvas hover:bg-stone-100 rounded-xl text-xs font-semibold text-ink flex items-center justify-between border border-border transition cursor-pointer">
+                        <span class="flex items-center gap-2"><i data-lucide="upload" class="w-4 h-4 text-ink-muted"></i> Restore Ledger (JSON)</span>
+                        <input type="file" class="hidden" onchange="importData(this)" accept=".json">
+                    </label>
+
+                    <button onclick="showResetOptions()" class="w-full p-3 bg-canvas hover:bg-stone-100 rounded-xl text-xs font-semibold text-ink flex items-center justify-between border border-border transition">
+                        <span class="flex items-center gap-2"><i data-lucide="rotate-ccw" class="w-4 h-4 text-amber"></i> Start New Week</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-ink-faint"></i>
+                    </button>
+
+                    <button onclick="signOutUser()" class="w-full p-3 bg-canvas hover:bg-stone-100 rounded-xl text-xs font-semibold text-ink-muted flex items-center justify-between border border-border transition">
+                        <span class="flex items-center gap-2"><i data-lucide="log-out" class="w-4 h-4"></i> Sign Out</span>
+                        <span class="text-[11px]" id="sheetUserEmail"></span>
+                    </button>
+
+                    <button onclick="resetApp()" class="w-full p-3 bg-terracotta-light hover:bg-terracotta-border rounded-xl text-xs font-semibold text-terracotta flex items-center gap-2 border border-terracotta-border transition mt-2">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> Reset All Cloud Data
+                    </button>
+                </div>
+            </div>
         </div>
-        <div id="accLedgerHeader" class="p-6 bg-blue-600 text-white">
-            <p class="text-blue-200 text-xs font-bold uppercase tracking-wider">Current Balance</p>
-            <p class="text-3xl font-extrabold mt-1" id="accLedgerBalance">0</p>
+    </div>
+
+    <!-- AI AGENT SHEET (Phase 3 Minimalist Slot) -->
+    <div id="modal-ai-sheet" class="modal-overlay fixed inset-0 bg-black/40 z-[70] flex flex-col justify-end" onclick="if(event.target===this) closeModal()">
+        <div class="modal-content-sheet bg-card w-full rounded-t-[32px] p-6 pb-safe shadow-sheet border-t border-border">
+            <div class="w-10 h-1 bg-stone-200 rounded-full mx-auto mb-4"></div>
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-2xl bg-amber-light border border-amber-border flex items-center justify-center text-ink">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm text-ink">Splitify Assistant</h3>
+                        <p class="text-[11px] text-ink-muted">Natural language expense logging</p>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-canvas border border-border flex items-center justify-center text-ink-muted">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-3 bg-canvas rounded-2xl border border-border mb-4 text-xs space-y-2">
+                <p class="font-semibold text-ink-secondary">Supported natural language queries:</p>
+                <div class="space-y-1.5 text-[11px] text-ink-muted">
+                    <div class="p-2 bg-white rounded-lg border border-border">
+                        "Split $45 dinner with Alex"
+                    </div>
+                    <div class="p-2 bg-white rounded-lg border border-border">
+                        "Paid $25 groceries from Cash"
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 bg-canvas p-1.5 rounded-2xl border border-border">
+                <input type="text" placeholder="Type an expense or split command..." class="flex-1 bg-transparent px-3 py-2 text-xs font-medium outline-none text-ink placeholder-ink-faint">
+                <button class="w-9 h-9 rounded-xl bg-amber hover:bg-amber-hover text-ink flex items-center justify-center active:scale-95 transition shadow-subtle">
+                    <i data-lucide="mic" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MANAGE FRIENDS & GMAIL LINK MODAL -->
+    <div id="modal-edit-friends" class="modal-overlay fixed inset-0 bg-white flex flex-col z-[60]">
+        <div class="p-4 border-b border-border flex justify-between items-center bg-white safe-pt">
+            <button onclick="closeModal()" class="w-9 h-9 rounded-2xl bg-canvas border border-border flex items-center justify-center text-ink">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <h3 class="font-bold text-sm text-ink">Manage Friends & Gmail</h3>
+            <div class="w-9"></div>
+        </div>
+        <div class="p-4 bg-white border-b border-border">
+            <button onclick="openModal('addPerson')" class="w-full py-2.5 bg-amber hover:bg-amber-hover text-ink font-bold text-xs rounded-xl border border-amber-border flex items-center justify-center gap-1.5 active:scale-95 transition shadow-subtle">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add Friend
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto bg-canvas p-4 space-y-2.5" id="editFriendsList"></div>
+    </div>
+
+    <!-- ADD FRIEND MODAL -->
+    <div id="modal-addPerson" class="modal-overlay fixed inset-0 bg-black/40 z-[80] flex items-center justify-center px-6">
+        <div class="modal-content-center bg-card w-full max-w-sm rounded-3xl p-6 shadow-card border border-border">
+            <h3 class="font-bold text-base mb-1 text-ink">Add Friend</h3>
+            <p class="text-xs text-ink-muted mb-4">Enter their name to track shared expenses and balances.</p>
+            <input type="text" id="newPersonName" class="w-full p-3 bg-canvas border border-border rounded-xl font-bold text-sm outline-none focus:border-amber mb-4 text-ink" placeholder="Name">
+            <div class="flex gap-2">
+                <button onclick="closeModal()" class="flex-1 py-2.5 text-ink-muted font-bold text-xs rounded-xl hover:bg-canvas">Cancel</button>
+                <button onclick="addPerson()" class="flex-1 bg-amber hover:bg-amber-hover text-ink font-bold text-xs py-2.5 rounded-xl shadow-subtle active:scale-95 transition border border-amber-border">Add Friend</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACCOUNT LEDGER (Cash / Bank) - 3 Column Layout -->
+    <div id="modal-account-ledger" class="modal-overlay fixed inset-0 bg-white z-[60] flex flex-col">
+        <div class="p-4 border-b border-border flex justify-between items-center bg-white safe-pt">
+            <button onclick="closeModal()" class="w-9 h-9 rounded-2xl bg-canvas border border-border flex items-center justify-center text-ink">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <h3 id="accLedgerTitle" class="font-bold text-sm text-ink">Account Ledger</h3>
+            <div class="w-9"></div>
+        </div>
+        <div id="accLedgerHeader" class="p-5 bg-canvas border-b border-border">
+            <p class="text-ink-muted text-[10px] font-bold uppercase tracking-wider">Account Balance</p>
+            <p class="text-3xl font-extrabold font-num mt-1 text-ink" id="accLedgerBalance">0</p>
         </div>
         <!-- Headers -->
-        <div class="grid grid-cols-[1fr_auto_auto] gap-2 px-4 py-2 bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+        <div class="grid grid-cols-[1fr_auto_auto] gap-2 px-4 py-2.5 bg-canvas border-b border-border text-[10px] font-bold text-ink-muted uppercase tracking-wider">
             <div>Detail</div>
             <div class="w-20 text-right">Amount</div>
             <div class="w-20 text-right">Balance</div>
         </div>
-        <div class="flex-1 overflow-y-auto bg-white p-0" id="accLedgerList"></div>
+        <div class="flex-1 overflow-y-auto bg-card p-0" id="accLedgerList"></div>
         <!-- Pagination -->
-        <div class="p-4 border-t bg-white safe-pb flex gap-4 justify-between items-center">
-            <button onclick="changeLedgerPage(-1)" id="btnPrevLedger" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-500 font-bold disabled:opacity-50 disabled:cursor-not-allowed">Prev</button>
-            <span id="ledgerPageIndicator" class="text-xs font-bold text-slate-400 uppercase tracking-widest">Page 1</span>
-            <button onclick="changeLedgerPage(1)" id="btnNextLedger" class="px-4 py-2 rounded-lg bg-blue-50 text-blue-600 font-bold disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+        <div class="p-4 border-t border-border bg-white safe-pb flex gap-4 justify-between items-center">
+            <button onclick="changeLedgerPage(-1)" id="btnPrevLedger" class="px-4 py-2 rounded-xl bg-canvas border border-border text-ink font-bold text-xs disabled:opacity-40">Previous</button>
+            <span id="ledgerPageIndicator" class="text-[10px] font-bold text-ink-muted uppercase tracking-widest font-num">Page 1</span>
+            <button onclick="changeLedgerPage(1)" id="btnNextLedger" class="px-4 py-2 rounded-xl bg-amber text-ink font-bold text-xs disabled:opacity-40 border border-amber-border">Next</button>
         </div>
     </div>
 
-    <div id="modal-all-friends" class="modal-overlay fixed inset-0 bg-white z-[60] flex flex-col"><div class="p-4 border-b flex justify-between items-center bg-white safe-top"><button onclick="closeModal()" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-arrow-left"></i></button><h3 class="font-bold text-lg">All Friends</h3><div class="w-10"></div></div><div class="flex-1 overflow-y-auto bg-slate-50 p-4 space-y-2" id="allFriendsList"></div></div>
-    
-    <!-- HISTORY MODAL - LIST WITH TRASH ICON -->
-    <div id="modal-history" class="modal-overlay fixed inset-0 bg-white z-[60] flex flex-col">
-        <div class="p-4 border-b flex justify-between items-center bg-white safe-top">
-            <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-arrow-left"></i></button>
-            <h3 class="font-bold text-lg">All Transactions</h3>
-            <div class="w-10"></div>
+    <!-- ALL FRIENDS MODAL -->
+    <div id="modal-all-friends" class="modal-overlay fixed inset-0 bg-white z-[60] flex flex-col">
+        <div class="p-4 border-b border-border flex justify-between items-center bg-white safe-pt">
+            <button onclick="closeModal()" class="w-9 h-9 rounded-2xl bg-canvas border border-border flex items-center justify-center text-ink">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <h3 class="font-bold text-sm text-ink">All Friends</h3>
+            <div class="w-9"></div>
         </div>
-        <div class="flex-1 overflow-y-auto bg-slate-50 p-4" id="fullHistoryList"></div>
-        <div class="p-4 border-t bg-white safe-pb flex gap-4 justify-between items-center">
-            <button onclick="changeHistoryPage(-1)" id="btnPrevHistory" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-500 font-bold disabled:opacity-50 disabled:cursor-not-allowed">Prev</button>
-            <span id="historyPageIndicator" class="text-xs font-bold text-slate-400 uppercase tracking-widest">Page 1</span>
-            <button onclick="changeHistoryPage(1)" id="btnNextHistory" class="px-4 py-2 rounded-lg bg-blue-50 text-blue-600 font-bold disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+        <div class="flex-1 overflow-y-auto bg-canvas p-4 space-y-2.5" id="allFriendsList"></div>
+    </div>
+
+    <!-- INDIVIDUAL FRIEND LEDGER (With WhatsApp 1-Tap Remind) -->
+    <div id="modal-ledger" class="modal-overlay fixed inset-0 bg-white z-[60] flex flex-col">
+        <div class="p-4 border-b border-border flex justify-between items-center bg-white safe-pt">
+            <button onclick="closeModal()" class="w-9 h-9 rounded-2xl bg-canvas border border-border flex items-center justify-center text-ink">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <h3 id="ledgerName" class="font-bold text-sm text-ink">Details</h3>
+            <!-- Optional WhatsApp reminder icon if friend has whatsapp -->
+            <div id="ledgerHeaderActions"></div>
+        </div>
+        <!-- Headers -->
+        <div class="grid grid-cols-[1fr_auto_auto] gap-2 px-4 py-2 bg-canvas border-b border-border text-[10px] font-bold text-ink-muted uppercase tracking-wider">
+            <div>Detail</div>
+            <div class="w-20 text-right">Amount</div>
+            <div class="w-20 text-right">Balance</div>
+        </div>
+        <div class="flex-1 overflow-y-auto bg-card p-0" id="ledgerList"></div>
+        <div class="p-4 border-t border-border bg-white safe-pb">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-ink-muted font-bold text-xs uppercase tracking-wide">Net Balance</span>
+                <span id="ledgerTotal" class="text-2xl font-extrabold font-num text-ink">0</span>
+            </div>
+            <!-- Quick Settle Buttons -->
+            <div class="grid grid-cols-2 gap-2 mb-2">
+                <button onclick="quickSettleFriend('PAID_BY')" class="py-2.5 px-3 bg-sage-light text-sage font-bold text-xs rounded-xl border border-sage-border active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i> Settled (They Paid)
+                </button>
+                <button onclick="quickSettleFriend('PAID_FOR')" class="py-2.5 px-3 bg-terracotta-light text-terracotta font-bold text-xs rounded-xl border border-terracotta-border active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> I Paid Them
+                </button>
+            </div>
+            <!-- WhatsApp Remind Button if configured -->
+            <div id="ledgerWhatsappButton"></div>
+            <!-- Pagination Controls for Friend Ledger -->
+            <div class="flex gap-4 justify-between items-center pt-2 border-t border-border mt-2">
+                <button onclick="changeLedgerPage(-1)" class="px-3.5 py-1.5 rounded-lg bg-canvas text-ink font-bold text-xs disabled:opacity-40" id="btnPrevFriendLedger">Prev</button>
+                <span id="friendLedgerPageIndicator" class="text-[10px] font-bold text-ink-muted uppercase tracking-widest font-num">Page 1</span>
+                <button onclick="changeLedgerPage(1)" class="px-3.5 py-1.5 rounded-lg bg-amber text-ink font-bold text-xs disabled:opacity-40 border border-amber-border" id="btnNextFriendLedger">Next</button>
+            </div>
         </div>
     </div>
-    
-    <!-- Week Detail Modal (Expenses) -->
+
+    <!-- WEEKLY EXPENSES DETAIL MODAL -->
     <div id="modal-week" class="modal-overlay fixed inset-0 bg-white z-[60] flex flex-col">
-        <div class="p-4 border-b flex justify-between items-center bg-white safe-top">
-            <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-arrow-left"></i></button>
-            <!-- RENAMED TO EXPENSES -->
-            <h3 class="font-bold text-lg">Expenses</h3>
-            <div class="w-10"></div>
+        <div class="p-4 border-b border-border flex justify-between items-center bg-white safe-pt">
+            <button onclick="closeModal()" class="w-9 h-9 rounded-2xl bg-canvas border border-border flex items-center justify-center text-ink">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <h3 class="font-bold text-sm text-ink">Weekly Expenses</h3>
+            <div class="w-9"></div>
         </div>
-        <!-- Headers for Week/Expenses View -->
-        <div class="grid grid-cols-[1fr_auto_auto] gap-2 px-4 py-2 bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+        <div class="grid grid-cols-[1fr_auto_auto] gap-2 px-4 py-2.5 bg-canvas border-b border-border text-[10px] font-bold text-ink-muted uppercase tracking-wider">
             <div>Detail</div>
             <div class="w-20 text-right">Amount</div>
             <div class="w-20 text-right">Total</div>
         </div>
-        <div class="flex-1 overflow-y-auto bg-slate-50 p-0" id="weekDetailList"></div>
-        <div class="p-4 border-t bg-white safe-pb">
-            <button onclick="resetWeekExpensesOnly()" class="w-full py-3 bg-red-50 text-red-600 font-bold rounded-xl active:bg-red-100 transition">Start New Week</button>
+        <div class="flex-1 overflow-y-auto bg-card p-0" id="weekDetailList"></div>
+        <div class="p-4 border-t border-border bg-white safe-pb">
+            <button onclick="resetWeekExpensesOnly()" class="w-full py-3 bg-terracotta-light text-terracotta font-bold text-xs rounded-xl border border-terracotta-border active:scale-95 transition">
+                Start New Week (Archive Weekly Expenses)
+            </button>
         </div>
     </div>
-    
-    <div id="modal-addPerson" class="modal-overlay fixed inset-0 bg-black/60 z-[80] flex items-center justify-center px-6 backdrop-blur-sm"><div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl"><h3 class="font-bold text-xl mb-1 text-slate-800">New Friend</h3><input type="text" id="newPersonName" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl font-bold text-lg outline-none focus:border-blue-500 transition mb-6" placeholder="Name"><div class="flex gap-3"><button onclick="closeModal()" class="flex-1 py-3 text-slate-500 font-bold rounded-xl hover:bg-slate-50">Done</button><button onclick="addPerson()" class="flex-1 bg-blue-600 text-white font-bold py-3 rounded-xl shadow-lg active:scale-95 transition">Add</button></div></div></div>
-    
-    <!-- INDIVIDUAL FRIEND LEDGER - 3 COLUMN LAYOUT -->
-    <div id="modal-ledger" class="modal-overlay fixed inset-0 bg-white z-[60] flex flex-col">
-        <div class="p-4 border-b flex justify-between items-center bg-white safe-top">
-            <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-arrow-left"></i></button>
-            <h3 id="ledgerName" class="font-bold text-lg">Details</h3>
-            <div class="w-10"></div>
-        </div>
-        <!-- Headers -->
-        <div class="grid grid-cols-[1fr_auto_auto] gap-2 px-4 py-2 bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            <div>Detail</div>
-            <div class="w-20 text-right">Amount</div>
-            <div class="w-20 text-right">Balance</div>
-        </div>
-        <div class="flex-1 overflow-y-auto bg-white p-0" id="ledgerList"></div>
-        <div class="p-6 border-t bg-white safe-pb">
-            <div class="flex justify-between items-center"><span class="text-slate-500 font-bold">Net Balance</span><span id="ledgerTotal" class="text-2xl font-extrabold">0</span></div>
-            <!-- Pagination Controls for Friend Ledger -->
-            <div class="flex gap-4 justify-between items-center mt-4 pt-4 border-t border-slate-100">
-                <button onclick="changeLedgerPage(-1)" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-500 font-bold disabled:opacity-50 disabled:cursor-not-allowed" id="btnPrevFriendLedger">Prev</button>
-                <span id="friendLedgerPageIndicator" class="text-xs font-bold text-slate-400 uppercase tracking-widest">Page 1</span>
-                <button onclick="changeLedgerPage(1)" class="px-4 py-2 rounded-lg bg-blue-50 text-blue-600 font-bold disabled:opacity-50 disabled:cursor-not-allowed" id="btnNextFriendLedger">Next</button>
-            </div>
-        </div>
-    </div>
-    
-    <div id="modal-reset-opts" class="modal-overlay fixed inset-0 bg-black/60 z-[80] flex items-center justify-center px-6 backdrop-blur-sm"><div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl"><h3 class="font-bold text-lg mb-4 text-slate-800">What to reset?</h3><div class="space-y-2"><button onclick="resetWeekExpensesOnly()" class="w-full p-3 bg-blue-50 text-blue-700 rounded-xl font-bold">Reset Expenses Only</button><button onclick="resetBalance('CASH')" class="w-full p-3 bg-slate-50 text-slate-700 rounded-xl font-bold">Reset Cash to 0</button><button onclick="resetBalance('BANK')" class="w-full p-3 bg-slate-50 text-slate-700 rounded-xl font-bold">Reset Bank to 0</button></div><button onclick="closeModal()" class="w-full py-3 mt-2 text-slate-400 font-bold">Cancel</button></div></div>
 
-    <!-- LOGIC -->
+    <!-- RESET OPTIONS MODAL -->
+    <div id="modal-reset-opts" class="modal-overlay fixed inset-0 bg-black/40 z-[80] flex items-center justify-center px-6">
+        <div class="modal-content-center bg-card w-full max-w-sm rounded-3xl p-6 shadow-card border border-border">
+            <h3 class="font-bold text-base mb-3 text-ink">Reset Options</h3>
+            <div class="space-y-2">
+                <button onclick="resetWeekExpensesOnly()" class="w-full p-3 bg-canvas text-ink rounded-xl font-bold text-xs text-left hover:bg-stone-100 border border-border">Reset Weekly Spending Counter</button>
+                <button onclick="resetBalance('CASH')" class="w-full p-3 bg-canvas text-ink rounded-xl font-bold text-xs text-left hover:bg-stone-100 border border-border">Reset Cash in Hand to 0</button>
+                <button onclick="resetBalance('BANK')" class="w-full p-3 bg-canvas text-ink rounded-xl font-bold text-xs text-left hover:bg-stone-100 border border-border">Reset Bank Account to 0</button>
+            </div>
+            <button onclick="closeModal()" class="w-full py-2.5 mt-3 text-ink-muted font-bold text-xs">Cancel</button>
+        </div>
+    </div>
+
+    <!-- ==================== LOGIC MODULE ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import {
@@ -289,6 +744,44 @@
         const ITEMS_PER_PAGE = 10;
         const DEFAULT_WEEK_LIMIT = 2500;
         const MAX_BATCH_OPS = 450;
+
+        // Clean Category Taxonomy
+        const CATEGORIES = [
+            { id: 'Food', label: 'Food', icon: 'utensils' },
+            { id: 'Coffee', label: 'Coffee', icon: 'coffee' },
+            { id: 'Transport', label: 'Transport', icon: 'car' },
+            { id: 'Groceries', label: 'Groceries', icon: 'shopping-cart' },
+            { id: 'Shopping', label: 'Shopping', icon: 'shopping-bag' },
+            { id: 'Bills', label: 'Bills', icon: 'receipt' },
+            { id: 'Health', label: 'Health', icon: 'heart-pulse' },
+            { id: 'Entertainment', label: 'Fun', icon: 'film' },
+            { id: 'Education', label: 'Learning', icon: 'graduation-cap' },
+            { id: 'Travel', label: 'Travel', icon: 'plane' },
+            { id: 'Gift', label: 'Gift', icon: 'gift' },
+            { id: 'Other', label: 'Other', icon: 'tag' }
+        ];
+
+        let selectedCategory = 'Food';
+
+        function getCategoryMeta(catId) {
+            return CATEGORIES.find(c => c.id === catId) || { id: 'Other', label: 'Other', icon: 'tag' };
+        }
+
+        // Infer sensible category icon for legacy transactions
+        function inferCategory(tx) {
+            if (tx.category && CATEGORIES.some(c => c.id === tx.category)) {
+                return tx.category;
+            }
+            const desc = (tx.desc || '').toLowerCase();
+            if (desc.includes('food') || desc.includes('dinner') || desc.includes('lunch') || desc.includes('breakfast') || desc.includes('biryani') || desc.includes('pizza') || desc.includes('burger') || desc.includes('restaurant')) return 'Food';
+            if (desc.includes('coffee') || desc.includes('chai') || desc.includes('tea') || desc.includes('cafe')) return 'Coffee';
+            if (desc.includes('uber') || desc.includes('careem') || desc.includes('taxi') || desc.includes('fuel') || desc.includes('petrol') || desc.includes('karaya') || desc.includes('bus')) return 'Transport';
+            if (desc.includes('grocery') || desc.includes('mart') || desc.includes('supermarket') || desc.includes('fruit') || desc.includes('milk')) return 'Groceries';
+            if (desc.includes('bill') || desc.includes('wifi') || desc.includes('electricity') || desc.includes('gas') || desc.includes('rent')) return 'Bills';
+            if (desc.includes('med') || desc.includes('doctor') || desc.includes('pharmacy') || desc.includes('hospital')) return 'Health';
+            if (desc.includes('movie') || desc.includes('cinema') || desc.includes('game') || desc.includes('netflix')) return 'Entertainment';
+            return 'Other';
+        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyCmbgxvViaqV3hiUJPR_dDTXwxNr7MY5Rk",
@@ -327,13 +820,17 @@
             people: {},
             contacts: {},
             trans: [],
-            userName: 'User'
+            userName: 'User',
+            customPhotoURL: '',
+            whatsapp: ''
         };
         let currentFormType = '';
         let historyPage = 0;
         let ledgerPage = 0;
         let currentLedgerFilter = null;
         let currentLedgerId = null;
+        let currentTab = 'home';
+        let activitySearchQuery = '';
 
         // Security & Utility Helpers
         function escapeHtml(text) {
@@ -352,6 +849,7 @@
                 .replace(/'/g, "\\'")
                 .replace(/\n/g, '\\n');
         }
+        window.escapeJs = escapeJs;
 
         function safeDocId(name) {
             const clean = (name || '').trim().replace(/\//g, '_');
@@ -364,6 +862,55 @@
                 return crypto.randomUUID();
             }
             return 'tx_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        }
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        // Silent online/offline monitoring
+        function updateNetworkBanner(online) {
+            const banner = document.getElementById('offlineBanner');
+            if (!banner) return;
+            if (online) banner.classList.add('hidden');
+            else banner.classList.remove('hidden');
+        }
+        window.addEventListener('online', () => updateNetworkBanner(true));
+        window.addEventListener('offline', () => updateNetworkBanner(false));
+
+        // Date Display
+        try {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            document.getElementById('headerDate').innerText = dateStr;
+        } catch (_) {}
+
+        // --- AVATAR RENDERING SYSTEM ---
+        function renderAvatarSvg(name, size = 40) {
+            const initials = (name || 'U').trim().split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase();
+            return `
+            <svg class="w-full h-full" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="40" height="40" rx="20" fill="#F4F3EF"/>
+                <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#1E1B18" font-size="14" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700">${escapeHtml(initials)}</text>
+            </svg>`;
+        }
+
+        function updateUserAvatarUI() {
+            const headerContainer = document.getElementById('userAvatarContainer');
+            const sheetContainer = document.getElementById('sheetAvatarPreview');
+            const photoUrl = appData.customPhotoURL || currentUser?.photoURL || '';
+
+            let content = '';
+            if (photoUrl) {
+                content = `<img src="${escapeHtml(photoUrl)}" alt="Avatar" class="w-full h-full object-cover">`;
+            } else {
+                content = renderAvatarSvg(appData.userName || currentUser?.displayName || 'User');
+            }
+
+            if (headerContainer) headerContainer.innerHTML = content;
+            if (sheetContainer) sheetContainer.innerHTML = content;
         }
 
         function getTxDeltas(t) {
@@ -386,7 +933,7 @@
                     break;
                 case 'TRANSFER_IN':
                 case 'RECEIVED':
-                    if (isBank) bank += amt; else cash += amt;
+                    if (isBank) bank += amt; else cash -= amt;
                     if (p) personBal -= amt;
                     break;
                 case 'TRANSFER_OUT':
@@ -400,7 +947,7 @@
                     break;
                 case 'ACC_RECV':
                     bank += amt;
-                    if (p) personBal -= amt;
+                    if (p) personBal += amt;
                     break;
                 case 'TRF_WDL':
                     bank -= amt;
@@ -435,7 +982,7 @@
                 case 'PAID_BY':
                 case 'SPLIT_OWED':
                     if (isCur) week += amt;
-                    if (p) personBal -= amt;
+                    if (p) personBal += amt;
                     break;
             }
 
@@ -504,6 +1051,7 @@
                 else btnEl.classList.add('hidden');
                 btnEl.disabled = false;
             }
+            refreshIcons();
         }
 
         function hideAuthScreen() {
@@ -530,6 +1078,8 @@
                         name: resolvedName,
                         email: user.email || '',
                         photoURL: user.photoURL || '',
+                        customPhotoURL: '',
+                        whatsapp: '',
                         cash: 0,
                         bank: 0,
                         weekLimit: DEFAULT_WEEK_LIMIT,
@@ -538,6 +1088,8 @@
                 } else {
                     const data = snap.data() || {};
                     if (data.name) resolvedName = data.name;
+                    if (data.customPhotoURL) appData.customPhotoURL = data.customPhotoURL;
+                    if (data.whatsapp) appData.whatsapp = data.whatsapp;
                     const patch = {
                         uid,
                         name: resolvedName,
@@ -555,7 +1107,9 @@
                     await setDoc(doc(db, 'userDirectory', emailLower), {
                         uid,
                         name: resolvedName,
-                        email: user.email || emailLower
+                        email: user.email || emailLower,
+                        customPhotoURL: appData.customPhotoURL || '',
+                        whatsapp: appData.whatsapp || ''
                     }, { merge: true });
                 }
             } catch (err) {
@@ -574,10 +1128,13 @@
                     appData.bank = Number(d.bank) || 0;
                     appData.weekLimit = Number(d.weekLimit) || DEFAULT_WEEK_LIMIT;
                     appData.userName = d.name || user.displayName || 'User';
+                    appData.customPhotoURL = d.customPhotoURL || '';
+                    appData.whatsapp = d.whatsapp || '';
                 } else {
                     appData.userName = user.displayName || 'User';
                 }
-                updateWelcome();
+                updateGreeting();
+                updateUserAvatarUI();
                 renderUI();
                 refreshActiveModals();
             }, (err) => {
@@ -598,7 +1155,8 @@
                         linkedEmail: d.linkedEmail || '',
                         linkedUid: d.linkedUid || null,
                         mirrorContactName: d.mirrorContactName || '',
-                        balance: bal
+                        balance: bal,
+                        whatsapp: d.whatsapp || ''
                     };
                     nextPeople[name] = bal;
                 });
@@ -646,21 +1204,24 @@
                     people: {},
                     contacts: {},
                     trans: [],
-                    userName: 'User'
+                    userName: 'User',
+                    customPhotoURL: '',
+                    whatsapp: ''
                 };
-                document.getElementById('settingsUserEmail').innerText = '';
-                updateWelcome();
+                updateGreeting();
+                updateUserAvatarUI();
                 renderUI();
                 showAuthScreen('Sign in with your Google account to sync across devices.', true);
                 return;
             }
 
             appData.userName = user.displayName || 'User';
-            document.getElementById('settingsUserEmail').innerText = user.email || '';
-            updateWelcome();
+            updateGreeting();
+            updateUserAvatarUI();
             hideAuthScreen();
             attachRealtimeListeners(user);
             ensureUserProfile(user);
+            updateNetworkBanner(navigator.onLine);
         });
 
         window.signInWithGoogle = async () => {
@@ -675,7 +1236,7 @@
                 if (err?.code === 'auth/popup-closed-by-user') {
                     msgEl.innerText = 'Sign-in cancelled. Tap below to try again.';
                 } else if (err?.code === 'auth/network-request-failed') {
-                    msgEl.innerText = 'Internet connection required for first-time sign-in.';
+                    msgEl.innerText = 'Internet connection required for sign-in.';
                 } else {
                     msgEl.innerText = err?.message || 'Sign-in failed. Please try again.';
                 }
@@ -694,13 +1255,57 @@
             }
         };
 
+        function updateGreeting() {
+            const raw = (appData.userName || currentUser?.displayName || 'there').trim();
+            const firstName = raw.split(' ')[0] || 'there';
+            const greetingEl = document.getElementById('headerGreeting');
+            if (greetingEl) {
+                greetingEl.innerHTML = `<span>Hi, ${escapeHtml(firstName)}</span>`;
+            }
+        }
+
+        // --- NAVIGATION TABS ---
+        window.switchTab = (tab) => {
+            currentTab = tab;
+            const homeView = document.getElementById('homeView');
+            const activityView = document.getElementById('activityView');
+            const tabBtnHome = document.getElementById('tabBtnHome');
+            const tabBtnActivity = document.getElementById('tabBtnActivity');
+
+            if (tab === 'home') {
+                homeView.classList.remove('hidden');
+                activityView.classList.add('hidden');
+                tabBtnHome.className = "flex flex-col items-center py-1 px-3 rounded-full text-ink font-semibold transition active:scale-95 group";
+                tabBtnHome.querySelector('i').className = "w-5 h-5 text-amber";
+                tabBtnActivity.className = "flex flex-col items-center py-1 px-3 rounded-full text-ink-muted font-semibold transition active:scale-95 group";
+                tabBtnActivity.querySelector('i').className = "w-5 h-5 group-hover:text-ink";
+            } else if (tab === 'activity') {
+                homeView.classList.add('hidden');
+                activityView.classList.remove('hidden');
+                tabBtnActivity.className = "flex flex-col items-center py-1 px-3 rounded-full text-ink font-semibold transition active:scale-95 group";
+                tabBtnActivity.querySelector('i').className = "w-5 h-5 text-amber";
+                tabBtnHome.className = "flex flex-col items-center py-1 px-3 rounded-full text-ink-muted font-semibold transition active:scale-95 group";
+                tabBtnHome.querySelector('i').className = "w-5 h-5 group-hover:text-ink";
+                renderFullActivity();
+            }
+            refreshIcons();
+        };
+
+        window.openActivityTab = () => {
+            switchTab('activity');
+        };
+
         // --- MODALS ---
         window.openModal = (id) => {
             document.querySelectorAll('.modal-overlay.active:not(#modal-onboarding)').forEach((m) => {
                 m.classList.remove('active');
             });
-            document.getElementById('modal-' + id).classList.add('active');
-            history.pushState({ modal: id }, null, "");
+            const target = document.getElementById('modal-' + id);
+            if (target) {
+                target.classList.add('active');
+                history.pushState({ modal: id }, null, "");
+                refreshIcons();
+            }
         };
 
         window.closeModal = () => {
@@ -710,7 +1315,124 @@
             if (history.state && history.state.modal) history.back();
         };
 
-        // --- TIMELINE (Backwards from authoritative balances) ---
+        window.openAddActionSheet = () => {
+            openModal('add-sheet');
+        };
+
+        window.openProfileSheet = () => {
+            const nameInp = document.getElementById('profileNameInput');
+            const waInp = document.getElementById('profileWhatsappInput');
+            const emailDisp = document.getElementById('sheetUserEmail');
+            const limitDisp = document.getElementById('sheetLimitDisplay');
+
+            if (nameInp) nameInp.value = appData.userName || '';
+            if (waInp) waInp.value = appData.whatsapp || '';
+            if (emailDisp) emailDisp.innerText = currentUser?.email || '';
+            if (limitDisp) limitDisp.innerText = (appData.weekLimit || DEFAULT_WEEK_LIMIT).toLocaleString() + ' PKR';
+
+            updateUserAvatarUI();
+            openModal('profile');
+        };
+
+        window.openAiAgentSheet = () => {
+            openModal('ai-sheet');
+        };
+
+        // --- CLIENT-SIDE AVATAR COMPRESSION (<canvas>) ---
+        window.handleAvatarUpload = (input) => {
+            if (!currentUser || !input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const size = 160;
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+
+                    // Center crop to square
+                    const minDim = Math.min(img.width, img.height);
+                    const sx = (img.width - minDim) / 2;
+                    const sy = (img.height - minDim) / 2;
+
+                    ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+                    appData.customPhotoURL = compressedDataUrl;
+                    updateUserAvatarUI();
+
+                    const uid = currentUser.uid;
+                    const emailLower = (currentUser.email || '').toLowerCase();
+                    const ops = [
+                        (batch) => batch.set(doc(db, 'users', uid), { customPhotoURL: compressedDataUrl }, { merge: true })
+                    ];
+                    if (emailLower) {
+                        ops.push((batch) => batch.set(doc(db, 'userDirectory', emailLower), { customPhotoURL: compressedDataUrl }, { merge: true }));
+                    }
+                    commitChunkedOperationsBackground(ops);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            input.value = '';
+        };
+
+        window.removeProfilePhoto = () => {
+            if (!currentUser) return;
+            appData.customPhotoURL = '';
+            updateUserAvatarUI();
+            const uid = currentUser.uid;
+            const emailLower = (currentUser.email || '').toLowerCase();
+            const ops = [
+                (batch) => batch.set(doc(db, 'users', uid), { customPhotoURL: '' }, { merge: true })
+            ];
+            if (emailLower) {
+                ops.push((batch) => batch.set(doc(db, 'userDirectory', emailLower), { customPhotoURL: '' }, { merge: true }));
+            }
+            commitChunkedOperationsBackground(ops);
+        };
+
+        window.saveProfileName = () => {
+            if (!currentUser) return;
+            const val = (document.getElementById('profileNameInput')?.value || '').trim();
+            if (!val) return;
+            appData.userName = val;
+            updateGreeting();
+            updateUserAvatarUI();
+
+            const uid = currentUser.uid;
+            const emailLower = (currentUser.email || '').toLowerCase();
+            const ops = [
+                (batch) => batch.set(doc(db, 'users', uid), { name: val }, { merge: true })
+            ];
+            if (emailLower) {
+                ops.push((batch) => batch.set(doc(db, 'userDirectory', emailLower), { name: val }, { merge: true }));
+            }
+            commitChunkedOperationsBackground(ops);
+            alert('Name updated');
+        };
+
+        window.saveProfileWhatsapp = () => {
+            if (!currentUser) return;
+            const val = (document.getElementById('profileWhatsappInput')?.value || '').trim();
+            appData.whatsapp = val;
+
+            const uid = currentUser.uid;
+            const emailLower = (currentUser.email || '').toLowerCase();
+            const ops = [
+                (batch) => batch.set(doc(db, 'users', uid), { whatsapp: val }, { merge: true })
+            ];
+            if (emailLower) {
+                ops.push((batch) => batch.set(doc(db, 'userDirectory', emailLower), { whatsapp: val }, { merge: true }));
+            }
+            commitChunkedOperationsBackground(ops);
+            alert('WhatsApp updated');
+        };
+
+        // --- TIMELINE CALCULATOR ---
         function getTimeline(filterType, filterId) {
             const newestFirst = [...appData.trans].reverse();
             let running = 0;
@@ -748,7 +1470,7 @@
             if (!currentUser) return;
             const tx = appData.trans[index];
             if (!tx || !tx.id) return;
-            if (!confirm('Delete transaction?')) return;
+            if (!confirm('Delete this transaction?')) return;
 
             const uid = currentUser.uid;
             const d = getTxDeltas(tx);
@@ -786,36 +1508,229 @@
 
         // --- UI RENDERERS ---
         function renderUI() {
+            const totalAvailable = appData.cash + appData.bank;
+            document.getElementById('dispTotalAvailable').innerText = totalAvailable.toLocaleString();
             document.getElementById('dispCash').innerText = appData.cash.toLocaleString();
             document.getElementById('dispBank').innerText = appData.bank.toLocaleString();
             document.getElementById('dispWeek').innerText = appData.week.toLocaleString();
+            document.getElementById('dispWeekLimit').innerText = (appData.weekLimit || DEFAULT_WEEK_LIMIT).toLocaleString();
+
+            const limitVal = appData.weekLimit || DEFAULT_WEEK_LIMIT;
+            const pct = Math.min(100, Math.round((appData.week / (limitVal || 1)) * 100));
+            const bar = document.getElementById('weekProgressBar');
+            if (bar) {
+                bar.style.width = pct + '%';
+                if (pct > 90) bar.className = "h-full bg-terracotta rounded-full transition-all duration-300";
+                else if (pct > 70) bar.className = "h-full bg-amber rounded-full transition-all duration-300";
+                else bar.className = "h-full bg-emerald-600 rounded-full transition-all duration-300";
+            }
+
             let recv = 0, pay = 0;
             Object.values(appData.people).forEach((v) => {
                 if (v > 0) recv += v; else pay += Math.abs(v);
             });
             document.getElementById('dispRecv').innerText = recv.toLocaleString();
             document.getElementById('dispPay').innerText = pay.toLocaleString();
+            const netVal = recv - pay;
+            const netEl = document.getElementById('dispNetBalance');
+            if (netEl) {
+                netEl.innerText = (netVal >= 0 ? '+' : '') + netVal.toLocaleString() + ' PKR';
+                netEl.className = netVal >= 0 ? "text-sm font-bold font-num text-sage" : "text-sm font-bold font-num text-terracotta";
+            }
 
+            // Render Friends List
+            renderPeopleList();
+
+            // Render Recent 3-4 Activity items on Home
+            renderRecentActivityList();
+
+            // Refresh Activity Tab if open
+            if (currentTab === 'activity') {
+                renderFullActivity();
+            }
+
+            refreshIcons();
+        }
+
+        function renderPeopleList() {
             const list = document.getElementById('peopleList');
-            list.innerHTML = '';
+            if (!list) return;
+            const allEntries = Object.entries(appData.people);
+            const countBadge = document.getElementById('friendsCountBadge');
+            if (countBadge) countBadge.innerText = allEntries.length;
+
             const sorted = [
-                ...Object.entries(appData.people).filter((x) => x[1] < 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])),
-                ...Object.entries(appData.people).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1])
+                ...allEntries.filter((x) => x[1] < 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])),
+                ...allEntries.filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]),
+                ...allEntries.filter((x) => x[1] === 0).sort((a, b) => a[0].localeCompare(b[0]))
             ];
 
             if (sorted.length === 0) {
-                list.innerHTML = `<div class="p-8 text-center text-slate-400 font-medium cursor-pointer" onclick="openSettings()">No active friends.<br><span class="text-blue-500 text-xs font-bold mt-2 inline-block"><i class="fa-solid fa-gear"></i> Go to Settings to Add</span></div>`;
+                list.innerHTML = `<div class="p-6 text-center text-ink-muted text-xs cursor-pointer hover:bg-canvas transition" onclick="openModal('addPerson')">
+                    No friends added yet.<br>
+                    <span class="text-amber font-bold text-xs mt-1 inline-flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tap to add a friend
+                    </span>
+                </div>`;
             } else {
-                sorted.forEach(([n, b]) => {
+                list.innerHTML = sorted.map(([n, b]) => {
                     const safeName = escapeHtml(n);
                     const jsName = escapeJs(n);
-                    const c = b >= 0 ? 'text-green-600' : 'text-red-500';
-                    const l = b >= 0 ? 'OWES YOU' : 'YOU OWE';
-                    const bg = b >= 0 ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-500';
-                    list.innerHTML += `<div onclick="openLedger('${jsName}')" class="flex justify-between items-center p-4 hover:bg-slate-50 active:bg-slate-100 transition"><div class="flex items-center gap-4 pointer-events-none"><div class="w-12 h-12 rounded-full ${bg} flex items-center justify-center font-bold shadow-sm">${safeName[0] || '?'}</div><div><p class="font-bold text-slate-800">${safeName}</p><p class="text-[10px] text-slate-400 font-bold uppercase mt-1">${l}</p></div></div><div class="flex items-center gap-3 pointer-events-none"><p class="font-extrabold ${c}">${Math.abs(b).toLocaleString()}</p><i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i></div></div>`;
-                });
+                    const contact = appData.contacts[n] || {};
+                    const isLinked = Boolean(contact.linkedUid);
+
+                    let statusText = 'Settled';
+                    let statusClass = 'text-ink-muted';
+                    let amountColor = 'text-ink-muted';
+
+                    if (b > 0) {
+                        statusText = 'Owes you';
+                        statusClass = 'text-sage font-bold';
+                        amountColor = 'text-sage font-bold';
+                    } else if (b < 0) {
+                        statusText = 'You owe';
+                        statusClass = 'text-terracotta font-bold';
+                        amountColor = 'text-terracotta font-bold';
+                    }
+
+                    const linkedBadge = isLinked
+                        ? `<span class="inline-flex items-center gap-0.5 text-[9px] font-bold text-bluepill bg-bluepill-light px-1.5 py-0.5 rounded-full border border-bluepill-border" title="${escapeHtml(contact.linkedEmail || 'Google Account Linked')}">
+                               <i data-lucide="link" class="w-2.5 h-2.5"></i> Linked
+                           </span>`
+                        : '';
+
+                    return `
+                    <div onclick="openLedger('${jsName}')" class="flex justify-between items-center p-3.5 hover:bg-canvas active:bg-stone-100 transition cursor-pointer">
+                        <div class="flex items-center gap-3 pointer-events-none">
+                            <div class="w-10 h-10 rounded-full overflow-hidden bg-canvas border border-border flex items-center justify-center shrink-0">
+                                ${renderAvatarSvg(n, 40)}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <p class="font-bold text-xs text-ink">${safeName}</p>
+                                    ${linkedBadge}
+                                </div>
+                                <p class="text-[10px] ${statusClass} mt-0.5">${statusText}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 pointer-events-none text-right">
+                            <p class="font-bold font-num text-sm ${amountColor}">
+                                ${Math.abs(b).toLocaleString()} <span class="text-[10px] font-sans font-normal text-ink-muted">PKR</span>
+                            </p>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-ink-faint"></i>
+                        </div>
+                    </div>`;
+                }).join('');
             }
         }
+
+        function renderRecentActivityList() {
+            const list = document.getElementById('recentActivityList');
+            if (!list) return;
+            const recent = [...appData.trans].reverse().slice(0, 4);
+
+            if (recent.length === 0) {
+                list.innerHTML = `<div class="p-6 text-center text-ink-muted text-xs">No transactions logged yet.</div>`;
+            } else {
+                list.innerHTML = recent.map((t) => {
+                    const catId = inferCategory(t);
+                    const catMeta = getCategoryMeta(catId);
+                    const safePerson = escapeHtml(t.person || '');
+                    const d = getTxDeltas(t);
+                    let color = 'text-ink';
+                    if (t.type.includes('EXPENSE') || ['DEBIT', 'ACC_SENT', 'TRANSFER_OUT', 'PAID_FOR'].includes(t.type)) {
+                        color = 'text-terracotta';
+                    } else if (['PAID_BY', 'SPLIT_OWED', 'RECEIVED', 'ACC_RECV', 'TRANSFER_IN'].includes(t.type)) {
+                        color = 'text-sage';
+                    }
+
+                    return `
+                    <div class="flex justify-between items-center p-3.5 hover:bg-canvas transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <!-- Circular Category Badge -->
+                            <div class="w-10 h-10 rounded-full bg-stone-100 border border-border flex items-center justify-center text-ink-secondary shrink-0">
+                                <i data-lucide="${catMeta.icon}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-bold text-xs text-ink truncate">${escapeHtml(t.desc || 'Transaction')}</p>
+                                <p class="text-[10px] text-ink-muted font-medium mt-0.5">${escapeHtml(t.date || '')} • ${catMeta.label} ${safePerson && safePerson !== 'Self' ? `(${safePerson})` : ''}</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0 ml-2">
+                            <span class="font-bold text-xs font-num ${color}">${(parseInt(t.amt, 10) || 0).toLocaleString()} PKR</span>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        function renderFullActivity() {
+            const list = document.getElementById('fullHistoryList');
+            if (!list) return;
+
+            let all = [...appData.trans].reverse();
+            if (activitySearchQuery) {
+                const q = activitySearchQuery.toLowerCase();
+                all = all.filter(t => (t.desc || '').toLowerCase().includes(q) || (t.person || '').toLowerCase().includes(q) || (t.date || '').toLowerCase().includes(q));
+            }
+
+            const start = historyPage * ITEMS_PER_PAGE;
+            const paged = all.slice(start, start + ITEMS_PER_PAGE);
+
+            if (paged.length === 0) {
+                list.innerHTML = `<div class="p-6 text-center text-ink-muted text-xs">No transactions found.</div>`;
+            } else {
+                list.innerHTML = paged.map((t) => {
+                    const realIndex = appData.trans.indexOf(t);
+                    const catId = inferCategory(t);
+                    const catMeta = getCategoryMeta(catId);
+                    const safePerson = escapeHtml(t.person || '');
+                    let color = 'text-ink';
+                    if (t.type.includes('EXPENSE') || ['DEBIT', 'ACC_SENT', 'TRANSFER_OUT', 'PAID_FOR'].includes(t.type)) {
+                        color = 'text-terracotta';
+                    } else if (['PAID_BY', 'SPLIT_OWED', 'RECEIVED', 'ACC_RECV', 'TRANSFER_IN'].includes(t.type)) {
+                        color = 'text-sage';
+                    }
+
+                    return `
+                    <div class="flex justify-between items-center p-3.5 hover:bg-canvas transition">
+                        <div class="flex items-center gap-3 min-w-0 flex-1 pr-2">
+                            <div class="w-10 h-10 rounded-full bg-stone-100 border border-border flex items-center justify-center text-ink-secondary shrink-0">
+                                <i data-lucide="${catMeta.icon}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-bold text-xs text-ink truncate">${escapeHtml(t.desc || 'Transaction')}</p>
+                                <p class="text-[10px] text-ink-muted font-medium mt-0.5">${escapeHtml(t.date || '')} • ${catMeta.label} ${safePerson && safePerson !== 'Self' ? `(${safePerson})` : ''}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-bold text-xs font-num ${color}">${(parseInt(t.amt, 10) || 0).toLocaleString()} PKR</span>
+                            <button onclick="deleteTransaction(${realIndex})" class="w-8 h-8 rounded-full bg-canvas text-ink-muted hover:text-terracotta flex items-center justify-center active:scale-95 transition" title="Delete">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            document.getElementById('btnPrevHistory').disabled = historyPage === 0;
+            document.getElementById('btnNextHistory').disabled = (start + ITEMS_PER_PAGE) >= all.length;
+            document.getElementById('historyPageIndicator').innerText = `Page ${historyPage + 1}`;
+            refreshIcons();
+        }
+
+        window.filterActivityList = () => {
+            const input = document.getElementById('activitySearchInput');
+            activitySearchQuery = (input?.value || '').trim();
+            historyPage = 0;
+            renderFullActivity();
+        };
+
+        window.changeHistoryPage = (d) => {
+            historyPage += d;
+            renderFullActivity();
+            document.getElementById('fullHistoryList').scrollTop = 0;
+        };
 
         function refreshActiveModals() {
             if (document.getElementById('modal-account-ledger').classList.contains('active') && (currentLedgerFilter === 'CASH' || currentLedgerFilter === 'BANK')) {
@@ -825,9 +1740,6 @@
             if (document.getElementById('modal-ledger').classList.contains('active') && currentLedgerFilter === 'FRIEND' && currentLedgerId) {
                 renderLedgerPagination('ledgerList');
                 document.getElementById('ledgerTotal').innerText = Math.abs(appData.people[currentLedgerId] || 0).toLocaleString();
-            }
-            if (document.getElementById('modal-history').classList.contains('active')) {
-                renderHistoryPagination();
             }
             if (document.getElementById('modal-week').classList.contains('active')) {
                 renderWeekDetailRows();
@@ -842,92 +1754,44 @@
                     renderEditFriendsRows();
                 }
             }
+            refreshIcons();
         }
 
-        // 3 Column Layout (Fixed Ledger Style)
-        function renderLedgerRows(arr, elId) {
-            const el = document.getElementById(elId);
-            if (arr.length === 0) {
-                el.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">No transactions found</div>`;
-                return;
-            }
-            let html = '<div class="divide-y divide-slate-50">';
-            arr.forEach((t) => {
-                const type = t.type || '';
-                let color = 'text-slate-800';
-
-                if (type.includes('EXPENSE') || type === 'SPLIT_SHARE' || type === 'SPLIT_DEBIT') {
-                    color = 'text-red-500';
-                } else if (type === 'PAID_BY' || type === 'SPLIT_OWED') {
-                    color = 'text-green-600';
-                } else if (['RECEIVED', 'ACC_RECV', 'TRANSFER_IN'].includes(type)) {
-                    color = 'text-green-600';
-                } else if (['DEBIT', 'ACC_SENT', 'TRANSFER_OUT', 'PAID_FOR'].includes(type)) {
-                    color = 'text-red-500';
-                }
-
-                let balHtml = '<span class="font-bold text-xs text-slate-400">-</span>';
-                if (t._balance !== undefined) {
-                    const balVal = parseInt(t._balance, 10) || 0;
-                    const balColor = balVal >= 0 ? 'text-green-600' : 'text-red-500';
-                    balHtml = `<span class="font-bold text-xs ${balColor}">${Math.abs(balVal).toLocaleString()}</span>`;
-                }
-
+        // --- CATEGORY GRID PICKER BUILDER ---
+        function renderCategoryPickerHtml() {
+            let html = `<div><label class="text-[11px] font-bold uppercase tracking-wider text-ink-muted ml-1 mb-2 block">Category</label><div class="grid grid-cols-4 gap-2">`;
+            CATEGORIES.forEach((c) => {
+                const isSel = selectedCategory === c.id;
+                const activeClass = isSel ? 'bg-amber text-ink border-amber-border shadow-subtle' : 'bg-canvas text-ink-secondary border-border hover:bg-stone-100';
                 html += `
-                <div class="grid grid-cols-[1fr_auto_auto] gap-2 items-center p-4 hover:bg-slate-50 transition">
-                    <div class="flex flex-col pr-2 min-w-0">
-                        <span class="font-bold text-slate-800 text-sm leading-tight truncate">${escapeHtml(t.desc || 'Transaction')}</span>
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">${escapeHtml(t.date || '')}</span>
+                <button type="button" onclick="selectCategory('${c.id}')" id="catBtn_${c.id}" class="cat-picker-btn p-2 rounded-2xl border flex flex-col items-center gap-1.5 transition active:scale-95 ${activeClass}">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center">
+                        <i data-lucide="${c.icon}" class="w-4 h-4"></i>
                     </div>
-                    <div class="w-20 text-right">
-                        <span class="font-bold text-sm ${color}">${(parseInt(t.amt, 10) || 0).toLocaleString()}</span>
-                    </div>
-                    <div class="w-20 text-right">
-                        ${balHtml}
-                    </div>
-                </div>`;
+                    <span class="text-[10px] font-semibold truncate w-full text-center">${c.label}</span>
+                </button>`;
             });
-            html += '</div>';
-            el.innerHTML = html;
+            html += `</div><input type="hidden" id="inpCategory" value="${selectedCategory}"></div>`;
+            return html;
         }
 
-        // HISTORY: Render as List with Trash Icon
-        function renderTransList(arr, elId) {
-            const el = document.getElementById(elId);
-            let html = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">`;
-            if (arr.length === 0) {
-                html += `<div class="p-6 text-center text-slate-400 text-sm">No transactions found</div>`;
-            } else {
-                arr.forEach((t) => {
-                    const realIndex = appData.trans.indexOf(t);
-                    const safePerson = escapeHtml(t.person || '');
-                    const type = t.type || '';
-                    let color = 'text-slate-800';
-                    if (type.includes('EXPENSE')) { color = 'text-red-500'; }
-                    else if (type === 'PAID_BY' || type === 'SPLIT_OWED') { color = 'text-green-600'; }
-                    else if (['RECEIVED', 'ACC_RECV', 'TRANSFER_IN'].includes(type)) { color = 'text-green-600'; }
-                    else if (['DEBIT', 'ACC_SENT', 'TRANSFER_OUT', 'PAID_FOR'].includes(type)) { color = 'text-orange-500'; }
-
-                    html += `
-                    <div class="flex justify-between items-center p-4 border-b border-slate-50 last:border-0 hover:bg-slate-50 transition">
-                        <div class="flex-1 pr-4">
-                            <p class="font-bold text-slate-800 text-sm leading-tight">${escapeHtml(t.desc || 'Transaction')} <span class="text-xs font-normal text-slate-400">(${safePerson})</span></p>
-                            <p class="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-wide">${escapeHtml(t.date || '')}</p>
-                        </div>
-                        <div class="flex items-center gap-4">
-                            <span class="font-bold text-sm ${color}">${(parseInt(t.amt, 10) || 0).toLocaleString()}</span>
-                            <button onclick="deleteTransaction(${realIndex})" class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-100 transition"><i class="fa-solid fa-trash text-xs"></i></button>
-                        </div>
-                    </div>`;
-                });
+        window.selectCategory = (catId) => {
+            selectedCategory = catId;
+            const inp = document.getElementById('inpCategory');
+            if (inp) inp.value = catId;
+            document.querySelectorAll('.cat-picker-btn').forEach(btn => {
+                btn.className = "cat-picker-btn p-2 rounded-2xl border flex flex-col items-center gap-1.5 transition active:scale-95 bg-canvas text-ink-secondary border-border hover:bg-stone-100";
+            });
+            const selBtn = document.getElementById('catBtn_' + catId);
+            if (selBtn) {
+                selBtn.className = "cat-picker-btn p-2 rounded-2xl border flex flex-col items-center gap-1.5 transition active:scale-95 bg-amber text-ink border-amber-border shadow-subtle";
             }
-            html += `</div>`;
-            el.innerHTML = html;
-        }
+        };
 
         // --- FORMS & NAV ---
         window.openForm = (type) => {
             currentFormType = type;
+            selectedCategory = 'Food';
             openModal('form');
             renderFormContent();
         };
@@ -936,34 +1800,35 @@
             const content = document.getElementById('formContent');
             const title = document.getElementById('formTitle');
             const pOpts = Object.keys(appData.people).sort().map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-            const amtInput = `<div><label class="text-xs font-bold text-slate-400 uppercase ml-1">Amount</label><div class="relative mt-1"><span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xl">Rs</span><input type="number" id="inpAmt" class="w-full pl-12 pr-4 py-4 bg-slate-50 border rounded-2xl font-bold text-2xl outline-none" placeholder="0"></div></div>`;
-            const descInput = `<div class="mt-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Description</label><input type="text" id="inpDesc" class="w-full mt-1 p-4 bg-slate-50 border rounded-2xl font-bold outline-none" placeholder="Details..."></div>`;
-            const srcSel = `<div class="mb-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Paid From</label><div class="flex p-1 bg-slate-100 rounded-xl mt-1"><button onclick="setSource('CASH',this)" class="flex-1 py-3 font-bold rounded-lg bg-white shadow text-blue-600">Cash</button><button onclick="setSource('BANK',this)" class="flex-1 py-3 font-bold rounded-lg text-slate-400">Bank</button></div><input type="hidden" id="inpSource" value="CASH"></div>`;
+            const amtInput = `<div><label class="text-[11px] font-bold uppercase tracking-wider text-ink-muted ml-1">Amount (PKR)</label><div class="relative mt-1"><span class="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted font-bold text-lg font-num">Rs</span><input type="number" id="inpAmt" class="w-full pl-12 pr-4 py-3.5 bg-canvas border border-border rounded-2xl font-bold font-num text-xl outline-none focus:border-amber text-ink" placeholder="0"></div></div>`;
+            const descInput = `<div class="mt-3"><label class="text-[11px] font-bold uppercase tracking-wider text-ink-muted ml-1">Description / Memo</label><input type="text" id="inpDesc" class="w-full mt-1 p-3 bg-canvas border border-border rounded-xl text-xs font-semibold outline-none focus:border-amber text-ink" placeholder="Coffee, Groceries, Uber, Rent..."></div>`;
+            const srcSel = `<div class="mb-3"><label class="text-[11px] font-bold uppercase tracking-wider text-ink-muted ml-1">Paid From</label><div class="flex p-1 bg-canvas border border-border rounded-xl mt-1 gap-1"><button type="button" onclick="setSource('CASH',this)" class="flex-1 py-2 font-bold text-xs rounded-lg bg-card text-ink shadow-subtle">Cash</button><button type="button" onclick="setSource('BANK',this)" class="flex-1 py-2 font-bold text-xs rounded-lg text-ink-muted">Bank</button></div><input type="hidden" id="inpSource" value="CASH"></div>`;
 
             if (currentFormType === 'expense') {
                 title.innerText = "Add Expense";
-                content.innerHTML = srcSel + amtInput + descInput;
+                content.innerHTML = srcSel + amtInput + descInput + `<div class="mt-4">` + renderCategoryPickerHtml() + `</div>`;
             } else if (currentFormType === 'paid_for') {
-                title.innerText = "Paid For";
-                const personSelect = `<div class="mb-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Paid For</label><select id="inpPerson" class="w-full p-4 bg-slate-50 border rounded-2xl font-bold mt-1 outline-none">${pOpts}</select></div>`;
-                content.innerHTML = srcSel + personSelect + amtInput + descInput;
+                title.innerText = "I Paid For Friend";
+                const personSelect = `<div class="mb-3"><label class="text-[11px] font-bold uppercase tracking-wider text-ink-muted ml-1">Friend</label><select id="inpPerson" class="w-full p-3 bg-canvas border border-border rounded-xl text-xs font-bold mt-1 outline-none text-ink">${pOpts}</select></div>`;
+                content.innerHTML = srcSel + personSelect + amtInput + descInput + `<div class="mt-4">` + renderCategoryPickerHtml() + `</div>`;
             } else if (currentFormType === 'paid_by') {
-                title.innerText = "Paid By";
-                const personSelect = `<div class="mb-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Paid By</label><select id="inpPerson" class="w-full p-4 bg-slate-50 border rounded-2xl font-bold mt-1 outline-none">${pOpts}</select></div>`;
-                content.innerHTML = personSelect + amtInput + descInput;
+                title.innerText = "Friend Paid Me / For Me";
+                const personSelect = `<div class="mb-3"><label class="text-[11px] font-bold uppercase tracking-wider text-ink-muted ml-1">Friend</label><select id="inpPerson" class="w-full p-3 bg-canvas border border-border rounded-xl text-xs font-bold mt-1 outline-none text-ink">${pOpts}</select></div>`;
+                content.innerHTML = personSelect + amtInput + descInput + `<div class="mt-4">` + renderCategoryPickerHtml() + `</div>`;
             } else if (currentFormType === 'split') {
                 title.innerText = "Split Bill";
-                let checks = `<div class="grid grid-cols-2 gap-3 mt-4 overflow-y-auto max-h-40">`;
+                let checks = `<div class="grid grid-cols-2 gap-2 mt-1.5 overflow-y-auto max-h-36 p-0.5">`;
                 Object.keys(appData.people).sort().forEach((p) => {
-                    checks += `<label class="flex items-center gap-3 p-3 border rounded-xl bg-slate-50 has-[:checked]:bg-blue-50 has-[:checked]:border-blue-500"><input type="checkbox" class="w-5 h-5 accent-blue-600 rounded split-check" value="${escapeHtml(p)}"><span class="font-bold text-sm">${escapeHtml(p)}</span></label>`;
+                    checks += `<label class="flex items-center gap-2.5 p-2.5 border border-border rounded-xl bg-canvas has-[:checked]:bg-amber-light has-[:checked]:border-amber-border cursor-pointer transition"><input type="checkbox" class="w-4 h-4 accent-amber rounded split-check" value="${escapeHtml(p)}"><span class="font-bold text-xs truncate">${escapeHtml(p)}</span></label>`;
                 });
                 checks += `</div>`;
-                content.innerHTML = srcSel + amtInput + descInput + `<div><label class="text-xs font-bold text-slate-400 uppercase ml-1 mt-4 block">Split With</label>${checks}</div>`;
+                content.innerHTML = srcSel + amtInput + descInput + `<div class="mt-3"><label class="text-[11px] font-bold uppercase tracking-wider text-ink-muted ml-1 block">Split With Friends</label>${checks}</div>` + `<div class="mt-4">` + renderCategoryPickerHtml() + `</div>`;
             } else {
                 title.innerText = currentFormType.replace('_', ' ').toUpperCase();
-                const personSelect = `<div class="mb-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Person</label><select id="inpPerson" class="w-full p-4 bg-slate-50 border rounded-2xl font-bold mt-1 outline-none"><option value="Self">Self / Home</option>${pOpts}</select></div>`;
-                content.innerHTML = `<div class="grid grid-cols-2 gap-2 p-1 bg-white border rounded-xl mb-4"><button onclick="setTransferMode('GIVE')" id="btnGive" class="bg-red-50 text-red-600 py-2 rounded-lg font-bold border border-red-100">Give</button><button onclick="setTransferMode('REC')" id="btnRec" class="text-slate-400 py-2 rounded-lg font-bold">Received</button></div><input type="hidden" id="transferMode" value="GIVE">${personSelect} ${amtInput} ${descInput}`;
+                const personSelect = `<div class="mb-3"><label class="text-[11px] font-bold uppercase tracking-wider text-ink-muted ml-1">Person</label><select id="inpPerson" class="w-full p-3 bg-canvas border border-border rounded-xl text-xs font-bold mt-1 outline-none text-ink"><option value="Self">Self / Household</option>${pOpts}</select></div>`;
+                content.innerHTML = `<div class="grid grid-cols-2 gap-2 p-1 bg-canvas border border-border rounded-xl mb-3"><button type="button" onclick="setTransferMode('GIVE')" id="btnGive" class="bg-terracotta-light text-terracotta py-2 rounded-lg font-bold text-xs border border-terracotta-border">Give / Sent</button><button type="button" onclick="setTransferMode('REC')" id="btnRec" class="text-ink-muted py-2 rounded-lg font-bold text-xs">Received</button></div><input type="hidden" id="transferMode" value="GIVE">${personSelect} ${amtInput} ${descInput}`;
             }
+            refreshIcons();
         }
 
         // Cross-user mirror helper (never alters User B's personal cash or bank totals)
@@ -997,6 +1862,7 @@
                     date: tx.date,
                     timestamp: tx.timestamp,
                     type: mirrorType,
+                    category: tx.category || 'Other',
                     amt: tx.amt,
                     desc: tx.desc,
                     person: targetContactName,
@@ -1022,7 +1888,8 @@
             if (!currentUser) return alert('Please sign in first.');
             const amt = parseInt(document.getElementById('inpAmt').value, 10);
             const desc = (document.getElementById('inpDesc').value || 'Transaction').trim();
-            if (!amt || amt <= 0) return alert('Please enter amount');
+            const cat = document.getElementById('inpCategory')?.value || selectedCategory || 'Other';
+            if (!amt || amt <= 0) return alert('Please enter an amount');
 
             const uid = currentUser.uid;
             const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -1032,7 +1899,7 @@
             if (currentFormType === 'expense') {
                 const source = document.getElementById('inpSource').value;
                 txList.push({
-                    date, timestamp: now, type: 'EXPENSE', amt, desc,
+                    date, timestamp: now, type: 'EXPENSE', category: cat, amt, desc,
                     person: 'Self', source, weekReset: false,
                     createdByUid: uid, syncId: makeSyncId()
                 });
@@ -1040,40 +1907,40 @@
                 const source = document.getElementById('inpSource').value;
                 const personEl = document.getElementById('inpPerson');
                 const person = personEl ? personEl.value.trim() : '';
-                if (!person) return alert('Please add a friend in Settings first.');
+                if (!person) return alert('Please add a friend first.');
                 txList.push({
-                    date, timestamp: now, type: 'PAID_FOR', amt, desc,
+                    date, timestamp: now, type: 'PAID_FOR', category: cat, amt, desc,
                     person, source, weekReset: false,
                     createdByUid: uid, syncId: makeSyncId()
                 });
             } else if (currentFormType === 'paid_by') {
                 const personEl = document.getElementById('inpPerson');
                 const person = personEl ? personEl.value.trim() : '';
-                if (!person) return alert('Please add a friend in Settings first.');
+                if (!person) return alert('Please add a friend first.');
                 txList.push({
-                    date, timestamp: now, type: 'PAID_BY', amt, desc,
+                    date, timestamp: now, type: 'PAID_BY', category: cat, amt, desc,
                     person, source: 'CASH', weekReset: false,
                     createdByUid: uid, syncId: makeSyncId()
                 });
             } else if (currentFormType === 'split') {
                 const source = document.getElementById('inpSource').value;
                 const friends = Array.from(document.querySelectorAll('.split-check:checked')).map((c) => c.value.trim());
-                if (!friends.length) return alert('Select friends');
+                if (!friends.length) return alert('Select friends to split with');
                 const share = Math.round(amt / (friends.length + 1));
 
                 txList.push({
-                    date, timestamp: now, type: 'SPLIT_MAIN', amt,
+                    date, timestamp: now, type: 'SPLIT_MAIN', category: cat, amt,
                     desc: desc + ' (Total)', person: 'Self', source,
                     weekReset: false, createdByUid: uid, syncId: makeSyncId()
                 });
                 txList.push({
-                    date, timestamp: now + 1, type: 'SPLIT_SHARE', amt: share,
+                    date, timestamp: now + 1, type: 'SPLIT_SHARE', category: cat, amt: share,
                     desc: desc + ' (My Share)', person: 'Self', source: 'NONE',
                     weekReset: false, createdByUid: uid, syncId: makeSyncId()
                 });
                 friends.forEach((p, idx) => {
                     txList.push({
-                        date, timestamp: now + 2 + idx, type: 'SPLIT_DEBIT', amt: share,
+                        date, timestamp: now + 2 + idx, type: 'SPLIT_DEBIT', category: cat, amt: share,
                         desc, person: p, source: 'NONE',
                         weekReset: false, createdByUid: uid, syncId: makeSyncId()
                     });
@@ -1084,7 +1951,7 @@
                 const source = currentFormType.includes('bank') ? 'BANK' : 'CASH';
                 const type = mode === 'GIVE' ? 'TRANSFER_OUT' : 'TRANSFER_IN';
                 txList.push({
-                    date, timestamp: now, type, amt, desc,
+                    date, timestamp: now, type, category: 'Bills', amt, desc,
                     person, source, weekReset: false,
                     createdByUid: uid, syncId: makeSyncId()
                 });
@@ -1158,34 +2025,18 @@
             closeModal();
         };
 
-        window.openSettings = () => openModal('settings');
-
-        function updateWelcome() {
-            document.getElementById('welcomeUser').innerText = 'Hello, ' + escapeHtml(appData.userName || 'User');
-        }
-
-        window.changeName = () => {
+        window.setWeeklyBudgetLimit = () => {
             if (!currentUser) return;
-            const n = prompt('Name:', appData.userName);
-            const trimmed = (n || '').trim();
-            if (!trimmed) return;
+            const cur = appData.weekLimit || DEFAULT_WEEK_LIMIT;
+            const inputVal = prompt('Weekly Spending Limit (PKR):', cur);
+            const parsed = parseInt(inputVal, 10);
+            if (!parsed || parsed <= 0) return;
 
             const uid = currentUser.uid;
-            const emailLower = (currentUser.email || '').trim().toLowerCase();
-            const ops = [
-                (batch) =>
-                    batch.set(
-                        doc(db, 'users', uid),
-                        { name: trimmed, updatedAt: serverTimestamp() },
-                        { merge: true }
-                    )
-            ];
-            if (emailLower) {
-                ops.push((batch) =>
-                    batch.set(doc(db, 'userDirectory', emailLower), { name: trimmed }, { merge: true })
-                );
-            }
-            commitChunkedOperationsBackground(ops);
+            setDoc(doc(db, 'users', uid), {
+                weekLimit: parsed,
+                updatedAt: serverTimestamp()
+            }, { merge: true }).catch((err) => console.error('Limit error:', err));
             closeModal();
         };
 
@@ -1194,43 +2045,39 @@
             currentLedgerFilter = type;
             currentLedgerId = null;
             ledgerPage = 0;
-            document.getElementById('accLedgerTitle').innerText = (type === 'CASH' ? 'Cash' : 'Bank') + ' Ledger';
+            document.getElementById('accLedgerTitle').innerText = (type === 'CASH' ? 'Cash in Hand' : 'Bank Account') + ' Ledger';
             document.getElementById('accLedgerBalance').innerText = (type === 'CASH' ? appData.cash : appData.bank).toLocaleString();
             renderLedgerPagination('accLedgerList');
         };
 
         function renderAllFriendsRows() {
-            document.getElementById('allFriendsList').innerHTML = Object.entries(appData.people)
-                .sort((a, b) => a[0].localeCompare(b[0]))
-                .map(([n, b]) => `<div onclick="openLedger('${escapeJs(n)}')" class="flex justify-between p-4 border rounded-xl mb-2 bg-white"><span class="font-bold">${escapeHtml(n)}</span><span class="font-bold ${b >= 0 ? 'text-green-600' : 'text-red-500'}">${Math.abs(b).toLocaleString()}</span></div>`)
+            const el = document.getElementById('allFriendsList');
+            const entries = Object.entries(appData.people).sort((a, b) => a[0].localeCompare(b[0]));
+            if (entries.length === 0) {
+                el.innerHTML = `<div class="p-6 text-center text-ink-muted text-xs">No friends added yet</div>`;
+                return;
+            }
+            el.innerHTML = entries
+                .map(([n, b]) => {
+                    const color = b > 0 ? 'text-sage' : (b < 0 ? 'text-terracotta' : 'text-ink-muted');
+                    return `
+                    <div onclick="openLedger('${escapeJs(n)}')" class="flex justify-between items-center p-3.5 border border-border rounded-2xl mb-2 bg-card shadow-subtle cursor-pointer active:scale-95 transition">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-full overflow-hidden bg-canvas border border-border flex items-center justify-center">
+                                ${renderAvatarSvg(n, 32)}
+                            </div>
+                            <span class="font-bold text-xs text-ink">${escapeHtml(n)}</span>
+                        </div>
+                        <span class="font-bold font-num text-xs ${color}">${Math.abs(b).toLocaleString()} PKR</span>
+                    </div>`;
+                })
                 .join('');
+            refreshIcons();
         }
 
         window.openAllFriendsModal = () => {
             openModal('all-friends');
             renderAllFriendsRows();
-        };
-
-        window.showAllHistory = () => {
-            historyPage = 0;
-            openModal('history');
-            renderHistoryPagination();
-        };
-
-        function renderHistoryPagination() {
-            const all = [...appData.trans].reverse();
-            const start = historyPage * ITEMS_PER_PAGE;
-            const paged = all.slice(start, start + ITEMS_PER_PAGE);
-            renderTransList(paged, 'fullHistoryList');
-            document.getElementById('btnPrevHistory').disabled = historyPage === 0;
-            document.getElementById('btnNextHistory').disabled = (start + ITEMS_PER_PAGE) >= all.length;
-            document.getElementById('historyPageIndicator').innerText = `Page ${historyPage + 1}`;
-        }
-
-        window.changeHistoryPage = (d) => {
-            historyPage += d;
-            renderHistoryPagination();
-            document.getElementById('fullHistoryList').scrollTop = 0;
         };
 
         // Ledger Pagination System
@@ -1254,6 +2101,7 @@
             if (btnPrev) btnPrev.disabled = ledgerPage === 0;
             if (btnNext) btnNext.disabled = (start + ITEMS_PER_PAGE) >= arr.length;
             if (indicator) indicator.innerText = `Page ${ledgerPage + 1}`;
+            refreshIcons();
         }
 
         window.changeLedgerPage = (d) => {
@@ -1266,6 +2114,53 @@
                 document.getElementById('accLedgerList').scrollTop = 0;
             }
         };
+
+        function renderLedgerRows(arr, elId) {
+            const el = document.getElementById(elId);
+            if (arr.length === 0) {
+                el.innerHTML = `<div class="p-6 text-center text-ink-muted text-xs">No transactions recorded yet</div>`;
+                return;
+            }
+            let html = '<div class="divide-y divide-border">';
+            arr.forEach((t) => {
+                const type = t.type || '';
+                let color = 'text-ink';
+
+                if (type.includes('EXPENSE') || type === 'SPLIT_SHARE' || type === 'SPLIT_DEBIT') {
+                    color = 'text-terracotta font-bold';
+                } else if (type === 'PAID_BY' || type === 'SPLIT_OWED') {
+                    color = 'text-sage font-bold';
+                } else if (['RECEIVED', 'ACC_RECV', 'TRANSFER_IN'].includes(type)) {
+                    color = 'text-sage font-bold';
+                } else if (['DEBIT', 'ACC_SENT', 'TRANSFER_OUT', 'PAID_FOR'].includes(type)) {
+                    color = 'text-terracotta font-bold';
+                }
+
+                let balHtml = '<span class="font-bold text-xs text-ink-muted">-</span>';
+                if (t._balance !== undefined) {
+                    const balVal = parseInt(t._balance, 10) || 0;
+                    const balColor = balVal >= 0 ? 'text-sage' : 'text-terracotta';
+                    balHtml = `<span class="font-bold text-xs font-num ${balColor}">${Math.abs(balVal).toLocaleString()}</span>`;
+                }
+
+                html += `
+                <div class="grid grid-cols-[1fr_auto_auto] gap-2 items-center p-3.5 hover:bg-canvas transition">
+                    <div class="flex flex-col pr-2 min-w-0">
+                        <span class="font-bold text-ink text-xs leading-tight truncate">${escapeHtml(t.desc || 'Transaction')}</span>
+                        <span class="text-[10px] font-medium text-ink-muted mt-0.5">${escapeHtml(t.date || '')}</span>
+                    </div>
+                    <div class="w-20 text-right">
+                        <span class="font-bold text-xs font-num ${color}">${(parseInt(t.amt, 10) || 0).toLocaleString()}</span>
+                    </div>
+                    <div class="w-20 text-right">
+                        ${balHtml}
+                    </div>
+                </div>`;
+            });
+            html += '</div>';
+            el.innerHTML = html;
+            refreshIcons();
+        }
 
         function renderWeekDetailRows() {
             const raw = appData.trans.filter(
@@ -1292,7 +2187,41 @@
             ledgerPage = 0;
             document.getElementById('ledgerName').innerText = name;
             renderLedgerPagination('ledgerList');
-            document.getElementById('ledgerTotal').innerText = Math.abs(appData.people[name] || 0).toLocaleString();
+            const bal = appData.people[name] || 0;
+            document.getElementById('ledgerTotal').innerText = Math.abs(bal).toLocaleString();
+
+            // WhatsApp link check
+            const contact = appData.contacts[name] || {};
+            const waNumber = contact.whatsapp || '';
+            const waContainer = document.getElementById('ledgerWhatsappButton');
+            if (waContainer) {
+                if (waNumber && bal > 0) {
+                    const cleanPhone = waNumber.replace(/[^0-9]/g, '');
+                    const text = encodeURIComponent(`Hi ${name}, a friendly reminder regarding our shared balance of Rs ${Math.abs(bal).toLocaleString()} on Splitify.`);
+                    waContainer.innerHTML = `
+                    <a href="https://wa.me/${cleanPhone}?text=${text}" target="_blank" class="w-full py-2 px-3 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold text-xs rounded-xl border border-emerald-200 active:scale-95 transition flex items-center justify-center gap-1.5 mt-2">
+                        <i class="fa-brands fa-whatsapp text-sm text-emerald-600"></i> Remind on WhatsApp (${escapeHtml(waNumber)})
+                    </a>`;
+                } else {
+                    waContainer.innerHTML = '';
+                }
+            }
+            refreshIcons();
+        };
+
+        window.quickSettleFriend = (type) => {
+            if (!currentLedgerId) return;
+            const curBal = appData.people[currentLedgerId] || 0;
+            if (curBal === 0) return alert('Balance is already settled with ' + currentLedgerId);
+            openForm(type === 'PAID_BY' ? 'paid_by' : 'paid_for');
+            setTimeout(() => {
+                const pEl = document.getElementById('inpPerson');
+                const amtEl = document.getElementById('inpAmt');
+                const descEl = document.getElementById('inpDesc');
+                if (pEl) pEl.value = currentLedgerId;
+                if (amtEl) amtEl.value = Math.abs(curBal);
+                if (descEl) descEl.value = 'Settled';
+            }, 60);
         };
 
         function renderEditFriendsRows() {
@@ -1300,7 +2229,7 @@
             l.innerHTML = '';
             const names = Object.keys(appData.people).sort();
             if (names.length === 0) {
-                l.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">No friends added yet.</div>`;
+                l.innerHTML = `<div class="p-6 text-center text-ink-muted text-xs">No friends added yet.</div>`;
                 return;
             }
             names.forEach((p, idx) => {
@@ -1308,31 +2237,56 @@
                 const jsP = escapeJs(p);
                 const contact = appData.contacts[p] || {};
                 const linkedHtml = contact.linkedUid
-                    ? `<div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
-                           <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full truncate max-w-[75%]"><i class="fa-solid fa-link mr-1"></i>${escapeHtml(contact.linkedEmail || 'Linked')}</span>
-                           <button onclick="unlinkFriendGmail('${jsP}')" class="text-[11px] font-bold text-slate-400 hover:text-red-500">Unlink</button>
+                    ? `<div class="flex items-center justify-between mt-2 pt-2 border-t border-border">
+                           <span class="text-[11px] font-semibold text-bluepill bg-bluepill-light px-2 py-0.5 rounded-full truncate max-w-[75%] border border-bluepill-border">
+                               <i data-lucide="link" class="w-3 h-3 inline mr-1"></i>${escapeHtml(contact.linkedEmail || 'Linked')}
+                           </span>
+                           <button onclick="unlinkFriendGmail('${jsP}')" class="text-[11px] font-bold text-ink-muted hover:text-terracotta">Unlink</button>
                        </div>`
-                    : `<div class="flex gap-2 mt-2 pt-2 border-t border-slate-100">
-                           <input type="email" id="linkEmail_${idx}" value="${escapeHtml(contact.linkedEmail || '')}" placeholder="Link Gmail (friend@gmail.com)" class="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-blue-500">
-                           <button onclick="linkFriendGmail('${jsP}', 'linkEmail_${idx}')" class="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg active:scale-95 transition">Link</button>
+                    : `<div class="flex gap-2 mt-2 pt-2 border-t border-border">
+                           <input type="email" id="linkEmail_${idx}" value="${escapeHtml(contact.linkedEmail || '')}" placeholder="friend@gmail.com" class="flex-1 px-3 py-1.5 text-xs bg-canvas border border-border rounded-xl outline-none focus:border-amber text-ink">
+                           <button onclick="linkFriendGmail('${jsP}', 'linkEmail_${idx}')" class="px-3 py-1.5 bg-amber hover:bg-amber-hover text-ink text-xs font-bold rounded-xl active:scale-95 transition border border-amber-border">Link</button>
                        </div>`;
 
-                l.innerHTML += `<div class="p-3 bg-white border border-slate-100 rounded-xl mb-2 shadow-sm">
+                // WhatsApp friend link
+                const waHtml = `<div class="flex gap-2 mt-2 items-center">
+                    <input type="tel" id="friendWa_${idx}" value="${escapeHtml(contact.whatsapp || '')}" placeholder="WhatsApp (e.g. +923001234567)" class="flex-1 px-3 py-1 text-xs bg-canvas border border-border rounded-lg outline-none text-ink">
+                    <button onclick="saveFriendWhatsapp('${jsP}', 'friendWa_${idx}')" class="px-2.5 py-1 bg-stone-100 hover:bg-stone-200 text-ink text-xs font-semibold rounded-lg">Save</button>
+                </div>`;
+
+                l.innerHTML += `
+                <div class="p-3.5 bg-card border border-border rounded-2xl shadow-subtle">
                     <div class="flex justify-between items-center">
-                        <span class="font-bold text-slate-800">${safeP}</span>
-                        <div class="flex gap-3">
-                            <button onclick="renameFriend('${jsP}')" class="text-blue-500"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteFriend('${jsP}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button>
+                        <span class="font-bold text-xs text-ink">${safeP}</span>
+                        <div class="flex gap-2">
+                            <button onclick="renameFriend('${jsP}')" class="text-ink-muted hover:text-ink"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteFriend('${jsP}')" class="text-ink-muted hover:text-terracotta"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
                     ${linkedHtml}
+                    ${waHtml}
                 </div>`;
             });
+            refreshIcons();
         }
 
         window.openEditFriends = () => {
             openModal('edit-friends');
             renderEditFriendsRows();
+        };
+
+        window.saveFriendWhatsapp = (contactName, inputId) => {
+            if (!currentUser) return;
+            const inputEl = document.getElementById(inputId);
+            const val = (inputEl ? inputEl.value : '').trim();
+            const contactDocId = appData.contacts[contactName]?.id || safeDocId(contactName);
+
+            setDoc(doc(db, 'users', currentUser.uid, 'contacts', contactDocId), {
+                whatsapp: val
+            }, { merge: true }).then(() => {
+                if (appData.contacts[contactName]) appData.contacts[contactName].whatsapp = val;
+                alert('WhatsApp saved for ' + contactName);
+            }).catch(err => console.error('Save WA error:', err));
         };
 
         window.linkFriendGmail = async (contactName, inputId) => {
@@ -1343,13 +2297,13 @@
                 return alert('Please enter a valid Gmail address.');
             }
             if (emailLower === (currentUser.email || '').trim().toLowerCase()) {
-                return alert('You cannot link your own email.');
+                return alert('You cannot link your own email address.');
             }
 
             try {
                 const dirSnap = await getDoc(doc(db, 'userDirectory', emailLower));
                 if (!dirSnap.exists()) {
-                    return alert(`No Splitify user found for ${emailLower}. Ask them to sign in with Google on Splitify first, then try again.`);
+                    return alert(`No Splitify user found for ${emailLower}. Ask them to sign in to Splitify with Google first.`);
                 }
                 const targetData = dirSnap.data();
                 const targetUid = targetData.uid;
@@ -1362,22 +2316,21 @@
                     if (!matchSnap.empty) {
                         mirrorContactName = (matchSnap.docs[0].data()?.name || matchSnap.docs[0].id).trim();
                     }
-                } catch (_) {
-                    // Fallback to displayName if recipient contact lookup is not readable
-                }
+                } catch (_) {}
 
                 const contactDocId = appData.contacts[contactName]?.id || safeDocId(contactName);
                 await setDoc(doc(db, 'users', currentUser.uid, 'contacts', contactDocId), {
                     name: contactName,
                     linkedEmail: emailLower,
                     linkedUid: targetUid,
-                    mirrorContactName
+                    mirrorContactName,
+                    whatsapp: targetData.whatsapp || ''
                 }, { merge: true });
 
                 alert(`Linked ${contactName} to ${targetData.name || emailLower}!`);
             } catch (err) {
                 console.error('Link Gmail error:', err);
-                alert('Could not link Gmail right now. Ensure you are online and try again.');
+                alert('Could not link Gmail. Check your internet connection.');
             }
         };
 
@@ -1408,7 +2361,7 @@
             }, { merge: true }).catch((err) => console.error('Add friend error:', err));
 
             inp.value = '';
-            alert('Added!');
+            closeModal();
         };
 
         window.renameFriend = async (oldName) => {
@@ -1429,7 +2382,8 @@
                         balance: oldContact.balance || 0,
                         linkedEmail: oldContact.linkedEmail || '',
                         linkedUid: oldContact.linkedUid || null,
-                        mirrorContactName: oldContact.mirrorContactName || ''
+                        mirrorContactName: oldContact.mirrorContactName || '',
+                        whatsapp: oldContact.whatsapp || ''
                     }, { merge: true })
             ];
             if (oldDocId !== newDocId) {
@@ -1465,19 +2419,19 @@
         window.setSource = (v, b) => {
             document.getElementById('inpSource').value = v;
             b.parentElement.querySelectorAll('button').forEach((x) => {
-                x.className = 'flex-1 py-3 font-bold rounded-lg text-slate-400';
+                x.className = 'flex-1 py-2 font-bold text-xs rounded-lg text-ink-muted';
             });
-            b.className = 'flex-1 py-3 font-bold rounded-lg bg-white shadow text-blue-600';
+            b.className = 'flex-1 py-2 font-bold text-xs rounded-lg bg-card text-ink shadow-subtle';
         };
 
         window.setTransferMode = (m) => {
             document.getElementById('transferMode').value = m;
             if (m === 'GIVE') {
-                document.getElementById('btnGive').className = 'bg-red-50 text-red-600 py-2 rounded-lg font-bold border border-red-100';
-                document.getElementById('btnRec').className = 'text-slate-400 py-2 rounded-lg font-bold';
+                document.getElementById('btnGive').className = 'bg-terracotta-light text-terracotta py-2 rounded-lg font-bold text-xs border border-terracotta-border';
+                document.getElementById('btnRec').className = 'text-ink-muted py-2 rounded-lg font-bold text-xs';
             } else {
-                document.getElementById('btnRec').className = 'bg-green-50 text-green-600 py-2 rounded-lg font-bold border border-green-100';
-                document.getElementById('btnGive').className = 'text-slate-400 py-2 rounded-lg font-bold';
+                document.getElementById('btnRec').className = 'bg-sage-light text-sage py-2 rounded-lg font-bold text-xs border border-sage-border';
+                document.getElementById('btnGive').className = 'text-ink-muted py-2 rounded-lg font-bold text-xs';
             }
         };
 
@@ -1485,7 +2439,7 @@
 
         window.resetWeekExpensesOnly = async () => {
             if (!currentUser) return;
-            if (!confirm('Reset Week Expense Counter to 0?')) return;
+            if (!confirm('Reset Weekly Expense counter to 0?')) return;
 
             const uid = currentUser.uid;
             const ops = [];
@@ -1598,9 +2552,11 @@
                 cash: appData.cash,
                 bank: appData.bank,
                 week: appData.week,
+                weekLimit: appData.weekLimit || DEFAULT_WEEK_LIMIT,
                 people: appData.people,
                 trans: appData.trans.map(({ id, ...rest }) => rest),
-                userName: appData.userName
+                userName: appData.userName,
+                whatsapp: appData.whatsapp || ''
             };
             const a = document.createElement('a');
             a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportPayload));
@@ -1629,7 +2585,6 @@
                         };
                     });
 
-                    // Build trimmed contacts map & compute balances
                     const contactBalances = {};
                     if (parsed.people && typeof parsed.people === 'object') {
                         Object.keys(parsed.people).forEach((rawName) => {
@@ -1666,7 +2621,6 @@
 
                     const ops = [];
 
-                    // Clear existing cloud contacts & transactions before restoring backup
                     if (navigator.onLine) {
                         try {
                             const [oldTxSnap, oldContactsSnap] = await Promise.all([
@@ -1687,7 +2641,6 @@
                         });
                     }
 
-                    // Update user wallet balances
                     const importedName = (parsed.userName || appData.userName || currentUser.displayName || 'User').trim();
                     ops.push((batch) =>
                         batch.set(doc(db, 'users', uid), {
@@ -1695,11 +2648,11 @@
                             bank: calcBank,
                             weekLimit: parseInt(parsed.weekLimit, 10) || appData.weekLimit || DEFAULT_WEEK_LIMIT,
                             name: importedName,
+                            whatsapp: parsed.whatsapp || appData.whatsapp || '',
                             updatedAt: serverTimestamp()
                         }, { merge: true })
                     );
 
-                    // Write trimmed contacts (preserving any existing Gmail links)
                     Object.entries(contactBalances).forEach(([name, balance]) => {
                         const existing = appData.contacts[name];
                         const contactRef = doc(db, 'users', uid, 'contacts', safeDocId(name));
@@ -1709,12 +2662,12 @@
                                 linkedEmail: existing?.linkedEmail || '',
                                 linkedUid: existing?.linkedUid || null,
                                 mirrorContactName: existing?.mirrorContactName || '',
+                                whatsapp: existing?.whatsapp || '',
                                 balance
                             })
                         );
                     });
 
-                    // Write transactions preserving chronological order via monotonic timestamps
                     const baseTime = Date.now();
                     const total = cleanedTrans.length;
                     cleanedTrans.forEach((t, idx) => {
@@ -1724,6 +2677,7 @@
                             date: t.date || '',
                             timestamp: typeof t.timestamp === 'number' ? t.timestamp : (baseTime - (total - idx) * 1000),
                             type: t.type || 'EXPENSE',
+                            category: t.category || inferCategory(t),
                             amt: parseInt(t.amt, 10) || 0,
                             desc: t.desc || 'Transaction',
                             person: t.person || 'Self',
@@ -1753,6 +2707,9 @@
 
             reader.readAsText(file);
         };
+
+        // Initial icon load
+        refreshIcons();
     </script>
 </body>
 </html>
