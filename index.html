@@ -1013,7 +1013,7 @@
                     break;
                 case 'TRANSFER_IN':
                 case 'RECEIVED':
-                    if (isBank) bank += amt; else cash -= amt;
+                    if (isBank) bank += amt; else cash += amt;
                     if (p) personBal -= amt;
                     break;
                 case 'TRANSFER_OUT':
@@ -3589,7 +3589,7 @@ CAPABILITIES & RULES:
 
         async function callGeminiApi(contents) {
             const apiKey = getGeminiApiKey();
-            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
+            const MODELS = ['gemini-3.8-flash', 'gemini-3.8-flash-lite', 'gemini-3.0-flash'];
             const payload = {
                 systemInstruction: {
                     parts: [{ text: getSystemInstructionText() }]
@@ -3597,11 +3597,50 @@ CAPABILITIES & RULES:
                 contents: contents,
                 tools: GEMINI_TOOLS
             };
-            return fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
+
+            const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+            let lastRes = null;
+
+            for (let mIdx = 0; mIdx < MODELS.length; mIdx++) {
+                const model = MODELS[mIdx];
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+                const maxAttempts = (mIdx === 0) ? 2 : 1;
+
+                for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                    try {
+                        const res = await fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        lastRes = res;
+
+                        if (res.ok) {
+                            return res;
+                        }
+
+                        // On 503 Service Unavailable or 429 Rate Limit, retry / fallback
+                        if (res.status === 503 || res.status === 429) {
+                            if (mIdx === 0 && attempt === 0) {
+                                await sleep(600);
+                                continue;
+                            }
+                            break;
+                        } else {
+                            return res;
+                        }
+                    } catch (netErr) {
+                        if (mIdx === 0 && attempt === 0) {
+                            await sleep(600);
+                            continue;
+                        }
+                        break;
+                    }
+                }
+            }
+
+            return lastRes;
         }
 
         function renderAiEmptyState() {
