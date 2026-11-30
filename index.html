@@ -99,13 +99,16 @@
 
     <!-- MODALS -->
     
-    <!-- ONBOARDING -->
-    <div id="modal-onboarding" class="modal-overlay fixed inset-0 bg-blue-600 z-[90] flex flex-col items-center justify-center p-8 text-white text-center">
+    <!-- ONBOARDING / GOOGLE SIGN-IN -->
+    <div id="modal-onboarding" class="modal-overlay active fixed inset-0 bg-blue-600 z-[90] flex flex-col items-center justify-center p-8 text-white text-center">
         <div class="w-20 h-20 bg-white/20 rounded-3xl flex items-center justify-center mb-6 backdrop-blur-xl shadow-xl"><i class="fa-solid fa-wallet text-4xl"></i></div>
         <h2 class="text-3xl font-extrabold mb-2">Welcome to Splitify</h2>
         <p class="text-blue-100 mb-8 max-w-xs">Your smart finance ledger.</p>
-        <input type="text" id="setupName" class="w-full max-w-xs p-4 bg-white/10 border border-white/30 rounded-xl text-center text-white placeholder-blue-200 font-bold text-lg outline-none mb-6" placeholder="Your Name?">
-        <button onclick="finishOnboarding()" class="w-full max-w-xs bg-white text-blue-600 font-bold py-4 rounded-xl shadow-lg">Get Started</button>
+        <p id="authStatusMsg" class="text-sm text-blue-100 font-medium mb-6">Checking session...</p>
+        <button id="btnGoogleSignIn" onclick="signInWithGoogle()" class="hidden w-full max-w-xs bg-white text-slate-800 font-bold py-4 px-6 rounded-xl shadow-lg flex items-center justify-center gap-3 active:scale-95 transition">
+            <i class="fa-brands fa-google text-blue-600 text-lg"></i>
+            <span>Sign in with Google</span>
+        </button>
     </div>
 
     <!-- FORM MODAL -->
@@ -124,7 +127,7 @@
     </div>
 
     <!-- SETTINGS & OTHER MODALS -->
-    <div id="modal-settings" class="modal-overlay fixed inset-0 bg-black/60 z-[70] flex items-center justify-center px-6 backdrop-blur-sm"><div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl"><h3 class="font-bold text-xl mb-6 text-slate-800">Settings</h3><div class="space-y-3"><button onclick="changeName()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-id-card text-blue-500"></i> Change Name</button><button onclick="openEditFriends()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-user-group text-purple-500"></i> Edit Friends</button><button onclick="downloadData()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-download text-slate-500"></i> Backup Data</button><label class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition cursor-pointer"><i class="fa-solid fa-upload text-slate-500"></i> Restore Data<input type="file" class="hidden" onchange="importData(this)" accept=".json"></label><button onclick="showResetOptions()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-calendar-week text-orange-500"></i> Start New Week</button><button onclick="resetApp()" class="w-full p-4 bg-red-50 rounded-xl font-bold text-red-600 flex items-center gap-3 hover:bg-red-100 transition mt-4"><i class="fa-solid fa-trash"></i> Reset All Data</button></div><button onclick="closeModal()" class="w-full py-4 mt-4 text-slate-400 font-bold">Close</button></div></div>
+    <div id="modal-settings" class="modal-overlay fixed inset-0 bg-black/60 z-[70] flex items-center justify-center px-6 backdrop-blur-sm"><div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto"><h3 class="font-bold text-xl mb-1 text-slate-800">Settings</h3><p id="settingsUserEmail" class="text-xs text-slate-400 font-medium mb-5 truncate"></p><div class="space-y-3"><button onclick="changeName()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-id-card text-blue-500"></i> Change Name</button><button onclick="openEditFriends()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-user-group text-purple-500"></i> Edit Friends</button><button onclick="downloadData()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-download text-slate-500"></i> Backup Data</button><label class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition cursor-pointer"><i class="fa-solid fa-upload text-slate-500"></i> Restore Data<input type="file" class="hidden" onchange="importData(this)" accept=".json"></label><button onclick="showResetOptions()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-calendar-week text-orange-500"></i> Start New Week</button><button onclick="signOutUser()" class="w-full p-4 bg-slate-50 rounded-xl font-bold text-slate-700 flex items-center gap-3 hover:bg-slate-100 transition"><i class="fa-solid fa-right-from-bracket text-slate-500"></i> Sign Out</button><button onclick="resetApp()" class="w-full p-4 bg-red-50 rounded-xl font-bold text-red-600 flex items-center gap-3 hover:bg-red-100 transition mt-4"><i class="fa-solid fa-trash"></i> Reset All Data</button></div><button onclick="closeModal()" class="w-full py-4 mt-4 text-slate-400 font-bold">Close</button></div></div>
     
     <!-- MENU MODAL -->
     <div id="modal-menu" class="modal-overlay fixed inset-0 bg-black/60 flex flex-col justify-end backdrop-blur-sm" onclick="if(event.target===this) closeModal()">
@@ -251,107 +254,534 @@
     <div id="modal-reset-opts" class="modal-overlay fixed inset-0 bg-black/60 z-[80] flex items-center justify-center px-6 backdrop-blur-sm"><div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl"><h3 class="font-bold text-lg mb-4 text-slate-800">What to reset?</h3><div class="space-y-2"><button onclick="resetWeekExpensesOnly()" class="w-full p-3 bg-blue-50 text-blue-700 rounded-xl font-bold">Reset Expenses Only</button><button onclick="resetBalance('CASH')" class="w-full p-3 bg-slate-50 text-slate-700 rounded-xl font-bold">Reset Cash to 0</button><button onclick="resetBalance('BANK')" class="w-full p-3 bg-slate-50 text-slate-700 rounded-xl font-bold">Reset Bank to 0</button></div><button onclick="closeModal()" class="w-full py-3 mt-2 text-slate-400 font-bold">Cancel</button></div></div>
 
     <!-- LOGIC -->
-    <script>
-        const APP_VERSION = '9.9'; 
-        const STORAGE_KEY = 'splitifyData_v8';
-        let appData = { cash: 0, bank: 0, week: 0, people: {}, trans: [], userName: 'User' };
-        let currentFormType = '', editTransIndex = -1;
-        let historyPage = 0; let ledgerPage = 0; const ITEMS_PER_PAGE = 10;
-        let currentLedgerFilter = null; let currentLedgerId = null;
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+        import {
+            initializeFirestore,
+            persistentLocalCache,
+            persistentMultipleTabManager,
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            collection,
+            query,
+            orderBy,
+            limit,
+            where,
+            getDocs,
+            onSnapshot,
+            writeBatch,
+            increment,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-        // Security Utility
-        function escapeHtml(text) {
-            if (!text) return text;
-            return text.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-        }
-        function escapeJs(text) {
-            return (text ?? '').toString().replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
-        }
+        const APP_VERSION = '10.0';
+        const ITEMS_PER_PAGE = 10;
+        const DEFAULT_WEEK_LIMIT = 2500;
+        const MAX_BATCH_OPS = 450;
 
-        if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js')); }
-
-        window.onload = () => {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) { appData = JSON.parse(saved); if(appData.tags) delete appData.tags; } 
-            else { const old = localStorage.getItem('splitifyData_v7_1'); if(old) { appData = JSON.parse(old); delete appData.tags; saveData(); } else openOnboarding(); }
-            recalculate(); updateWelcome();
-            window.onpopstate = () => document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+        const firebaseConfig = {
+            apiKey: "AIzaSyCmbgxvViaqV3hiUJPR_dDTXwxNr7MY5Rk",
+            authDomain: "splitify-live.firebaseapp.com",
+            projectId: "splitify-live",
+            storageBucket: "splitify-live.firebasestorage.app",
+            messagingSenderId: "253222541671",
+            appId: "1:253222541671:web:021272dedd7ff13871f7c2",
+            measurementId: "G-7DGL1JN536"
         };
 
-        function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); recalculate(); }
-        function openModal(id) { document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active')); document.getElementById('modal-'+id).classList.add('active'); history.pushState({modal: id}, null, ""); }
-        function closeModal() { document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active')); if(history.state && history.state.modal) history.back(); }
-
-        // --- MATH ---
-        function recalculate() {
-            let c=0, b=0, w=0, pBal={}; 
-            for(let k in appData.people) pBal[k]=0;
-            appData.trans.forEach(t => {
-                const amt=parseInt(t.amt)||0, p=t.person, isBank=t.source==='BANK', isCur=!t.weekReset;
-                if(p && p!=='Self' && pBal[p]===undefined) pBal[p]=0;
-                
-                if(t.type==='EXPENSE') { if(isBank) b-=amt; else c-=amt; if(isCur) w+=amt; if(p && p!=='Self') pBal[p]+=amt; }
-                else if(t.type==='TRANSFER_IN'||t.type==='RECEIVED') { if(isBank) b+=amt; else c+=amt; if(p&&p!=='Self') pBal[p]-=amt; }
-                else if(t.type==='TRANSFER_OUT'||t.type==='DEBIT') { if(isBank) b-=amt; else c-=amt; if(p&&p!=='Self') pBal[p]+=amt; }
-                else if(t.type==='ACC_SENT') { b-=amt; if(p&&p!=='Self') pBal[p]+=amt; }
-                else if(t.type==='ACC_RECV') { b+=amt; if(p&&p!=='Self') pBal[p]-=amt; }
-                else if(t.type==='TRF_WDL') { b-=amt; c+=amt; if(isCur) w+=parseInt(t.tax||0); }
-                else if(t.type==='TRF_DEP') { c-=amt; b+=amt; if(isCur) w+=parseInt(t.tax||0); }
-                
-                else if(t.type==='SPLIT_MAIN') { if(isBank) b-=amt; else c-=amt; }
-                else if(t.type==='SPLIT_SHARE') { if(isCur) w+=amt; }
-                else if(t.type==='SPLIT_DEBIT') { if(p) pBal[p]+=amt; }
-                
-                else if(t.type==='BALANCE_CORRECTION') { if(t.mode==='IN') { if(isBank) b+=amt; else c+=amt; } else { if(isBank) b-=amt; else c-=amt; } }
-                
-                else if(t.type==='PAID_FOR') { if(isBank) b-=amt; else c-=amt; if(p && p!=='Self') pBal[p]+=amt; }
-                else if(t.type==='PAID_BY') { if(isCur) w+=amt; if(p && p!=='Self') pBal[p]-=amt; }
+        const app = initializeApp(firebaseConfig);
+        let db;
+        try {
+            db = initializeFirestore(app, {
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
             });
-            appData.cash=c; appData.bank=b; appData.week=w; appData.people=pBal; renderUI();
+        } catch (err) {
+            console.warn('Persistent local cache unavailable, using default Firestore:', err);
+            db = getFirestore(app);
+        }
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        let currentUser = null;
+        let unsubUser = null;
+        let unsubContacts = null;
+        let unsubTrans = null;
+        const processedSyncIds = new Set();
+
+        let appData = {
+            cash: 0,
+            bank: 0,
+            week: 0,
+            weekLimit: DEFAULT_WEEK_LIMIT,
+            people: {},
+            contacts: {},
+            trans: [],
+            userName: 'User'
+        };
+        let currentFormType = '';
+        let historyPage = 0;
+        let ledgerPage = 0;
+        let currentLedgerFilter = null;
+        let currentLedgerId = null;
+
+        // Security & Utility Helpers
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return text.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
         }
 
-        // --- TIMELINE ---
-        function getTimeline(filterType, filterId) {
-            let c=0, b=0, w=0, pBal={};
-            Object.keys(appData.people).forEach(p => pBal[p]=0);
-            
-            const timeline = appData.trans.map(t => {
-                const amt=parseInt(t.amt)||0, p=t.person, isBank=t.source==='BANK', isCur=!t.weekReset;
-                if(p && p!=='Self' && pBal[p]===undefined) pBal[p]=0;
-                
-                if(t.type==='EXPENSE') { if(isBank) b-=amt; else c-=amt; if(isCur) w+=amt; if(p && p!=='Self') pBal[p]+=amt; }
-                else if(t.type==='TRANSFER_IN'||t.type==='RECEIVED') { if(isBank) b+=amt; else c+=amt; if(p&&p!=='Self') pBal[p]-=amt; }
-                else if(t.type==='TRANSFER_OUT'||t.type==='DEBIT') { if(isBank) b-=amt; else c-=amt; if(p&&p!=='Self') pBal[p]+=amt; }
-                else if(t.type==='ACC_SENT') { b-=amt; if(p&&p!=='Self') pBal[p]+=amt; }
-                else if(t.type==='ACC_RECV') { b+=amt; if(p&&p!=='Self') pBal[p]-=amt; }
-                else if(t.type==='TRF_WDL') { b-=amt; c+=amt; if(isCur) w+=parseInt(t.tax||0); }
-                else if(t.type==='TRF_DEP') { c-=amt; b+=amt; if(isCur) w+=parseInt(t.tax||0); }
-                else if(t.type==='SPLIT_MAIN') { if(isBank) b-=amt; else c-=amt; }
-                else if(t.type==='SPLIT_SHARE') { if(isCur) w+=amt; }
-                else if(t.type==='SPLIT_DEBIT') { if(p) pBal[p]+=amt; }
-                else if(t.type==='BALANCE_CORRECTION') { if(t.mode==='IN') { if(isBank) b+=amt; else c+=amt; } else { if(isBank) b-=amt; else c-=amt; } }
-                else if(t.type==='PAID_FOR') { if(isBank) b-=amt; else c-=amt; if(p && p!=='Self') pBal[p]+=amt; }
-                else if(t.type==='PAID_BY') { if(isCur) w+=amt; if(p && p!=='Self') pBal[p]-=amt; }
-                
-                let bal = 0, show = false;
-                if(filterType === 'CASH') { bal = c; show = (t.source !== 'BANK'); } 
-                else if(filterType === 'BANK') { bal = b; show = (t.source === 'BANK'); } 
-                else if(filterType === 'FRIEND') { bal = pBal[filterId] || 0; show = (t.person === filterId); } 
-                else { show = true; }
-                
-                return { ...t, _balance: bal, _show: show };
+        function escapeJs(text) {
+            return (text ?? '').toString()
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/\n/g, '\\n');
+        }
+
+        function safeDocId(name) {
+            const clean = (name || '').trim().replace(/\//g, '_');
+            if (!clean || clean === '.' || clean === '..') return 'contact_' + Date.now();
+            return clean;
+        }
+
+        function makeSyncId() {
+            if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                return crypto.randomUUID();
+            }
+            return 'tx_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        }
+
+        function getTxDeltas(t) {
+            const amt = parseInt(t.amt, 10) || 0;
+            const tax = parseInt(t.tax, 10) || 0;
+            const isBank = t.source === 'BANK';
+            const isCur = !t.weekReset;
+            const p = (t.person && t.person !== 'Self') ? t.person.trim() : null;
+
+            let cash = 0;
+            let bank = 0;
+            let week = 0;
+            let personBal = 0;
+
+            switch (t.type) {
+                case 'EXPENSE':
+                    if (isBank) bank -= amt; else cash -= amt;
+                    if (isCur) week += amt;
+                    if (p) personBal += amt;
+                    break;
+                case 'TRANSFER_IN':
+                case 'RECEIVED':
+                    if (isBank) bank += amt; else cash += amt;
+                    if (p) personBal -= amt;
+                    break;
+                case 'TRANSFER_OUT':
+                case 'DEBIT':
+                    if (isBank) bank -= amt; else cash -= amt;
+                    if (p) personBal += amt;
+                    break;
+                case 'ACC_SENT':
+                    bank -= amt;
+                    if (p) personBal += amt;
+                    break;
+                case 'ACC_RECV':
+                    bank += amt;
+                    if (p) personBal -= amt;
+                    break;
+                case 'TRF_WDL':
+                    bank -= amt;
+                    cash += amt;
+                    if (isCur) week += tax;
+                    break;
+                case 'TRF_DEP':
+                    cash -= amt;
+                    bank += amt;
+                    if (isCur) week += tax;
+                    break;
+                case 'SPLIT_MAIN':
+                    if (isBank) bank -= amt; else cash -= amt;
+                    break;
+                case 'SPLIT_SHARE':
+                    if (isCur) week += amt;
+                    break;
+                case 'SPLIT_DEBIT':
+                    if (p) personBal += amt;
+                    break;
+                case 'BALANCE_CORRECTION':
+                    if (t.mode === 'IN') {
+                        if (isBank) bank += amt; else cash += amt;
+                    } else {
+                        if (isBank) bank -= amt; else cash -= amt;
+                    }
+                    break;
+                case 'PAID_FOR':
+                    if (isBank) bank -= amt; else cash -= amt;
+                    if (p) personBal += amt;
+                    break;
+                case 'PAID_BY':
+                case 'SPLIT_OWED':
+                    if (isCur) week += amt;
+                    if (p) personBal -= amt;
+                    break;
+            }
+
+            return { cash, bank, week, person: p, personBal };
+        }
+
+        function computeWeekTotal(transactions) {
+            let w = 0;
+            transactions.forEach((t) => {
+                if (!t.weekReset) {
+                    const amt = parseInt(t.amt, 10) || 0;
+                    if (['EXPENSE', 'SPLIT_SHARE', 'PAID_BY', 'SPLIT_OWED'].includes(t.type)) {
+                        w += amt;
+                    } else if (t.type === 'TRF_WDL' || t.type === 'TRF_DEP') {
+                        w += (parseInt(t.tax, 10) || 0);
+                    }
+                }
             });
-            return timeline.filter(x => x._show).reverse();
+            return w;
+        }
+
+        async function commitChunkedOperations(ops) {
+            for (let i = 0; i < ops.length; i += MAX_BATCH_OPS) {
+                const batch = writeBatch(db);
+                const slice = ops.slice(i, i + MAX_BATCH_OPS);
+                slice.forEach((fn) => fn(batch));
+                await batch.commit();
+            }
+        }
+
+        function commitChunkedOperationsBackground(ops) {
+            if (!ops.length) return;
+            (async () => {
+                for (let i = 0; i < ops.length; i += MAX_BATCH_OPS) {
+                    const batch = writeBatch(db);
+                    const slice = ops.slice(i, i + MAX_BATCH_OPS);
+                    slice.forEach((fn) => fn(batch));
+                    await batch.commit();
+                }
+            })().catch((err) => console.error('Firestore batch commit error:', err));
+        }
+
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.warn('Service worker registration skipped:', err);
+                });
+            });
+        }
+
+        window.onpopstate = () => {
+            document.querySelectorAll('.modal-overlay.active:not(#modal-onboarding)').forEach((m) => {
+                m.classList.remove('active');
+            });
+        };
+
+        // --- AUTHENTICATION & USER BOOTSTRAP ---
+        function showAuthScreen(message, showButton) {
+            const modal = document.getElementById('modal-onboarding');
+            const msgEl = document.getElementById('authStatusMsg');
+            const btnEl = document.getElementById('btnGoogleSignIn');
+            modal.classList.add('active');
+            if (msgEl) msgEl.innerText = message || '';
+            if (btnEl) {
+                if (showButton) btnEl.classList.remove('hidden');
+                else btnEl.classList.add('hidden');
+                btnEl.disabled = false;
+            }
+        }
+
+        function hideAuthScreen() {
+            document.getElementById('modal-onboarding').classList.remove('active');
+        }
+
+        function detachListeners() {
+            if (unsubUser) { unsubUser(); unsubUser = null; }
+            if (unsubContacts) { unsubContacts(); unsubContacts = null; }
+            if (unsubTrans) { unsubTrans(); unsubTrans = null; }
+        }
+
+        async function ensureUserProfile(user) {
+            const uid = user.uid;
+            const userRef = doc(db, 'users', uid);
+            const emailLower = (user.email || '').trim().toLowerCase();
+            let resolvedName = user.displayName || 'User';
+
+            try {
+                const snap = await getDoc(userRef);
+                if (!snap.exists()) {
+                    await setDoc(userRef, {
+                        uid,
+                        name: resolvedName,
+                        email: user.email || '',
+                        photoURL: user.photoURL || '',
+                        cash: 0,
+                        bank: 0,
+                        weekLimit: DEFAULT_WEEK_LIMIT,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                } else {
+                    const data = snap.data() || {};
+                    if (data.name) resolvedName = data.name;
+                    const patch = {
+                        uid,
+                        name: resolvedName,
+                        email: user.email || '',
+                        photoURL: user.photoURL || '',
+                        updatedAt: serverTimestamp()
+                    };
+                    if (data.cash === undefined) patch.cash = 0;
+                    if (data.bank === undefined) patch.bank = 0;
+                    if (data.weekLimit === undefined) patch.weekLimit = DEFAULT_WEEK_LIMIT;
+                    await setDoc(userRef, patch, { merge: true });
+                }
+
+                if (emailLower) {
+                    await setDoc(doc(db, 'userDirectory', emailLower), {
+                        uid,
+                        name: resolvedName,
+                        email: user.email || emailLower
+                    }, { merge: true });
+                }
+            } catch (err) {
+                console.warn('Profile sync deferred (likely offline):', err?.code || err);
+            }
+        }
+
+        function attachRealtimeListeners(user) {
+            detachListeners();
+            const uid = user.uid;
+
+            unsubUser = onSnapshot(doc(db, 'users', uid), (snap) => {
+                if (snap.exists()) {
+                    const d = snap.data() || {};
+                    appData.cash = Number(d.cash) || 0;
+                    appData.bank = Number(d.bank) || 0;
+                    appData.weekLimit = Number(d.weekLimit) || DEFAULT_WEEK_LIMIT;
+                    appData.userName = d.name || user.displayName || 'User';
+                } else {
+                    appData.userName = user.displayName || 'User';
+                }
+                updateWelcome();
+                renderUI();
+                refreshActiveModals();
+            }, (err) => {
+                console.error('User listener error:', err);
+            });
+
+            unsubContacts = onSnapshot(collection(db, 'users', uid, 'contacts'), (snap) => {
+                const nextContacts = {};
+                const nextPeople = {};
+                snap.forEach((docSnap) => {
+                    const d = docSnap.data() || {};
+                    const name = (d.name || docSnap.id).trim();
+                    if (!name) return;
+                    const bal = Number(d.balance) || 0;
+                    nextContacts[name] = {
+                        id: docSnap.id,
+                        name,
+                        linkedEmail: d.linkedEmail || '',
+                        linkedUid: d.linkedUid || null,
+                        mirrorContactName: d.mirrorContactName || '',
+                        balance: bal
+                    };
+                    nextPeople[name] = bal;
+                });
+                appData.contacts = nextContacts;
+                appData.people = nextPeople;
+                renderUI();
+                refreshActiveModals();
+            }, (err) => {
+                console.error('Contacts listener error:', err);
+            });
+
+            const txQuery = query(
+                collection(db, 'users', uid, 'transactions'),
+                orderBy('timestamp', 'desc'),
+                limit(100)
+            );
+            unsubTrans = onSnapshot(txQuery, (snap) => {
+                const chronological = snap.docs
+                    .map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }))
+                    .reverse();
+
+                chronological.forEach((t) => {
+                    if (t.syncId) processedSyncIds.add(t.syncId);
+                });
+
+                appData.trans = chronological;
+                appData.week = computeWeekTotal(chronological);
+                renderUI();
+                refreshActiveModals();
+            }, (err) => {
+                console.error('Transactions listener error:', err);
+            });
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (!user) {
+                detachListeners();
+                processedSyncIds.clear();
+                appData = {
+                    cash: 0,
+                    bank: 0,
+                    week: 0,
+                    weekLimit: DEFAULT_WEEK_LIMIT,
+                    people: {},
+                    contacts: {},
+                    trans: [],
+                    userName: 'User'
+                };
+                document.getElementById('settingsUserEmail').innerText = '';
+                updateWelcome();
+                renderUI();
+                showAuthScreen('Sign in with your Google account to sync across devices.', true);
+                return;
+            }
+
+            appData.userName = user.displayName || 'User';
+            document.getElementById('settingsUserEmail').innerText = user.email || '';
+            updateWelcome();
+            hideAuthScreen();
+            attachRealtimeListeners(user);
+            ensureUserProfile(user);
+        });
+
+        window.signInWithGoogle = async () => {
+            const btn = document.getElementById('btnGoogleSignIn');
+            const msgEl = document.getElementById('authStatusMsg');
+            btn.disabled = true;
+            msgEl.innerText = 'Signing in with Google...';
+            try {
+                await signInWithPopup(auth, googleProvider);
+            } catch (err) {
+                btn.disabled = false;
+                if (err?.code === 'auth/popup-closed-by-user') {
+                    msgEl.innerText = 'Sign-in cancelled. Tap below to try again.';
+                } else if (err?.code === 'auth/network-request-failed') {
+                    msgEl.innerText = 'Internet connection required for first-time sign-in.';
+                } else {
+                    msgEl.innerText = err?.message || 'Sign-in failed. Please try again.';
+                }
+                console.error('Google Sign-In error:', err);
+            }
+        };
+
+        window.signOutUser = async () => {
+            if (!confirm('Sign out of Splitify?')) return;
+            closeModal();
+            try {
+                await signOut(auth);
+            } catch (err) {
+                console.error('Sign out error:', err);
+                alert('Failed to sign out: ' + (err?.message || err));
+            }
+        };
+
+        // --- MODALS ---
+        window.openModal = (id) => {
+            document.querySelectorAll('.modal-overlay.active:not(#modal-onboarding)').forEach((m) => {
+                m.classList.remove('active');
+            });
+            document.getElementById('modal-' + id).classList.add('active');
+            history.pushState({ modal: id }, null, "");
+        };
+
+        window.closeModal = () => {
+            document.querySelectorAll('.modal-overlay.active:not(#modal-onboarding)').forEach((m) => {
+                m.classList.remove('active');
+            });
+            if (history.state && history.state.modal) history.back();
+        };
+
+        // --- TIMELINE (Backwards from authoritative balances) ---
+        function getTimeline(filterType, filterId) {
+            const newestFirst = [...appData.trans].reverse();
+            let running = 0;
+
+            if (filterType === 'CASH') running = appData.cash;
+            else if (filterType === 'BANK') running = appData.bank;
+            else if (filterType === 'FRIEND') running = appData.people[filterId] ?? 0;
+
+            const result = [];
+            newestFirst.forEach((t) => {
+                const d = getTxDeltas(t);
+                let show = false;
+                if (filterType === 'CASH') {
+                    show = (t.source !== 'BANK' && t.source !== 'MIRROR');
+                    if (show) result.push({ ...t, _balance: running });
+                    running -= d.cash;
+                } else if (filterType === 'BANK') {
+                    show = (t.source === 'BANK');
+                    if (show) result.push({ ...t, _balance: running });
+                    running -= d.bank;
+                } else if (filterType === 'FRIEND') {
+                    show = (t.person === filterId);
+                    if (show) result.push({ ...t, _balance: running });
+                    running -= d.personBal;
+                } else {
+                    result.push({ ...t, _balance: 0 });
+                }
+            });
+
+            return result;
         }
 
         // --- DELETE ---
-        window.deleteTransaction = (index, person) => {
-            if(confirm('Delete transaction?')){
-                appData.trans.splice(index, 1);
-                saveData();
-                renderUI(); 
-                if(document.getElementById('modal-history').classList.contains('active')) renderHistoryPagination();
+        window.deleteTransaction = (index) => {
+            if (!currentUser) return;
+            const tx = appData.trans[index];
+            if (!tx || !tx.id) return;
+            if (!confirm('Delete transaction?')) return;
+
+            const uid = currentUser.uid;
+            const d = getTxDeltas(tx);
+            const ops = [
+                (batch) => batch.delete(doc(db, 'users', uid, 'transactions', tx.id))
+            ];
+
+            if (d.cash !== 0 || d.bank !== 0) {
+                ops.push((batch) =>
+                    batch.set(
+                        doc(db, 'users', uid),
+                        {
+                            cash: increment(-d.cash),
+                            bank: increment(-d.bank),
+                            updatedAt: serverTimestamp()
+                        },
+                        { merge: true }
+                    )
+                );
             }
+
+            if (d.person && d.personBal !== 0 && appData.contacts[d.person]) {
+                const contactDocId = appData.contacts[d.person].id || safeDocId(d.person);
+                ops.push((batch) =>
+                    batch.set(
+                        doc(db, 'users', uid, 'contacts', contactDocId),
+                        { name: d.person, balance: increment(-d.personBal) },
+                        { merge: true }
+                    )
+                );
+            }
+
+            commitChunkedOperationsBackground(ops);
         };
 
         // --- UI RENDERERS ---
@@ -359,42 +789,86 @@
             document.getElementById('dispCash').innerText = appData.cash.toLocaleString();
             document.getElementById('dispBank').innerText = appData.bank.toLocaleString();
             document.getElementById('dispWeek').innerText = appData.week.toLocaleString();
-            let recv=0, pay=0; Object.values(appData.people).forEach(v=>{if(v>0)recv+=v; else pay+=Math.abs(v);});
-            document.getElementById('dispRecv').innerText = recv.toLocaleString(); document.getElementById('dispPay').innerText = pay.toLocaleString();
-            
-            const list=document.getElementById('peopleList'); list.innerHTML='';
-            const sorted=[...Object.entries(appData.people).filter(x=>x[1]<0).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])), ...Object.entries(appData.people).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])];
-            
-            if(sorted.length===0) list.innerHTML=`<div class="p-8 text-center text-slate-400 font-medium cursor-pointer" onclick="openSettings()">No active friends.<br><span class="text-blue-500 text-xs font-bold mt-2 inline-block"><i class="fa-solid fa-gear"></i> Go to Settings to Add</span></div>`; 
-            else sorted.forEach(([n,b])=>{ 
-                const safeName = escapeHtml(n); const jsName = escapeJs(n);
-                const c=b>=0?'text-green-600':'text-red-500', l=b>=0?'OWES YOU':'YOU OWE', bg=b>=0?'bg-green-50 text-green-600':'bg-red-50 text-red-500'; 
-                list.innerHTML+=`<div onclick="openLedger('${jsName}')" class="flex justify-between items-center p-4 hover:bg-slate-50 active:bg-slate-100 transition"><div class="flex items-center gap-4 pointer-events-none"><div class="w-12 h-12 rounded-full ${bg} flex items-center justify-center font-bold shadow-sm">${safeName[0]}</div><div><p class="font-bold text-slate-800">${safeName}</p><p class="text-[10px] text-slate-400 font-bold uppercase mt-1">${l}</p></div></div><div class="flex items-center gap-3 pointer-events-none"><p class="font-extrabold ${c}">${Math.abs(b).toLocaleString()}</p><i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i></div></div>`; 
+            let recv = 0, pay = 0;
+            Object.values(appData.people).forEach((v) => {
+                if (v > 0) recv += v; else pay += Math.abs(v);
             });
+            document.getElementById('dispRecv').innerText = recv.toLocaleString();
+            document.getElementById('dispPay').innerText = pay.toLocaleString();
+
+            const list = document.getElementById('peopleList');
+            list.innerHTML = '';
+            const sorted = [
+                ...Object.entries(appData.people).filter((x) => x[1] < 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])),
+                ...Object.entries(appData.people).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1])
+            ];
+
+            if (sorted.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-slate-400 font-medium cursor-pointer" onclick="openSettings()">No active friends.<br><span class="text-blue-500 text-xs font-bold mt-2 inline-block"><i class="fa-solid fa-gear"></i> Go to Settings to Add</span></div>`;
+            } else {
+                sorted.forEach(([n, b]) => {
+                    const safeName = escapeHtml(n);
+                    const jsName = escapeJs(n);
+                    const c = b >= 0 ? 'text-green-600' : 'text-red-500';
+                    const l = b >= 0 ? 'OWES YOU' : 'YOU OWE';
+                    const bg = b >= 0 ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-500';
+                    list.innerHTML += `<div onclick="openLedger('${jsName}')" class="flex justify-between items-center p-4 hover:bg-slate-50 active:bg-slate-100 transition"><div class="flex items-center gap-4 pointer-events-none"><div class="w-12 h-12 rounded-full ${bg} flex items-center justify-center font-bold shadow-sm">${safeName[0] || '?'}</div><div><p class="font-bold text-slate-800">${safeName}</p><p class="text-[10px] text-slate-400 font-bold uppercase mt-1">${l}</p></div></div><div class="flex items-center gap-3 pointer-events-none"><p class="font-extrabold ${c}">${Math.abs(b).toLocaleString()}</p><i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i></div></div>`;
+                });
+            }
         }
 
-        // NEW: Render as 3 Column Layout (Fixed Ledger Style)
+        function refreshActiveModals() {
+            if (document.getElementById('modal-account-ledger').classList.contains('active') && (currentLedgerFilter === 'CASH' || currentLedgerFilter === 'BANK')) {
+                document.getElementById('accLedgerBalance').innerText = (currentLedgerFilter === 'CASH' ? appData.cash : appData.bank).toLocaleString();
+                renderLedgerPagination('accLedgerList');
+            }
+            if (document.getElementById('modal-ledger').classList.contains('active') && currentLedgerFilter === 'FRIEND' && currentLedgerId) {
+                renderLedgerPagination('ledgerList');
+                document.getElementById('ledgerTotal').innerText = Math.abs(appData.people[currentLedgerId] || 0).toLocaleString();
+            }
+            if (document.getElementById('modal-history').classList.contains('active')) {
+                renderHistoryPagination();
+            }
+            if (document.getElementById('modal-week').classList.contains('active')) {
+                renderWeekDetailRows();
+            }
+            if (document.getElementById('modal-all-friends').classList.contains('active')) {
+                renderAllFriendsRows();
+            }
+            if (document.getElementById('modal-edit-friends').classList.contains('active')) {
+                const editModal = document.getElementById('modal-edit-friends');
+                const activeEl = document.activeElement;
+                if (!activeEl || !editModal.contains(activeEl) || activeEl.tagName !== 'INPUT') {
+                    renderEditFriendsRows();
+                }
+            }
+        }
+
+        // 3 Column Layout (Fixed Ledger Style)
         function renderLedgerRows(arr, elId) {
             const el = document.getElementById(elId);
-            if(arr.length === 0) { el.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">No transactions found</div>`; return; }
+            if (arr.length === 0) {
+                el.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">No transactions found</div>`;
+                return;
+            }
             let html = '<div class="divide-y divide-slate-50">';
-            arr.forEach(t => {
-                let color='text-slate-800';
-                
-                // Color Logic:
-                // Red = Money Out / Debt Increases / My Expense
-                // Green = Money In / Debt Decreases / They Paid
-                
-                if(t.type.includes('EXPENSE') || t.type === 'SPLIT_SHARE' || t.type === 'SPLIT_DEBIT') { color='text-red-500'; }
-                else if(t.type === 'PAID_BY') { color='text-green-600'; } 
-                else if(['RECEIVED','ACC_RECV','TRANSFER_IN'].includes(t.type)) { color='text-green-600'; }
-                else if(['DEBIT','ACC_SENT','TRANSFER_OUT', 'PAID_FOR'].includes(t.type)) { color='text-red-500'; }
-                
-                // Balance Logic (Color instead of sign)
+            arr.forEach((t) => {
+                const type = t.type || '';
+                let color = 'text-slate-800';
+
+                if (type.includes('EXPENSE') || type === 'SPLIT_SHARE' || type === 'SPLIT_DEBIT') {
+                    color = 'text-red-500';
+                } else if (type === 'PAID_BY' || type === 'SPLIT_OWED') {
+                    color = 'text-green-600';
+                } else if (['RECEIVED', 'ACC_RECV', 'TRANSFER_IN'].includes(type)) {
+                    color = 'text-green-600';
+                } else if (['DEBIT', 'ACC_SENT', 'TRANSFER_OUT', 'PAID_FOR'].includes(type)) {
+                    color = 'text-red-500';
+                }
+
                 let balHtml = '<span class="font-bold text-xs text-slate-400">-</span>';
-                if(t._balance !== undefined) {
-                    const balVal = parseInt(t._balance);
-                    // Green for Positive (They Owe Me/Cash Positive), Red for Negative
+                if (t._balance !== undefined) {
+                    const balVal = parseInt(t._balance, 10) || 0;
                     const balColor = balVal >= 0 ? 'text-green-600' : 'text-red-500';
                     balHtml = `<span class="font-bold text-xs ${balColor}">${Math.abs(balVal).toLocaleString()}</span>`;
                 }
@@ -402,11 +876,11 @@
                 html += `
                 <div class="grid grid-cols-[1fr_auto_auto] gap-2 items-center p-4 hover:bg-slate-50 transition">
                     <div class="flex flex-col pr-2 min-w-0">
-                        <span class="font-bold text-slate-800 text-sm leading-tight truncate">${escapeHtml(t.desc)}</span>
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">${escapeHtml(t.date)}</span>
+                        <span class="font-bold text-slate-800 text-sm leading-tight truncate">${escapeHtml(t.desc || 'Transaction')}</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">${escapeHtml(t.date || '')}</span>
                     </div>
                     <div class="w-20 text-right">
-                        <span class="font-bold text-sm ${color}">${parseInt(t.amt).toLocaleString()}</span>
+                        <span class="font-bold text-sm ${color}">${(parseInt(t.amt, 10) || 0).toLocaleString()}</span>
                     </div>
                     <div class="w-20 text-right">
                         ${balHtml}
@@ -419,28 +893,30 @@
 
         // HISTORY: Render as List with Trash Icon
         function renderTransList(arr, elId) {
-            const el = document.getElementById(elId); 
+            const el = document.getElementById(elId);
             let html = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">`;
-            if (arr.length === 0) { html += `<div class="p-6 text-center text-slate-400 text-sm">No transactions found</div>`; } 
-            else {
+            if (arr.length === 0) {
+                html += `<div class="p-6 text-center text-slate-400 text-sm">No transactions found</div>`;
+            } else {
                 arr.forEach((t) => {
                     const realIndex = appData.trans.indexOf(t);
-                    const safePerson = escapeHtml(t.person || ''); const jsPerson = escapeJs(t.person || '');
-                    let color='text-slate-800';
-                    if(t.type.includes('EXPENSE')) { color='text-red-500'; }
-                    else if(t.type === 'PAID_BY') { color='text-green-600'; }
-                    else if(['RECEIVED','ACC_RECV','TRANSFER_IN'].includes(t.type)) { color='text-green-600'; }
-                    else if(['DEBIT','ACC_SENT','TRANSFER_OUT', 'PAID_FOR'].includes(t.type)) { color='text-orange-500'; }
-                    
+                    const safePerson = escapeHtml(t.person || '');
+                    const type = t.type || '';
+                    let color = 'text-slate-800';
+                    if (type.includes('EXPENSE')) { color = 'text-red-500'; }
+                    else if (type === 'PAID_BY' || type === 'SPLIT_OWED') { color = 'text-green-600'; }
+                    else if (['RECEIVED', 'ACC_RECV', 'TRANSFER_IN'].includes(type)) { color = 'text-green-600'; }
+                    else if (['DEBIT', 'ACC_SENT', 'TRANSFER_OUT', 'PAID_FOR'].includes(type)) { color = 'text-orange-500'; }
+
                     html += `
                     <div class="flex justify-between items-center p-4 border-b border-slate-50 last:border-0 hover:bg-slate-50 transition">
                         <div class="flex-1 pr-4">
-                            <p class="font-bold text-slate-800 text-sm leading-tight">${escapeHtml(t.desc)} <span class="text-xs font-normal text-slate-400">(${safePerson})</span></p>
-                            <p class="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-wide">${escapeHtml(t.date)}</p>
+                            <p class="font-bold text-slate-800 text-sm leading-tight">${escapeHtml(t.desc || 'Transaction')} <span class="text-xs font-normal text-slate-400">(${safePerson})</span></p>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-wide">${escapeHtml(t.date || '')}</p>
                         </div>
                         <div class="flex items-center gap-4">
-                            <span class="font-bold text-sm ${color}">${parseInt(t.amt).toLocaleString()}</span>
-                            <button onclick="deleteTransaction(${realIndex}, '${jsPerson}')" class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-100 transition"><i class="fa-solid fa-trash text-xs"></i></button>
+                            <span class="font-bold text-sm ${color}">${(parseInt(t.amt, 10) || 0).toLocaleString()}</span>
+                            <button onclick="deleteTransaction(${realIndex})" class="w-8 h-8 rounded-full bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-100 transition"><i class="fa-solid fa-trash text-xs"></i></button>
                         </div>
                     </div>`;
                 });
@@ -450,120 +926,322 @@
         }
 
         // --- FORMS & NAV ---
-        function openForm(type) { currentFormType=type; editTransIndex=-1; openModal('form'); renderFormContent(); }
+        window.openForm = (type) => {
+            currentFormType = type;
+            openModal('form');
+            renderFormContent();
+        };
+
         function renderFormContent() {
             const content = document.getElementById('formContent');
             const title = document.getElementById('formTitle');
-            const pOpts = Object.keys(appData.people).map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+            const pOpts = Object.keys(appData.people).sort().map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
             const amtInput = `<div><label class="text-xs font-bold text-slate-400 uppercase ml-1">Amount</label><div class="relative mt-1"><span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xl">Rs</span><input type="number" id="inpAmt" class="w-full pl-12 pr-4 py-4 bg-slate-50 border rounded-2xl font-bold text-2xl outline-none" placeholder="0"></div></div>`;
             const descInput = `<div class="mt-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Description</label><input type="text" id="inpDesc" class="w-full mt-1 p-4 bg-slate-50 border rounded-2xl font-bold outline-none" placeholder="Details..."></div>`;
+            const srcSel = `<div class="mb-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Paid From</label><div class="flex p-1 bg-slate-100 rounded-xl mt-1"><button onclick="setSource('CASH',this)" class="flex-1 py-3 font-bold rounded-lg bg-white shadow text-blue-600">Cash</button><button onclick="setSource('BANK',this)" class="flex-1 py-3 font-bold rounded-lg text-slate-400">Bank</button></div><input type="hidden" id="inpSource" value="CASH"></div>`;
 
-            if(currentFormType === 'expense') {
+            if (currentFormType === 'expense') {
                 title.innerText = "Add Expense";
-                const srcSel = `<div class="mb-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Paid From</label><div class="flex p-1 bg-slate-100 rounded-xl mt-1"><button onclick="setSource('CASH',this)" class="flex-1 py-3 font-bold rounded-lg bg-white shadow text-blue-600">Cash</button><button onclick="setSource('BANK',this)" class="flex-1 py-3 font-bold rounded-lg text-slate-400">Bank</button></div><input type=\"hidden\" id=\"inpSource\" value=\"CASH\"></div>`;
                 content.innerHTML = srcSel + amtInput + descInput;
-            } 
-            else if(currentFormType === 'paid_for') {
+            } else if (currentFormType === 'paid_for') {
                 title.innerText = "Paid For";
-                const srcSel = `<div class="mb-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Paid From</label><div class="flex p-1 bg-slate-100 rounded-xl mt-1"><button onclick="setSource('CASH',this)" class="flex-1 py-3 font-bold rounded-lg bg-white shadow text-blue-600">Cash</button><button onclick="setSource('BANK',this)" class="flex-1 py-3 font-bold rounded-lg text-slate-400">Bank</button></div><input type=\"hidden\" id=\"inpSource\" value=\"CASH\"></div>`;
                 const personSelect = `<div class="mb-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Paid For</label><select id="inpPerson" class="w-full p-4 bg-slate-50 border rounded-2xl font-bold mt-1 outline-none">${pOpts}</select></div>`;
                 content.innerHTML = srcSel + personSelect + amtInput + descInput;
-            }
-            else if(currentFormType === 'paid_by') {
+            } else if (currentFormType === 'paid_by') {
                 title.innerText = "Paid By";
                 const personSelect = `<div class="mb-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Paid By</label><select id="inpPerson" class="w-full p-4 bg-slate-50 border rounded-2xl font-bold mt-1 outline-none">${pOpts}</select></div>`;
                 content.innerHTML = personSelect + amtInput + descInput;
-            }
-            else if(currentFormType==='split') {
+            } else if (currentFormType === 'split') {
                 title.innerText = "Split Bill";
-                let checks = `<div class="grid grid-cols-2 gap-3 mt-4 overflow-y-auto max-h-40">`; 
-                Object.keys(appData.people).sort().forEach(p => checks += `<label class="flex items-center gap-3 p-3 border rounded-xl bg-slate-50 has-[:checked]:bg-blue-50 has-[:checked]:border-blue-500"><input type="checkbox" class="w-5 h-5 accent-blue-600 rounded split-check" value="${escapeHtml(p)}"><span class="font-bold text-sm">${escapeHtml(p)}</span></label>`);
+                let checks = `<div class="grid grid-cols-2 gap-3 mt-4 overflow-y-auto max-h-40">`;
+                Object.keys(appData.people).sort().forEach((p) => {
+                    checks += `<label class="flex items-center gap-3 p-3 border rounded-xl bg-slate-50 has-[:checked]:bg-blue-50 has-[:checked]:border-blue-500"><input type="checkbox" class="w-5 h-5 accent-blue-600 rounded split-check" value="${escapeHtml(p)}"><span class="font-bold text-sm">${escapeHtml(p)}</span></label>`;
+                });
                 checks += `</div>`;
-                const srcSel = `<div class="mb-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Paid From</label><div class="flex p-1 bg-slate-100 rounded-xl mt-1"><button onclick="setSource('CASH',this)" class="flex-1 py-3 font-bold rounded-lg bg-white shadow text-blue-600">Cash</button><button onclick="setSource('BANK',this)" class="flex-1 py-3 font-bold rounded-lg text-slate-400">Bank</button></div><input type=\"hidden\" id=\"inpSource\" value=\"CASH\"></div>`;
                 content.innerHTML = srcSel + amtInput + descInput + `<div><label class="text-xs font-bold text-slate-400 uppercase ml-1 mt-4 block">Split With</label>${checks}</div>`;
-            } else { 
-                const mode = document.getElementById('transferMode') ? document.getElementById('transferMode').value : 'GIVE';
-                title.innerText = currentFormType.replace('_',' ').toUpperCase();
+            } else {
+                title.innerText = currentFormType.replace('_', ' ').toUpperCase();
                 const personSelect = `<div class="mb-4"><label class="text-xs font-bold text-slate-400 uppercase ml-1">Person</label><select id="inpPerson" class="w-full p-4 bg-slate-50 border rounded-2xl font-bold mt-1 outline-none"><option value="Self">Self / Home</option>${pOpts}</select></div>`;
                 content.innerHTML = `<div class="grid grid-cols-2 gap-2 p-1 bg-white border rounded-xl mb-4"><button onclick="setTransferMode('GIVE')" id="btnGive" class="bg-red-50 text-red-600 py-2 rounded-lg font-bold border border-red-100">Give</button><button onclick="setTransferMode('REC')" id="btnRec" class="text-slate-400 py-2 rounded-lg font-bold">Received</button></div><input type="hidden" id="transferMode" value="GIVE">${personSelect} ${amtInput} ${descInput}`;
             }
         }
 
-        function submitForm() {
-            const amt = parseInt(document.getElementById('inpAmt').value);
-            const desc = document.getElementById('inpDesc').value || 'Transaction';
-            if (!amt) return alert("Please enter amount");
-            
-            const date = new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
-            if(editTransIndex !== -1) appData.trans.splice(editTransIndex, 1);
+        // Cross-user mirror helper (never alters User B's personal cash or bank totals)
+        async function mirrorTransactionToFriend({ targetUid, contact, mirrorType, tx, userAName, userAEmail, userAUid }) {
+            try {
+                let targetContactName = (contact.mirrorContactName || userAName || 'Friend').trim();
+                let targetContactDocId = safeDocId(targetContactName);
 
-            if(currentFormType === 'expense') { 
-                const source = document.getElementById('inpSource').value; const person = 'Self'; 
-                appData.trans.push({ date, type: 'EXPENSE', amt, desc, person, source }); 
+                if (navigator.onLine) {
+                    try {
+                        const q = query(
+                            collection(db, 'users', targetUid, 'contacts'),
+                            where('linkedUid', '==', userAUid)
+                        );
+                        const matchSnap = await getDocs(q);
+                        if (!matchSnap.empty) {
+                            const matchedDoc = matchSnap.docs[0];
+                            targetContactDocId = matchedDoc.id;
+                            targetContactName = (matchedDoc.data()?.name || matchedDoc.id).trim();
+                        }
+                    } catch (lookupErr) {
+                        console.warn('Could not query recipient contacts, using fallback name:', lookupErr?.code || lookupErr);
+                    }
+                }
+
+                const mirrorTxRef = doc(db, 'users', targetUid, 'transactions', 'mirror_' + tx.syncId);
+                const mirrorContactRef = doc(db, 'users', targetUid, 'contacts', targetContactDocId);
+
+                const mirrorBatch = writeBatch(db);
+                mirrorBatch.set(mirrorTxRef, {
+                    date: tx.date,
+                    timestamp: tx.timestamp,
+                    type: mirrorType,
+                    amt: tx.amt,
+                    desc: tx.desc,
+                    person: targetContactName,
+                    source: 'MIRROR',
+                    weekReset: false,
+                    createdByUid: userAUid,
+                    syncId: tx.syncId
+                });
+                mirrorBatch.set(mirrorContactRef, {
+                    name: targetContactName,
+                    linkedEmail: (userAEmail || '').toLowerCase(),
+                    linkedUid: userAUid,
+                    balance: increment(-tx.amt)
+                }, { merge: true });
+
+                await mirrorBatch.commit();
+            } catch (err) {
+                console.warn('Cross-user mirror sync error:', err);
             }
-            else if(currentFormType === 'paid_for') {
-                const source = document.getElementById('inpSource').value; const person = document.getElementById('inpPerson').value;
-                appData.trans.push({ date, type: 'PAID_FOR', amt, desc, person, source });
-            }
-            else if(currentFormType === 'paid_by') {
-                const person = document.getElementById('inpPerson').value;
-                appData.trans.push({ date, type: 'PAID_BY', amt, desc, person, source: 'CASH' }); 
-            }
-            else if(currentFormType === 'split') {
-                const source = document.getElementById('inpSource').value; 
-                const friends = Array.from(document.querySelectorAll('.split-check:checked')).map(c => c.value);
-                if(!friends.length) return alert("Select friends");
+        }
+
+        window.submitForm = () => {
+            if (!currentUser) return alert('Please sign in first.');
+            const amt = parseInt(document.getElementById('inpAmt').value, 10);
+            const desc = (document.getElementById('inpDesc').value || 'Transaction').trim();
+            if (!amt || amt <= 0) return alert('Please enter amount');
+
+            const uid = currentUser.uid;
+            const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+            const now = Date.now();
+            const txList = [];
+
+            if (currentFormType === 'expense') {
+                const source = document.getElementById('inpSource').value;
+                txList.push({
+                    date, timestamp: now, type: 'EXPENSE', amt, desc,
+                    person: 'Self', source, weekReset: false,
+                    createdByUid: uid, syncId: makeSyncId()
+                });
+            } else if (currentFormType === 'paid_for') {
+                const source = document.getElementById('inpSource').value;
+                const personEl = document.getElementById('inpPerson');
+                const person = personEl ? personEl.value.trim() : '';
+                if (!person) return alert('Please add a friend in Settings first.');
+                txList.push({
+                    date, timestamp: now, type: 'PAID_FOR', amt, desc,
+                    person, source, weekReset: false,
+                    createdByUid: uid, syncId: makeSyncId()
+                });
+            } else if (currentFormType === 'paid_by') {
+                const personEl = document.getElementById('inpPerson');
+                const person = personEl ? personEl.value.trim() : '';
+                if (!person) return alert('Please add a friend in Settings first.');
+                txList.push({
+                    date, timestamp: now, type: 'PAID_BY', amt, desc,
+                    person, source: 'CASH', weekReset: false,
+                    createdByUid: uid, syncId: makeSyncId()
+                });
+            } else if (currentFormType === 'split') {
+                const source = document.getElementById('inpSource').value;
+                const friends = Array.from(document.querySelectorAll('.split-check:checked')).map((c) => c.value.trim());
+                if (!friends.length) return alert('Select friends');
                 const share = Math.round(amt / (friends.length + 1));
-                appData.trans.push({ date, type: 'SPLIT_MAIN', amt, desc: desc+" (Total)", person: 'Self', source });
-                appData.trans.push({ date, type: 'SPLIT_SHARE', amt: share, desc: desc+" (My Share)", person: 'Self' });
-                friends.forEach(p => appData.trans.push({ date, type: 'SPLIT_DEBIT', amt: share, desc, person: p }));
+
+                txList.push({
+                    date, timestamp: now, type: 'SPLIT_MAIN', amt,
+                    desc: desc + ' (Total)', person: 'Self', source,
+                    weekReset: false, createdByUid: uid, syncId: makeSyncId()
+                });
+                txList.push({
+                    date, timestamp: now + 1, type: 'SPLIT_SHARE', amt: share,
+                    desc: desc + ' (My Share)', person: 'Self', source: 'NONE',
+                    weekReset: false, createdByUid: uid, syncId: makeSyncId()
+                });
+                friends.forEach((p, idx) => {
+                    txList.push({
+                        date, timestamp: now + 2 + idx, type: 'SPLIT_DEBIT', amt: share,
+                        desc, person: p, source: 'NONE',
+                        weekReset: false, createdByUid: uid, syncId: makeSyncId()
+                    });
+                });
+            } else {
+                const mode = document.getElementById('transferMode').value;
+                const person = document.getElementById('inpPerson').value.trim();
+                const source = currentFormType.includes('bank') ? 'BANK' : 'CASH';
+                const type = mode === 'GIVE' ? 'TRANSFER_OUT' : 'TRANSFER_IN';
+                txList.push({
+                    date, timestamp: now, type, amt, desc,
+                    person, source, weekReset: false,
+                    createdByUid: uid, syncId: makeSyncId()
+                });
             }
-            else { 
-                const mode = document.getElementById('transferMode').value; const person = document.getElementById('inpPerson').value;
-                const source = currentFormType.includes('bank') ? 'BANK' : 'CASH'; const type = mode === 'GIVE' ? 'TRANSFER_OUT' : 'TRANSFER_IN';
-                appData.trans.push({ date, type, amt, desc, person, source });
+
+            let cashDelta = 0;
+            let bankDelta = 0;
+            const personDeltas = {};
+            const ops = [];
+
+            txList.forEach((tx) => {
+                processedSyncIds.add(tx.syncId);
+                const d = getTxDeltas(tx);
+                cashDelta += d.cash;
+                bankDelta += d.bank;
+                if (d.person && d.personBal !== 0) {
+                    personDeltas[d.person] = (personDeltas[d.person] || 0) + d.personBal;
+                }
+                const txRef = doc(collection(db, 'users', uid, 'transactions'));
+                ops.push((batch) => batch.set(txRef, tx));
+            });
+
+            if (cashDelta !== 0 || bankDelta !== 0) {
+                ops.push((batch) =>
+                    batch.set(
+                        doc(db, 'users', uid),
+                        {
+                            cash: increment(cashDelta),
+                            bank: increment(bankDelta),
+                            updatedAt: serverTimestamp()
+                        },
+                        { merge: true }
+                    )
+                );
             }
-            saveData(); closeModal();
+
+            Object.entries(personDeltas).forEach(([personName, balDelta]) => {
+                const contactDocId = appData.contacts[personName]?.id || safeDocId(personName);
+                ops.push((batch) =>
+                    batch.set(
+                        doc(db, 'users', uid, 'contacts', contactDocId),
+                        { name: personName, balance: increment(balDelta) },
+                        { merge: true }
+                    )
+                );
+            });
+
+            commitChunkedOperationsBackground(ops);
+
+            // Live cross-user sync for linked contacts on PAID_FOR and SPLIT_DEBIT
+            const userAName = (appData.userName || currentUser.displayName || 'Friend').trim();
+            const userAEmail = currentUser.email || '';
+            txList.forEach((tx) => {
+                if (tx.type === 'PAID_FOR' || tx.type === 'SPLIT_DEBIT') {
+                    const contact = appData.contacts[tx.person];
+                    if (contact && contact.linkedUid && contact.linkedUid !== uid) {
+                        const mirrorType = tx.type === 'PAID_FOR' ? 'PAID_BY' : 'SPLIT_OWED';
+                        mirrorTransactionToFriend({
+                            targetUid: contact.linkedUid,
+                            contact,
+                            mirrorType,
+                            tx,
+                            userAName,
+                            userAEmail,
+                            userAUid: uid
+                        });
+                    }
+                }
+            });
+
+            closeModal();
+        };
+
+        window.openSettings = () => openModal('settings');
+
+        function updateWelcome() {
+            document.getElementById('welcomeUser').innerText = 'Hello, ' + escapeHtml(appData.userName || 'User');
         }
 
-        function openSettings() { openModal('settings'); }
-        function openOnboarding() { document.getElementById('modal-onboarding').classList.add('active'); }
-        function finishOnboarding() { const n=document.getElementById('setupName').value; if(n){appData.userName=n; saveData(); document.getElementById('modal-onboarding').classList.remove('active'); updateWelcome();} }
-        function updateWelcome() { document.getElementById('welcomeUser').innerText = "Hello, "+escapeHtml(appData.userName); }
-        function changeName() { const n=prompt("Name:",appData.userName); if(n){appData.userName=n;saveData();updateWelcome();closeModal();} }
-        
-        function openAccountLedger(type) { 
-            openModal('account-ledger'); 
-            currentLedgerFilter = type; currentLedgerId = null; ledgerPage = 0;
-            document.getElementById('accLedgerTitle').innerText=(type==='CASH'?"Cash":"Bank")+" Ledger"; 
-            document.getElementById('accLedgerBalance').innerText=(type==='CASH'?appData.cash:appData.bank).toLocaleString(); 
-            renderLedgerPagination('accLedgerList'); 
+        window.changeName = () => {
+            if (!currentUser) return;
+            const n = prompt('Name:', appData.userName);
+            const trimmed = (n || '').trim();
+            if (!trimmed) return;
+
+            const uid = currentUser.uid;
+            const emailLower = (currentUser.email || '').trim().toLowerCase();
+            const ops = [
+                (batch) =>
+                    batch.set(
+                        doc(db, 'users', uid),
+                        { name: trimmed, updatedAt: serverTimestamp() },
+                        { merge: true }
+                    )
+            ];
+            if (emailLower) {
+                ops.push((batch) =>
+                    batch.set(doc(db, 'userDirectory', emailLower), { name: trimmed }, { merge: true })
+                );
+            }
+            commitChunkedOperationsBackground(ops);
+            closeModal();
+        };
+
+        window.openAccountLedger = (type) => {
+            openModal('account-ledger');
+            currentLedgerFilter = type;
+            currentLedgerId = null;
+            ledgerPage = 0;
+            document.getElementById('accLedgerTitle').innerText = (type === 'CASH' ? 'Cash' : 'Bank') + ' Ledger';
+            document.getElementById('accLedgerBalance').innerText = (type === 'CASH' ? appData.cash : appData.bank).toLocaleString();
+            renderLedgerPagination('accLedgerList');
+        };
+
+        function renderAllFriendsRows() {
+            document.getElementById('allFriendsList').innerHTML = Object.entries(appData.people)
+                .sort((a, b) => a[0].localeCompare(b[0]))
+                .map(([n, b]) => `<div onclick="openLedger('${escapeJs(n)}')" class="flex justify-between p-4 border rounded-xl mb-2 bg-white"><span class="font-bold">${escapeHtml(n)}</span><span class="font-bold ${b >= 0 ? 'text-green-600' : 'text-red-500'}">${Math.abs(b).toLocaleString()}</span></div>`)
+                .join('');
         }
 
-        function openAllFriendsModal() { openModal('all-friends'); document.getElementById('allFriendsList').innerHTML=Object.entries(appData.people).map(([n,b])=>`<div onclick="openLedger('${escapeJs(n)}')" class="flex justify-between p-4 border rounded-xl mb-2"><span class="font-bold">${escapeHtml(n)}</span><span class="font-bold ${b>=0?'text-green-600':'text-red-500'}">${Math.abs(b)}</span></div>`).join(''); }
-        
-        function showAllHistory() { historyPage = 0; openModal('history'); renderHistoryPagination(); }
+        window.openAllFriendsModal = () => {
+            openModal('all-friends');
+            renderAllFriendsRows();
+        };
+
+        window.showAllHistory = () => {
+            historyPage = 0;
+            openModal('history');
+            renderHistoryPagination();
+        };
 
         function renderHistoryPagination() {
-            const all = [...appData.trans].reverse(); const start = historyPage * ITEMS_PER_PAGE;
+            const all = [...appData.trans].reverse();
+            const start = historyPage * ITEMS_PER_PAGE;
             const paged = all.slice(start, start + ITEMS_PER_PAGE);
-            renderTransList(paged, 'fullHistoryList'); 
+            renderTransList(paged, 'fullHistoryList');
             document.getElementById('btnPrevHistory').disabled = historyPage === 0;
             document.getElementById('btnNextHistory').disabled = (start + ITEMS_PER_PAGE) >= all.length;
             document.getElementById('historyPageIndicator').innerText = `Page ${historyPage + 1}`;
         }
 
-        function changeHistoryPage(d) { historyPage += d; renderHistoryPagination(); document.getElementById('fullHistoryList').scrollTop = 0; }
-        
+        window.changeHistoryPage = (d) => {
+            historyPage += d;
+            renderHistoryPagination();
+            document.getElementById('fullHistoryList').scrollTop = 0;
+        };
+
         // Ledger Pagination System
         function renderLedgerPagination(targetListId) {
             const arr = getTimeline(currentLedgerFilter, currentLedgerId);
             const start = ledgerPage * ITEMS_PER_PAGE;
             const paged = arr.slice(start, start + ITEMS_PER_PAGE);
             renderLedgerRows(paged, targetListId);
-            
+
             let btnPrev, btnNext, indicator;
-            if(currentLedgerFilter === 'FRIEND') {
+            if (currentLedgerFilter === 'FRIEND') {
                 btnPrev = document.getElementById('btnPrevFriendLedger');
                 btnNext = document.getElementById('btnNextFriendLedger');
                 indicator = document.getElementById('friendLedgerPageIndicator');
@@ -573,62 +1251,508 @@
                 indicator = document.getElementById('ledgerPageIndicator');
             }
 
-            if(btnPrev) btnPrev.disabled = ledgerPage === 0;
-            if(btnNext) btnNext.disabled = (start + ITEMS_PER_PAGE) >= arr.length;
-            if(indicator) indicator.innerText = `Page ${ledgerPage + 1}`;
+            if (btnPrev) btnPrev.disabled = ledgerPage === 0;
+            if (btnNext) btnNext.disabled = (start + ITEMS_PER_PAGE) >= arr.length;
+            if (indicator) indicator.innerText = `Page ${ledgerPage + 1}`;
         }
 
-        function changeLedgerPage(d) {
+        window.changeLedgerPage = (d) => {
             ledgerPage += d;
-            if(currentLedgerFilter === 'FRIEND') {
+            if (currentLedgerFilter === 'FRIEND') {
                 renderLedgerPagination('ledgerList');
                 document.getElementById('ledgerList').scrollTop = 0;
             } else {
                 renderLedgerPagination('accLedgerList');
                 document.getElementById('accLedgerList').scrollTop = 0;
             }
-        }
-        
-        function showWeekDetails() { 
-            openModal('week'); 
-            // Calculate running totals for week view (Expenses)
-            // Filter first
-            const raw = appData.trans.filter(t => !t.weekReset && (t.type==='EXPENSE' || t.type==='SPLIT_SHARE' || t.type==='PAID_BY'));
-            
-            // Calculate running total chronologically
+        };
+
+        function renderWeekDetailRows() {
+            const raw = appData.trans.filter(
+                (t) => !t.weekReset && (t.type === 'EXPENSE' || t.type === 'SPLIT_SHARE' || t.type === 'PAID_BY' || t.type === 'SPLIT_OWED')
+            );
             let running = 0;
-            const withBal = raw.map(t => {
-                const amt = parseInt(t.amt)||0;
+            const withBal = raw.map((t) => {
+                const amt = parseInt(t.amt, 10) || 0;
                 running += amt;
                 return { ...t, _balance: running };
             });
-            
-            // Display reversed (Newest First)
-            renderLedgerRows(withBal.reverse(), 'weekDetailList'); 
+            renderLedgerRows(withBal.reverse(), 'weekDetailList');
         }
 
-        function openLedger(name) { 
-            openModal('ledger'); 
-            currentLedgerFilter = 'FRIEND'; currentLedgerId = name; ledgerPage = 0;
-            document.getElementById('ledgerName').innerText=name; 
+        window.showWeekDetails = () => {
+            openModal('week');
+            renderWeekDetailRows();
+        };
+
+        window.openLedger = (name) => {
+            openModal('ledger');
+            currentLedgerFilter = 'FRIEND';
+            currentLedgerId = name;
+            ledgerPage = 0;
+            document.getElementById('ledgerName').innerText = name;
             renderLedgerPagination('ledgerList');
-            document.getElementById('ledgerTotal').innerText=Math.abs(appData.people[name]); 
+            document.getElementById('ledgerTotal').innerText = Math.abs(appData.people[name] || 0).toLocaleString();
+        };
+
+        function renderEditFriendsRows() {
+            const l = document.getElementById('editFriendsList');
+            l.innerHTML = '';
+            const names = Object.keys(appData.people).sort();
+            if (names.length === 0) {
+                l.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">No friends added yet.</div>`;
+                return;
+            }
+            names.forEach((p, idx) => {
+                const safeP = escapeHtml(p);
+                const jsP = escapeJs(p);
+                const contact = appData.contacts[p] || {};
+                const linkedHtml = contact.linkedUid
+                    ? `<div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
+                           <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full truncate max-w-[75%]"><i class="fa-solid fa-link mr-1"></i>${escapeHtml(contact.linkedEmail || 'Linked')}</span>
+                           <button onclick="unlinkFriendGmail('${jsP}')" class="text-[11px] font-bold text-slate-400 hover:text-red-500">Unlink</button>
+                       </div>`
+                    : `<div class="flex gap-2 mt-2 pt-2 border-t border-slate-100">
+                           <input type="email" id="linkEmail_${idx}" value="${escapeHtml(contact.linkedEmail || '')}" placeholder="Link Gmail (friend@gmail.com)" class="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-blue-500">
+                           <button onclick="linkFriendGmail('${jsP}', 'linkEmail_${idx}')" class="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg active:scale-95 transition">Link</button>
+                       </div>`;
+
+                l.innerHTML += `<div class="p-3 bg-white border border-slate-100 rounded-xl mb-2 shadow-sm">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-800">${safeP}</span>
+                        <div class="flex gap-3">
+                            <button onclick="renameFriend('${jsP}')" class="text-blue-500"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteFriend('${jsP}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    ${linkedHtml}
+                </div>`;
+            });
         }
 
-        function openEditFriends() { openModal('edit-friends'); const l=document.getElementById('editFriendsList'); l.innerHTML=''; Object.keys(appData.people).forEach(p=>{ const safeP = escapeHtml(p); const jsP = escapeJs(p); l.innerHTML+=`<div class="flex justify-between p-3 border rounded-xl mb-2"><span class="font-bold">${safeP}</span><div class="flex gap-2"><button onclick="renameFriend('${jsP}')" class="text-blue-500"><i class="fa-solid fa-pen"></i></button><button onclick="deleteFriend('${jsP}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button></div></div>`; }); }
-        function addPerson() { const n=document.getElementById('newPersonName').value; if(n){ appData.people[n]=0; saveData(); document.getElementById('newPersonName').value=''; alert("Added!"); } }
-        function renameFriend(o) { const n=prompt("New Name:",o); if(n&&n!==o){appData.people[n]=appData.people[o]; delete appData.people[o]; appData.trans.forEach(t=>{if(t.person===o)t.person=n}); saveData(); openEditFriends();} }
-        function deleteFriend(n) { if(confirm("Delete "+n+"?")) { delete appData.people[n]; appData.trans=appData.trans.filter(t=>t.person!==n); saveData(); openEditFriends(); } }
-        
-        window.setSource=(v,b)=>{document.getElementById('inpSource').value=v; b.parentElement.querySelectorAll('button').forEach(x=>x.className="flex-1 py-3 font-bold rounded-lg text-slate-400"); b.className="flex-1 py-3 font-bold rounded-lg bg-white shadow text-blue-600";}
-        window.setTransferMode=(m)=>{document.getElementById('transferMode').value=m; if(m==='GIVE'){document.getElementById('btnGive').className="bg-red-50 text-red-600 py-2 rounded-lg font-bold border border-red-100";document.getElementById('btnRec').className="text-slate-400 py-2 rounded-lg font-bold";}else{document.getElementById('btnRec').className="bg-green-50 text-green-600 py-2 rounded-lg font-bold border border-green-100";document.getElementById('btnGive').className="text-slate-400 py-2 rounded-lg font-bold";}}
-        
-        function showResetOptions() { openModal('reset-opts'); }
-        function resetWeekExpensesOnly() { if(confirm('Reset Week Expense Counter to 0?')) { appData.trans.forEach(t => { if(['EXPENSE','SPLIT_SHARE', 'PAID_BY'].includes(t.type)) t.weekReset = true; }); saveData(); closeModal(); } }
-        function resetBalance(target) { const currentBal = target === 'CASH' ? appData.cash : appData.bank; if(currentBal === 0) return alert("Balance is already 0."); const date = new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}); const mode = currentBal > 0 ? 'OUT' : 'IN'; appData.trans.push({ date, type: 'BALANCE_CORRECTION', mode: mode, amt: Math.abs(currentBal), desc: 'Manual Reset', person: 'Self', source: target }); saveData(); closeModal(); alert(`${target} reset to 0.`); }
-        function resetApp() { if(confirm("Start Fresh? ALL DATA WILL BE LOST.")) { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
-        function downloadData() { const a = document.createElement("a"); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData)); a.download = "splitify_backup.json"; a.click(); }
-        function importData(input) { const r = new FileReader(); r.onload = (e) => { try { appData = JSON.parse(e.target.result); saveData(); alert("Data Restored!"); closeModal(); } catch(err) { alert("Invalid File"); } }; r.readAsText(input.files[0]); }
+        window.openEditFriends = () => {
+            openModal('edit-friends');
+            renderEditFriendsRows();
+        };
+
+        window.linkFriendGmail = async (contactName, inputId) => {
+            if (!currentUser) return;
+            const inputEl = document.getElementById(inputId);
+            const emailLower = (inputEl ? inputEl.value : '').trim().toLowerCase();
+            if (!emailLower || !emailLower.includes('@')) {
+                return alert('Please enter a valid Gmail address.');
+            }
+            if (emailLower === (currentUser.email || '').trim().toLowerCase()) {
+                return alert('You cannot link your own email.');
+            }
+
+            try {
+                const dirSnap = await getDoc(doc(db, 'userDirectory', emailLower));
+                if (!dirSnap.exists()) {
+                    return alert(`No Splitify user found for ${emailLower}. Ask them to sign in with Google on Splitify first, then try again.`);
+                }
+                const targetData = dirSnap.data();
+                const targetUid = targetData.uid;
+                let mirrorContactName = (appData.userName || currentUser.displayName || '').trim();
+
+                try {
+                    const matchSnap = await getDocs(
+                        query(collection(db, 'users', targetUid, 'contacts'), where('linkedUid', '==', currentUser.uid))
+                    );
+                    if (!matchSnap.empty) {
+                        mirrorContactName = (matchSnap.docs[0].data()?.name || matchSnap.docs[0].id).trim();
+                    }
+                } catch (_) {
+                    // Fallback to displayName if recipient contact lookup is not readable
+                }
+
+                const contactDocId = appData.contacts[contactName]?.id || safeDocId(contactName);
+                await setDoc(doc(db, 'users', currentUser.uid, 'contacts', contactDocId), {
+                    name: contactName,
+                    linkedEmail: emailLower,
+                    linkedUid: targetUid,
+                    mirrorContactName
+                }, { merge: true });
+
+                alert(`Linked ${contactName} to ${targetData.name || emailLower}!`);
+            } catch (err) {
+                console.error('Link Gmail error:', err);
+                alert('Could not link Gmail right now. Ensure you are online and try again.');
+            }
+        };
+
+        window.unlinkFriendGmail = (contactName) => {
+            if (!currentUser) return;
+            if (!confirm(`Unlink Gmail from ${contactName}?`)) return;
+            const contactDocId = appData.contacts[contactName]?.id || safeDocId(contactName);
+            setDoc(doc(db, 'users', currentUser.uid, 'contacts', contactDocId), {
+                linkedEmail: '',
+                linkedUid: null,
+                mirrorContactName: ''
+            }, { merge: true }).catch((err) => console.error('Unlink error:', err));
+        };
+
+        window.addPerson = () => {
+            if (!currentUser) return;
+            const inp = document.getElementById('newPersonName');
+            const n = (inp.value || '').trim();
+            if (!n || n === 'Self') return;
+
+            const contactDocId = safeDocId(n);
+            const existing = appData.contacts[n];
+            setDoc(doc(db, 'users', currentUser.uid, 'contacts', contactDocId), {
+                name: n,
+                linkedEmail: existing?.linkedEmail || '',
+                linkedUid: existing?.linkedUid || null,
+                balance: existing ? existing.balance : 0
+            }, { merge: true }).catch((err) => console.error('Add friend error:', err));
+
+            inp.value = '';
+            alert('Added!');
+        };
+
+        window.renameFriend = async (oldName) => {
+            if (!currentUser) return;
+            const raw = prompt('New Name:', oldName);
+            const newName = (raw || '').trim();
+            if (!newName || newName === oldName || newName === 'Self') return;
+
+            const uid = currentUser.uid;
+            const oldContact = appData.contacts[oldName] || { balance: 0, linkedEmail: '', linkedUid: null, mirrorContactName: '' };
+            const oldDocId = oldContact.id || safeDocId(oldName);
+            const newDocId = safeDocId(newName);
+
+            const ops = [
+                (batch) =>
+                    batch.set(doc(db, 'users', uid, 'contacts', newDocId), {
+                        name: newName,
+                        balance: oldContact.balance || 0,
+                        linkedEmail: oldContact.linkedEmail || '',
+                        linkedUid: oldContact.linkedUid || null,
+                        mirrorContactName: oldContact.mirrorContactName || ''
+                    }, { merge: true })
+            ];
+            if (oldDocId !== newDocId) {
+                ops.push((batch) => batch.delete(doc(db, 'users', uid, 'contacts', oldDocId)));
+            }
+
+            try {
+                const txSnap = await getDocs(
+                    query(collection(db, 'users', uid, 'transactions'), where('person', '==', oldName))
+                );
+                txSnap.forEach((d) => {
+                    ops.push((batch) => batch.update(d.ref, { person: newName }));
+                });
+            } catch (_) {
+                appData.trans.forEach((t) => {
+                    if (t.person === oldName && t.id) {
+                        ops.push((batch) => batch.update(doc(db, 'users', uid, 'transactions', t.id), { person: newName }));
+                    }
+                });
+            }
+
+            commitChunkedOperationsBackground(ops);
+        };
+
+        window.deleteFriend = (name) => {
+            if (!currentUser) return;
+            if (!confirm('Delete ' + name + '?')) return;
+            const contactDocId = appData.contacts[name]?.id || safeDocId(name);
+            deleteDoc(doc(db, 'users', currentUser.uid, 'contacts', contactDocId))
+                .catch((err) => console.error('Delete friend error:', err));
+        };
+
+        window.setSource = (v, b) => {
+            document.getElementById('inpSource').value = v;
+            b.parentElement.querySelectorAll('button').forEach((x) => {
+                x.className = 'flex-1 py-3 font-bold rounded-lg text-slate-400';
+            });
+            b.className = 'flex-1 py-3 font-bold rounded-lg bg-white shadow text-blue-600';
+        };
+
+        window.setTransferMode = (m) => {
+            document.getElementById('transferMode').value = m;
+            if (m === 'GIVE') {
+                document.getElementById('btnGive').className = 'bg-red-50 text-red-600 py-2 rounded-lg font-bold border border-red-100';
+                document.getElementById('btnRec').className = 'text-slate-400 py-2 rounded-lg font-bold';
+            } else {
+                document.getElementById('btnRec').className = 'bg-green-50 text-green-600 py-2 rounded-lg font-bold border border-green-100';
+                document.getElementById('btnGive').className = 'text-slate-400 py-2 rounded-lg font-bold';
+            }
+        };
+
+        window.showResetOptions = () => openModal('reset-opts');
+
+        window.resetWeekExpensesOnly = async () => {
+            if (!currentUser) return;
+            if (!confirm('Reset Week Expense Counter to 0?')) return;
+
+            const uid = currentUser.uid;
+            const ops = [];
+            const seenIds = new Set();
+
+            if (navigator.onLine) {
+                try {
+                    const snap = await getDocs(
+                        query(collection(db, 'users', uid, 'transactions'), where('weekReset', '==', false))
+                    );
+                    snap.forEach((d) => {
+                        const t = d.data();
+                        if (['EXPENSE', 'SPLIT_SHARE', 'PAID_BY', 'SPLIT_OWED', 'TRF_WDL', 'TRF_DEP'].includes(t.type)) {
+                            seenIds.add(d.id);
+                            ops.push((batch) => batch.update(d.ref, { weekReset: true }));
+                        }
+                    });
+                } catch (err) {
+                    console.warn('Reset week query fallback:', err);
+                }
+            }
+
+            appData.trans.forEach((t) => {
+                if (!t.weekReset && t.id && !seenIds.has(t.id) &&
+                    ['EXPENSE', 'SPLIT_SHARE', 'PAID_BY', 'SPLIT_OWED', 'TRF_WDL', 'TRF_DEP'].includes(t.type)) {
+                    ops.push((batch) => batch.update(doc(db, 'users', uid, 'transactions', t.id), { weekReset: true }));
+                }
+            });
+
+            commitChunkedOperationsBackground(ops);
+            closeModal();
+        };
+
+        window.resetBalance = (target) => {
+            if (!currentUser) return;
+            const currentBal = target === 'CASH' ? appData.cash : appData.bank;
+            if (currentBal === 0) return alert('Balance is already 0.');
+
+            const uid = currentUser.uid;
+            const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+            const mode = currentBal > 0 ? 'OUT' : 'IN';
+            const txRef = doc(collection(db, 'users', uid, 'transactions'));
+
+            const ops = [
+                (batch) => batch.set(txRef, {
+                    date,
+                    timestamp: Date.now(),
+                    type: 'BALANCE_CORRECTION',
+                    mode,
+                    amt: Math.abs(currentBal),
+                    desc: 'Manual Reset',
+                    person: 'Self',
+                    source: target,
+                    weekReset: false,
+                    createdByUid: uid,
+                    syncId: makeSyncId()
+                }),
+                (batch) => batch.set(doc(db, 'users', uid), {
+                    [target === 'CASH' ? 'cash' : 'bank']: 0,
+                    updatedAt: serverTimestamp()
+                }, { merge: true })
+            ];
+
+            commitChunkedOperationsBackground(ops);
+            closeModal();
+            alert(`${target} reset to 0.`);
+        };
+
+        window.resetApp = async () => {
+            if (!currentUser) return;
+            if (!confirm('Start Fresh? ALL CLOUD DATA WILL BE LOST.')) return;
+
+            const uid = currentUser.uid;
+            const ops = [];
+            try {
+                if (navigator.onLine) {
+                    const [txSnap, contactsSnap] = await Promise.all([
+                        getDocs(collection(db, 'users', uid, 'transactions')),
+                        getDocs(collection(db, 'users', uid, 'contacts'))
+                    ]);
+                    txSnap.forEach((d) => ops.push((batch) => batch.delete(d.ref)));
+                    contactsSnap.forEach((d) => ops.push((batch) => batch.delete(d.ref)));
+                } else {
+                    appData.trans.forEach((t) => {
+                        if (t.id) ops.push((batch) => batch.delete(doc(db, 'users', uid, 'transactions', t.id)));
+                    });
+                    Object.values(appData.contacts).forEach((c) => {
+                        if (c.id) ops.push((batch) => batch.delete(doc(db, 'users', uid, 'contacts', c.id)));
+                    });
+                }
+            } catch (err) {
+                console.error('Error gathering docs to reset:', err);
+            }
+
+            ops.push((batch) => batch.set(doc(db, 'users', uid), {
+                cash: 0,
+                bank: 0,
+                weekLimit: DEFAULT_WEEK_LIMIT,
+                updatedAt: serverTimestamp()
+            }, { merge: true }));
+
+            commitChunkedOperationsBackground(ops);
+            localStorage.removeItem('splitifyData_v8');
+            localStorage.removeItem('splitifyData_v7_1');
+            closeModal();
+        };
+
+        window.downloadData = () => {
+            const exportPayload = {
+                cash: appData.cash,
+                bank: appData.bank,
+                week: appData.week,
+                people: appData.people,
+                trans: appData.trans.map(({ id, ...rest }) => rest),
+                userName: appData.userName
+            };
+            const a = document.createElement('a');
+            a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportPayload));
+            a.download = 'splitify_backup.json';
+            a.click();
+        };
+
+        window.importData = (input) => {
+            if (!currentUser || !input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+
+            reader.onload = async (e) => {
+                input.value = '';
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON structure');
+
+                    const uid = currentUser.uid;
+                    const rawTrans = Array.isArray(parsed.trans) ? parsed.trans : [];
+                    const cleanedTrans = rawTrans.map((t) => {
+                        const trimmedPerson = typeof t.person === 'string' ? t.person.trim() : '';
+                        return {
+                            ...t,
+                            person: trimmedPerson || 'Self'
+                        };
+                    });
+
+                    // Build trimmed contacts map & compute balances
+                    const contactBalances = {};
+                    if (parsed.people && typeof parsed.people === 'object') {
+                        Object.keys(parsed.people).forEach((rawName) => {
+                            const cleanName = (rawName || '').trim();
+                            if (cleanName && cleanName !== 'Self' && contactBalances[cleanName] === undefined) {
+                                contactBalances[cleanName] = 0;
+                            }
+                        });
+                    }
+
+                    let calcCash = 0;
+                    let calcBank = 0;
+                    cleanedTrans.forEach((t) => {
+                        const d = getTxDeltas(t);
+                        calcCash += d.cash;
+                        calcBank += d.bank;
+                        if (d.person) {
+                            contactBalances[d.person] = (contactBalances[d.person] || 0) + d.personBal;
+                        }
+                    });
+
+                    if (cleanedTrans.length === 0) {
+                        calcCash = parseInt(parsed.cash, 10) || 0;
+                        calcBank = parseInt(parsed.bank, 10) || 0;
+                        if (parsed.people && typeof parsed.people === 'object') {
+                            Object.entries(parsed.people).forEach(([rawName, val]) => {
+                                const cleanName = (rawName || '').trim();
+                                if (cleanName && cleanName !== 'Self') {
+                                    contactBalances[cleanName] = (contactBalances[cleanName] || 0) + (parseInt(val, 10) || 0);
+                                }
+                            });
+                        }
+                    }
+
+                    const ops = [];
+
+                    // Clear existing cloud contacts & transactions before restoring backup
+                    if (navigator.onLine) {
+                        try {
+                            const [oldTxSnap, oldContactsSnap] = await Promise.all([
+                                getDocs(collection(db, 'users', uid, 'transactions')),
+                                getDocs(collection(db, 'users', uid, 'contacts'))
+                            ]);
+                            oldTxSnap.forEach((d) => ops.push((batch) => batch.delete(d.ref)));
+                            oldContactsSnap.forEach((d) => ops.push((batch) => batch.delete(d.ref)));
+                        } catch (clearErr) {
+                            console.warn('Could not query old docs before restore:', clearErr);
+                        }
+                    } else {
+                        appData.trans.forEach((t) => {
+                            if (t.id) ops.push((batch) => batch.delete(doc(db, 'users', uid, 'transactions', t.id)));
+                        });
+                        Object.values(appData.contacts).forEach((c) => {
+                            if (c.id) ops.push((batch) => batch.delete(doc(db, 'users', uid, 'contacts', c.id)));
+                        });
+                    }
+
+                    // Update user wallet balances
+                    const importedName = (parsed.userName || appData.userName || currentUser.displayName || 'User').trim();
+                    ops.push((batch) =>
+                        batch.set(doc(db, 'users', uid), {
+                            cash: calcCash,
+                            bank: calcBank,
+                            weekLimit: parseInt(parsed.weekLimit, 10) || appData.weekLimit || DEFAULT_WEEK_LIMIT,
+                            name: importedName,
+                            updatedAt: serverTimestamp()
+                        }, { merge: true })
+                    );
+
+                    // Write trimmed contacts (preserving any existing Gmail links)
+                    Object.entries(contactBalances).forEach(([name, balance]) => {
+                        const existing = appData.contacts[name];
+                        const contactRef = doc(db, 'users', uid, 'contacts', safeDocId(name));
+                        ops.push((batch) =>
+                            batch.set(contactRef, {
+                                name,
+                                linkedEmail: existing?.linkedEmail || '',
+                                linkedUid: existing?.linkedUid || null,
+                                mirrorContactName: existing?.mirrorContactName || '',
+                                balance
+                            })
+                        );
+                    });
+
+                    // Write transactions preserving chronological order via monotonic timestamps
+                    const baseTime = Date.now();
+                    const total = cleanedTrans.length;
+                    cleanedTrans.forEach((t, idx) => {
+                        const txRef = doc(collection(db, 'users', uid, 'transactions'));
+                        const defaultSource = (t.type === 'SPLIT_SHARE' || t.type === 'SPLIT_DEBIT') ? 'NONE' : 'CASH';
+                        const txDoc = {
+                            date: t.date || '',
+                            timestamp: typeof t.timestamp === 'number' ? t.timestamp : (baseTime - (total - idx) * 1000),
+                            type: t.type || 'EXPENSE',
+                            amt: parseInt(t.amt, 10) || 0,
+                            desc: t.desc || 'Transaction',
+                            person: t.person || 'Self',
+                            source: t.source || defaultSource,
+                            weekReset: Boolean(t.weekReset),
+                            createdByUid: t.createdByUid || uid,
+                            syncId: t.syncId || makeSyncId()
+                        };
+                        if (t.mode) txDoc.mode = t.mode;
+                        if (t.tax !== undefined) txDoc.tax = parseInt(t.tax, 10) || 0;
+                        ops.push((batch) => batch.set(txRef, txDoc));
+                    });
+
+                    if (navigator.onLine) {
+                        await commitChunkedOperations(ops);
+                        alert(`Data Restored! (${cleanedTrans.length} transactions imported)`);
+                    } else {
+                        commitChunkedOperationsBackground(ops);
+                        alert(`Data Restored offline! (${cleanedTrans.length} transactions queued for sync)`);
+                    }
+                    closeModal();
+                } catch (err) {
+                    console.error('Import error:', err);
+                    alert('Invalid File');
+                }
+            };
+
+            reader.readAsText(file);
+        };
     </script>
 </body>
 </html>
