@@ -481,6 +481,23 @@
                     </div>
                 </div>
 
+                <!-- Google Gemini API Key -->
+                <div>
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-ink-muted ml-1">Google Gemini API Key</label>
+                    <p class="text-[11px] text-ink-faint ml-1 mb-1">Powers autonomous AI assistant, function calling & receipt scanning.</p>
+                    <div class="flex gap-2">
+                        <input type="password" id="profileGeminiKeyInput" class="flex-1 p-3 bg-canvas border border-border rounded-xl text-xs font-mono outline-none focus:border-amber text-ink" placeholder="AIzaSy...">
+                        <button onclick="saveProfileGeminiKey()" class="px-3.5 py-2 bg-amber hover:bg-amber-hover text-ink font-bold text-xs rounded-xl active:scale-95 transition border border-amber-border">Save</button>
+                    </div>
+                    <div class="mt-1 ml-1 flex justify-between items-center">
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-[10px] text-amber hover:underline font-semibold flex items-center gap-1">
+                            <span>Get a free key from Google AI Studio</span>
+                            <i data-lucide="external-link" class="w-2.5 h-2.5"></i>
+                        </a>
+                        <button type="button" onclick="toggleGeminiKeyVisibility('profileGeminiKeyInput')" class="text-[10px] text-ink-muted hover:text-ink font-semibold">Show / Hide</button>
+                    </div>
+                </div>
+
                 <!-- General App Settings -->
                 <div class="pt-2 border-t border-border space-y-2">
                     <button onclick="setWeeklyBudgetLimit()" class="w-full p-3 bg-canvas hover:bg-stone-100 rounded-xl text-xs font-semibold text-ink flex items-center justify-between border border-border transition">
@@ -521,42 +538,105 @@
         </div>
     </div>
 
-    <!-- AI AGENT SHEET (Phase 3 Minimalist Slot) -->
+    <!-- AI AGENT SHEET (Phase 3 Autonomous Command Center) -->
     <div id="modal-ai-sheet" class="modal-overlay fixed inset-0 bg-black/40 z-[70] flex flex-col justify-end" onclick="if(event.target===this) closeModal()">
-        <div class="modal-content-sheet bg-card w-full rounded-t-[32px] p-6 pb-safe shadow-sheet border-t border-border">
-            <div class="w-10 h-1 bg-stone-200 rounded-full mx-auto mb-4"></div>
-            <div class="flex items-center justify-between mb-4">
+        <div class="modal-content-sheet bg-card w-full rounded-t-[32px] h-[86dvh] max-h-[92dvh] flex flex-col shadow-sheet border-t border-border">
+            <!-- Sheet Drag Handle & Header -->
+            <div class="p-4 pb-3 border-b border-border bg-canvas/80 rounded-t-[32px] flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-2xl bg-amber-light border border-amber-border flex items-center justify-center text-ink">
+                    <div class="w-9 h-9 rounded-2xl bg-amber-light border border-amber-border flex items-center justify-center text-ink shadow-subtle">
                         <i data-lucide="sparkles" class="w-4 h-4 text-amber"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-sm text-ink">Splitify Assistant</h3>
-                        <p class="text-[11px] text-ink-muted">Natural language expense logging</p>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-sm text-ink">Splitify AI</h3>
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-stone-100 text-ink-muted border border-border">Gemini 2.5 Flash</span>
+                        </div>
+                        <p class="text-[10px] text-ink-muted">Text • Voice • Receipt Scanner</p>
                     </div>
                 </div>
-                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-canvas border border-border flex items-center justify-center text-ink-muted">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <div class="p-3 bg-canvas rounded-2xl border border-border mb-4 text-xs space-y-2">
-                <p class="font-semibold text-ink-secondary">Supported natural language queries:</p>
-                <div class="space-y-1.5 text-[11px] text-ink-muted">
-                    <div class="p-2 bg-white rounded-lg border border-border">
-                        "Split $45 dinner with Alex"
-                    </div>
-                    <div class="p-2 bg-white rounded-lg border border-border">
-                        "Paid $25 groceries from Cash"
-                    </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="clearAiChat()" class="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center text-ink-muted hover:text-ink active:scale-95 transition" title="Clear Chat">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center text-ink-muted hover:text-ink active:scale-95 transition">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 bg-canvas p-1.5 rounded-2xl border border-border">
-                <input type="text" placeholder="Type an expense or split command..." class="flex-1 bg-transparent px-3 py-2 text-xs font-medium outline-none text-ink placeholder-ink-faint">
-                <button class="w-9 h-9 rounded-xl bg-amber hover:bg-amber-hover text-ink flex items-center justify-center active:scale-95 transition shadow-subtle">
-                    <i data-lucide="mic" class="w-4 h-4"></i>
+            <!-- Sleek Inline API Key Banner (If key is missing) -->
+            <div id="aiKeyBanner" class="hidden p-3.5 bg-amber-light border-b border-amber-border shrink-0">
+                <div class="flex items-start gap-2.5">
+                    <i data-lucide="key" class="w-4 h-4 text-amber shrink-0 mt-0.5"></i>
+                    <div class="flex-1 text-xs">
+                        <p class="font-bold text-ink text-xs mb-0.5">Gemini API Key Required</p>
+                        <p class="text-[11px] text-ink-secondary mb-2">Paste your free Google AI Studio key once to activate real-time agent tools & receipt scanning.</p>
+                        <div class="flex gap-2">
+                            <input type="password" id="inlineGeminiKeyInput" placeholder="AIzaSy..." class="flex-1 px-3 py-1.5 bg-white border border-amber-border rounded-xl text-xs font-mono outline-none text-ink">
+                            <button onclick="saveInlineGeminiKey()" class="px-3 py-1.5 bg-amber hover:bg-amber-hover text-ink font-bold text-xs rounded-xl border border-amber-border active:scale-95 transition">Save</button>
+                        </div>
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" class="inline-flex items-center gap-1 text-[10px] text-ink-muted hover:underline mt-1.5">
+                            <span>Get free API key at Google AI Studio</span>
+                            <i data-lucide="external-link" class="w-2.5 h-2.5"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scrollable Messages Container -->
+            <div id="aiChatContainer" class="flex-1 overflow-y-auto p-4 space-y-3.5 no-scrollbar">
+                <!-- Injected dynamically -->
+            </div>
+
+            <!-- Attached Image Preview Bar (When receipt image selected) -->
+            <div id="aiAttachmentBar" class="hidden px-4 py-2 bg-canvas border-t border-border flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <img id="aiAttachmentThumb" src="" alt="Receipt Preview" class="w-9 h-9 rounded-lg object-cover border border-border">
+                    <div class="text-xs">
+                        <p class="font-bold text-ink text-[11px] truncate max-w-[180px]" id="aiAttachmentName">Receipt image</p>
+                        <p class="text-[10px] text-sage font-semibold">Attached for Gemini analysis</p>
+                    </div>
+                </div>
+                <button onclick="clearAiAttachment()" class="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 text-ink-muted flex items-center justify-center">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 </button>
+            </div>
+
+            <!-- Voice Recording Status Indicator (When mic is listening) -->
+            <div id="aiMicStatusIndicator" class="hidden px-4 py-2 bg-terracotta-light border-t border-terracotta-border flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-terracotta"></span>
+                    </span>
+                    <span class="text-xs font-bold text-terracotta">Listening... speak your expense</span>
+                </div>
+                <button onclick="toggleVoiceInput()" class="text-xs font-bold text-terracotta hover:underline">Stop</button>
+            </div>
+
+            <!-- Bottom Input Command Center -->
+            <div class="p-3 border-t border-border bg-card safe-pb shrink-0">
+                <div class="flex items-center gap-1.5 bg-canvas p-1.5 rounded-2xl border border-border focus-within:border-amber transition">
+                    <!-- Receipt / Camera Upload -->
+                    <label class="w-9 h-9 rounded-xl bg-card hover:bg-stone-100 border border-border flex items-center justify-center text-ink-muted hover:text-ink cursor-pointer active:scale-95 transition shrink-0" title="Scan receipt or payment screenshot">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                        <input type="file" id="aiImageFileInput" accept="image/*" capture="environment" class="hidden" onchange="handleAiImageSelect(this)">
+                    </label>
+
+                    <!-- Voice Mic Toggle -->
+                    <button type="button" id="btnAiMic" onclick="toggleVoiceInput()" class="w-9 h-9 rounded-xl bg-card hover:bg-stone-100 border border-border flex items-center justify-center text-ink-muted hover:text-ink active:scale-95 transition shrink-0" title="Voice expense">
+                        <i data-lucide="mic" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Text Input -->
+                    <input type="text" id="aiChatInput" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault(); sendAiMessage();}" placeholder="e.g. Paid 600 lunch from cash..." class="flex-1 bg-transparent px-2.5 py-2 text-xs font-medium outline-none text-ink placeholder-ink-faint">
+
+                    <!-- Send Button -->
+                    <button id="btnAiSend" onclick="sendAiMessage()" class="w-9 h-9 rounded-xl bg-amber hover:bg-amber-hover text-ink flex items-center justify-center active:scale-95 transition shadow-subtle shrink-0 border border-amber-border" title="Send">
+                        <i data-lucide="arrow-up" class="w-4 h-4 stroke-[2.5]"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1324,11 +1404,13 @@
             const waInp = document.getElementById('profileWhatsappInput');
             const emailDisp = document.getElementById('sheetUserEmail');
             const limitDisp = document.getElementById('sheetLimitDisplay');
+            const geminiInp = document.getElementById('profileGeminiKeyInput');
 
             if (nameInp) nameInp.value = appData.userName || '';
             if (waInp) waInp.value = appData.whatsapp || '';
             if (emailDisp) emailDisp.innerText = currentUser?.email || '';
             if (limitDisp) limitDisp.innerText = (appData.weekLimit || DEFAULT_WEEK_LIMIT).toLocaleString() + ' PKR';
+            if (geminiInp) geminiInp.value = getGeminiApiKey();
 
             updateUserAvatarUI();
             openModal('profile');
@@ -2706,6 +2788,975 @@
             };
 
             reader.readAsText(file);
+        };
+
+        // ==================== PHASE 3: AUTONOMOUS AI AGENT & GEMINI TOOLS ====================
+        let aiChatHistory = [];
+        let pendingAiActions = {};
+        let pendingAiImage = null;
+        let recognition = null;
+        let isRecordingVoice = false;
+
+        function getGeminiApiKey() {
+            return (localStorage.getItem('splitify_gemini_key') || '').trim();
+        }
+        function setGeminiApiKey(k) {
+            if (k) localStorage.setItem('splitify_gemini_key', k.trim());
+            else localStorage.removeItem('splitify_gemini_key');
+        }
+
+        window.saveProfileGeminiKey = () => {
+            const inp = document.getElementById('profileGeminiKeyInput');
+            const val = (inp?.value || '').trim();
+            setGeminiApiKey(val);
+            alert('Gemini API key saved in browser localStorage.');
+        };
+
+        window.saveInlineGeminiKey = () => {
+            const inp = document.getElementById('inlineGeminiKeyInput');
+            const val = (inp?.value || '').trim();
+            if (!val) return alert('Please enter your Gemini API key');
+            setGeminiApiKey(val);
+            document.getElementById('aiKeyBanner')?.classList.add('hidden');
+            appendAiMessage({
+                role: 'model',
+                text: '✓ Gemini API key saved! How can I help you today?'
+            });
+        };
+
+        window.toggleGeminiKeyVisibility = (inputId) => {
+            const inp = document.getElementById(inputId);
+            if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+        };
+
+        function updateVoiceIndicator(active) {
+            const indicator = document.getElementById('aiMicStatusIndicator');
+            const btn = document.getElementById('btnAiMic');
+            if (indicator) {
+                if (active) indicator.classList.remove('hidden');
+                else indicator.classList.add('hidden');
+            }
+            if (btn) {
+                if (active) {
+                    btn.className = "w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center animate-pulse shrink-0 shadow-subtle";
+                } else {
+                    btn.className = "w-9 h-9 rounded-xl bg-card hover:bg-stone-100 border border-border flex items-center justify-center text-ink-muted hover:text-ink active:scale-95 transition shrink-0";
+                }
+            }
+            refreshIcons();
+        }
+
+        window.toggleVoiceInput = () => {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert('Speech recognition is not supported in this browser. Please use Chrome, Edge, or Safari.');
+                return;
+            }
+
+            if (isRecordingVoice) {
+                if (recognition) {
+                    try { recognition.stop(); } catch (_) {}
+                }
+                isRecordingVoice = false;
+                updateVoiceIndicator(false);
+                return;
+            }
+
+            try {
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = true;
+                recognition.lang = 'en-US';
+
+                const inputEl = document.getElementById('aiChatInput');
+
+                recognition.onstart = () => {
+                    isRecordingVoice = true;
+                    updateVoiceIndicator(true);
+                };
+
+                recognition.onresult = (event) => {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; ++i) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    if (inputEl) inputEl.value = transcript;
+                };
+
+                recognition.onerror = (event) => {
+                    console.warn('Speech recognition error:', event.error);
+                    isRecordingVoice = false;
+                    updateVoiceIndicator(false);
+                    if (event.error === 'not-allowed') {
+                        alert('Microphone permission was denied. Please allow microphone access in your browser settings.');
+                    }
+                };
+
+                recognition.onend = () => {
+                    isRecordingVoice = false;
+                    updateVoiceIndicator(false);
+                    if (inputEl && inputEl.value.trim()) {
+                        inputEl.focus();
+                    }
+                };
+
+                recognition.start();
+            } catch (err) {
+                console.error('Failed to start voice recognition:', err);
+                isRecordingVoice = false;
+                updateVoiceIndicator(false);
+            }
+        };
+
+        window.handleAiImageSelect = (input) => {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 1024;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    const base64Data = dataUrl.split(',')[1];
+
+                    pendingAiImage = {
+                        base64: base64Data,
+                        dataUrl: dataUrl,
+                        mimeType: 'image/jpeg',
+                        name: file.name || 'Receipt'
+                    };
+
+                    const bar = document.getElementById('aiAttachmentBar');
+                    const thumb = document.getElementById('aiAttachmentThumb');
+                    const nameEl = document.getElementById('aiAttachmentName');
+                    if (bar) bar.classList.remove('hidden');
+                    if (thumb) thumb.src = dataUrl;
+                    if (nameEl) nameEl.innerText = file.name || 'Receipt image';
+
+                    refreshIcons();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            input.value = '';
+        };
+
+        window.clearAiAttachment = () => {
+            pendingAiImage = null;
+            const bar = document.getElementById('aiAttachmentBar');
+            if (bar) bar.classList.add('hidden');
+        };
+
+        async function executeTxList(txList) {
+            if (!currentUser || !txList || !txList.length) return;
+            const uid = currentUser.uid;
+            let cashDelta = 0;
+            let bankDelta = 0;
+            const personDeltas = {};
+            const ops = [];
+
+            txList.forEach((tx) => {
+                processedSyncIds.add(tx.syncId);
+                const d = getTxDeltas(tx);
+                cashDelta += d.cash;
+                bankDelta += d.bank;
+                if (d.person && d.personBal !== 0) {
+                    personDeltas[d.person] = (personDeltas[d.person] || 0) + d.personBal;
+                }
+                const txRef = doc(collection(db, 'users', uid, 'transactions'));
+                ops.push((batch) => batch.set(txRef, tx));
+            });
+
+            if (cashDelta !== 0 || bankDelta !== 0) {
+                ops.push((batch) =>
+                    batch.set(
+                        doc(db, 'users', uid),
+                        {
+                            cash: increment(cashDelta),
+                            bank: increment(bankDelta),
+                            updatedAt: serverTimestamp()
+                        },
+                        { merge: true }
+                    )
+                );
+            }
+
+            Object.entries(personDeltas).forEach(([personName, balDelta]) => {
+                const contactDocId = appData.contacts[personName]?.id || safeDocId(personName);
+                ops.push((batch) =>
+                    batch.set(
+                        doc(db, 'users', uid, 'contacts', contactDocId),
+                        { name: personName, balance: increment(balDelta) },
+                        { merge: true }
+                    )
+                );
+            });
+
+            commitChunkedOperationsBackground(ops);
+
+            // Cross-user mirror sync for linked contacts on PAID_FOR and SPLIT_DEBIT
+            const userAName = (appData.userName || currentUser.displayName || 'Friend').trim();
+            const userAEmail = currentUser.email || '';
+            txList.forEach((tx) => {
+                if (tx.type === 'PAID_FOR' || tx.type === 'SPLIT_DEBIT') {
+                    const contact = appData.contacts[tx.person];
+                    if (contact && contact.linkedUid && contact.linkedUid !== uid) {
+                        const mirrorType = tx.type === 'PAID_FOR' ? 'PAID_BY' : 'SPLIT_OWED';
+                        mirrorTransactionToFriend({
+                            targetUid: contact.linkedUid,
+                            contact,
+                            mirrorType,
+                            tx,
+                            userAName,
+                            userAEmail,
+                            userAUid: uid
+                        });
+                    }
+                }
+            });
+        }
+
+        const GEMINI_TOOLS = [
+            {
+                functionDeclarations: [
+                    {
+                        name: 'add_expense',
+                        description: 'Record a personal expense paid by the user for themselves or household.',
+                        parameters: {
+                            type: 'OBJECT',
+                            properties: {
+                                amount: { type: 'NUMBER', description: 'Amount in PKR' },
+                                description: { type: 'STRING', description: 'What the expense was for' },
+                                source: { type: 'STRING', enum: ['CASH', 'BANK'], description: 'Payment wallet source' },
+                                category: {
+                                    type: 'STRING',
+                                    enum: ['Food', 'Coffee', 'Transport', 'Groceries', 'Shopping', 'Bills', 'Health', 'Entertainment', 'Education', 'Travel', 'Gift', 'Other'],
+                                    description: 'Expense category'
+                                }
+                            },
+                            required: ['amount', 'description', 'source', 'category']
+                        }
+                    },
+                    {
+                        name: 'split_bill',
+                        description: 'Split an expense between the user and one or more friends.',
+                        parameters: {
+                            type: 'OBJECT',
+                            properties: {
+                                total_amount: { type: 'NUMBER', description: 'Total bill amount in PKR' },
+                                description: { type: 'STRING', description: 'Bill description (e.g. Dinner, Pizza, Uber)' },
+                                payer: { type: 'STRING', description: '"Self" if user paid, or friend exact name if friend paid' },
+                                source: { type: 'STRING', enum: ['CASH', 'BANK'], description: 'Wallet source if user paid (Self)' },
+                                split_with: {
+                                    type: 'ARRAY',
+                                    items: { type: 'STRING' },
+                                    description: 'List of friend names sharing the bill (excluding payer)'
+                                },
+                                category: {
+                                    type: 'STRING',
+                                    enum: ['Food', 'Coffee', 'Transport', 'Groceries', 'Shopping', 'Bills', 'Health', 'Entertainment', 'Education', 'Travel', 'Gift', 'Other']
+                                }
+                            },
+                            required: ['total_amount', 'description', 'payer', 'split_with', 'category']
+                        }
+                    },
+                    {
+                        name: 'record_friend_payment',
+                        description: 'Record when user paid for a friend (PAID_FOR) or friend paid for user (PAID_BY), or settlement.',
+                        parameters: {
+                            type: 'OBJECT',
+                            properties: {
+                                type: { type: 'STRING', enum: ['PAID_FOR', 'PAID_BY'], description: 'PAID_FOR: User paid for friend. PAID_BY: Friend paid for user.' },
+                                person: { type: 'STRING', description: 'Friend name' },
+                                amount: { type: 'NUMBER', description: 'Amount in PKR' },
+                                description: { type: 'STRING', description: 'Reason for payment or settlement' },
+                                source: { type: 'STRING', enum: ['CASH', 'BANK'], description: 'Wallet source' }
+                            },
+                            required: ['type', 'person', 'amount', 'description', 'source']
+                        }
+                    },
+                    {
+                        name: 'transfer_funds',
+                        description: 'Record an account transfer (Cash to Bank deposit, Bank to Cash ATM withdrawal, or account transfer).',
+                        parameters: {
+                            type: 'OBJECT',
+                            properties: {
+                                direction: { type: 'STRING', enum: ['IN', 'OUT'], description: 'IN for received/deposit, OUT for sent/withdrawal' },
+                                source: { type: 'STRING', enum: ['CASH', 'BANK'], description: 'Primary wallet' },
+                                amount: { type: 'NUMBER', description: 'Amount in PKR' },
+                                person: { type: 'STRING', description: 'Person or Self' },
+                                description: { type: 'STRING', description: 'Transfer memo (e.g. ATM withdrawal, JazzCash)' },
+                                fee_expense: { type: 'NUMBER', description: 'Optional ATM or transaction fee in PKR' }
+                            },
+                            required: ['direction', 'source', 'amount', 'description']
+                        }
+                    },
+                    {
+                        name: 'query_ledger',
+                        description: 'Query live financial data: balances, category breakdowns, who owes what, weekly budget status, or settlement recommendations.',
+                        parameters: {
+                            type: 'OBJECT',
+                            properties: {
+                                query_type: {
+                                    type: 'STRING',
+                                    enum: ['summary', 'person_balance', 'category_breakdown', 'settlement_plan'],
+                                    description: 'Type of query to perform against the ledger'
+                                },
+                                person: { type: 'STRING', description: 'Friend name (required for person_balance query)' }
+                            },
+                            required: ['query_type']
+                        }
+                    }
+                ]
+            }
+        ];
+
+        function executeQueryLedger({ query_type, person }) {
+            if (query_type === 'summary') {
+                let recv = 0, pay = 0;
+                Object.values(appData.people).forEach(v => {
+                    if (v > 0) recv += v; else pay += Math.abs(v);
+                });
+                return {
+                    totalAvailable: appData.cash + appData.bank,
+                    cash: appData.cash,
+                    bank: appData.bank,
+                    weeklySpend: appData.week,
+                    weeklyBudgetLimit: appData.weekLimit || DEFAULT_WEEK_LIMIT,
+                    toReceiveFromFriends: recv,
+                    toPayToFriends: pay,
+                    netFriendLedger: recv - pay,
+                    registeredFriendsCount: Object.keys(appData.people).length
+                };
+            } else if (query_type === 'person_balance') {
+                const pName = (person || '').trim();
+                const matched = Object.keys(appData.people).find(k => k.toLowerCase() === pName.toLowerCase()) || pName;
+                const bal = appData.people[matched] ?? 0;
+                const recentTx = appData.trans.filter(t => t.person === matched).slice(-5).map(t => ({
+                    date: t.date,
+                    type: t.type,
+                    amount: t.amt,
+                    desc: t.desc
+                }));
+                return {
+                    person: matched,
+                    balance: bal,
+                    status: bal > 0 ? `${matched} owes you ${bal} PKR` : (bal < 0 ? `You owe ${matched} ${Math.abs(bal)} PKR` : `Settled (0 PKR)`),
+                    recentTransactions: recentTx
+                };
+            } else if (query_type === 'category_breakdown') {
+                const breakdown = {};
+                appData.trans.forEach(t => {
+                    if (['EXPENSE', 'SPLIT_SHARE', 'PAID_BY'].includes(t.type)) {
+                        const cat = t.category || inferCategory(t);
+                        breakdown[cat] = (breakdown[cat] || 0) + (parseInt(t.amt, 10) || 0);
+                    }
+                });
+                return {
+                    categorySpending: breakdown,
+                    totalCategorized: Object.values(breakdown).reduce((a, b) => a + b, 0)
+                };
+            } else if (query_type === 'settlement_plan') {
+                const owesMe = [];
+                const iOwe = [];
+                Object.entries(appData.people).forEach(([p, b]) => {
+                    if (b > 0) owesMe.push({ person: p, amount: b });
+                    else if (b < 0) iOwe.push({ person: p, amount: Math.abs(b) });
+                });
+                owesMe.sort((a, b) => b.amount - a.amount);
+                iOwe.sort((a, b) => b.amount - a.amount);
+                return {
+                    friendsOwingYou: owesMe,
+                    friendsYouOwe: iOwe,
+                    recommendation: owesMe.length > 0
+                        ? `Top priority to collect: ${owesMe[0].person} owes ${owesMe[0].amount} PKR.`
+                        : 'All friends who owe you are settled!'
+                };
+            }
+            return { status: 'Unknown query type' };
+        }
+
+        function getSystemInstructionText() {
+            const friendsList = Object.keys(appData.people).join(', ') || 'None';
+            const today = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            return `You are Splitify AI, an autonomous financial intelligence agent integrated into Splitify (a modern personal ledger and bill-splitting PWA).
+Current Date: ${today}.
+Current User: ${appData.userName || 'User'}.
+Current Balances: Cash = ${appData.cash} PKR, Bank = ${appData.bank} PKR, Weekly Spend = ${appData.week} PKR (Weekly Limit: ${appData.weekLimit || 2500} PKR).
+Registered Friends: ${friendsList}.
+
+CAPABILITIES & RULES:
+1. You fluently understand English, Urdu (اردو), and Roman Urdu code-switching (e.g. "Muzammil ko 500 diye chai k", "1200 ka dinner split karo Asad aur Shahzaib k sath", "Mera bank balance check karo").
+2. For ANY user request to log an expense, split a bill, record a friend payment, or transfer funds, YOU MUST CALL the appropriate function tool:
+   - add_expense: For personal expenses paid by the user.
+   - split_bill: For shared bills split among friends. If user paid, payer="Self". If a friend paid, payer=friend's name.
+   - record_friend_payment: When user paid for a friend (PAID_FOR) or friend paid for user (PAID_BY), or settlements.
+   - transfer_funds: For Cash/Bank transfers, ATM withdrawals, deposits.
+   - query_ledger: When the user asks any question about balances, spending by category, who owes them, or how to settle up.
+3. Match friend names accurately to the user's Registered Friends list even if there are minor spelling variations (e.g. "Muzamil" -> "Muzammil"). If a friend is not registered yet, you may still use the new name.
+4. If an image of a receipt or payment screenshot is provided, extract the total amount, expense description, category, and source (infer CASH or BANK from payment method on receipt), then invoke the appropriate tool.
+5. Keep conversational replies concise, friendly, and natural.`;
+        }
+
+        function formatAiText(text) {
+            if (!text) return '';
+            let out = escapeHtml(text);
+            out = out.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            out = out.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            out = out.replace(/^[\*\-] (.*$)/gim, '<li class="ml-3 list-disc">$1</li>');
+            out = out.replace(/\n/g, '<br>');
+            return out;
+        }
+
+        function renderProposedActionCard(action) {
+            const { id, name, args } = action;
+            let icon = 'receipt';
+            let badgeText = 'Expense Proposal';
+            let amountHtml = '';
+            let detailsHtml = '';
+
+            if (name === 'add_expense') {
+                const catMeta = getCategoryMeta(args.category || 'Other');
+                icon = catMeta.icon;
+                badgeText = 'Add Expense';
+                amountHtml = `<span class="text-xs text-ink-muted font-bold mr-1">PKR</span>${(Math.round(Number(args.amount) || 0)).toLocaleString()}`;
+                detailsHtml = `
+                    <div class="flex items-center gap-2 text-xs text-ink mt-1">
+                        <span class="px-2 py-0.5 rounded-full bg-stone-100 font-semibold text-[11px] text-ink-secondary border border-border flex items-center gap-1">
+                            <i data-lucide="${catMeta.icon}" class="w-3 h-3"></i> ${catMeta.label}
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full bg-stone-100 font-semibold text-[11px] text-ink-secondary border border-border">
+                            ${args.source === 'BANK' ? 'Bank' : 'Cash'}
+                        </span>
+                    </div>
+                    <p class="text-xs font-semibold text-ink mt-2">${escapeHtml(args.description || 'Expense')}</p>`;
+            } else if (name === 'split_bill') {
+                icon = 'users';
+                badgeText = 'Split Bill';
+                const total = Math.round(Number(args.total_amount) || 0);
+                const friends = (args.split_with || []);
+                const share = Math.round(total / (friends.length + 1));
+                const catMeta = getCategoryMeta(args.category || 'Other');
+                amountHtml = `<span class="text-xs text-ink-muted font-bold mr-1">PKR</span>${total.toLocaleString()}`;
+                detailsHtml = `
+                    <p class="text-xs font-bold text-ink mt-1">${escapeHtml(args.description || 'Bill')}</p>
+                    <div class="mt-2 p-2.5 bg-canvas rounded-xl border border-border text-[11px] space-y-1">
+                        <p class="text-ink-secondary"><span class="font-bold text-ink">Payer:</span> ${escapeHtml(args.payer || 'Self')}</p>
+                        <p class="text-ink-secondary"><span class="font-bold text-ink">Split With:</span> ${friends.map(f => escapeHtml(f)).join(', ') || 'None'}</p>
+                        <p class="text-sage font-bold"><span class="text-ink-secondary font-normal">Per Person Share:</span> ${share.toLocaleString()} PKR (${friends.length + 1} ways)</p>
+                    </div>`;
+            } else if (name === 'record_friend_payment') {
+                icon = 'hand-coins';
+                badgeText = args.type === 'PAID_FOR' ? 'I Paid For Friend' : 'Friend Paid For Me';
+                amountHtml = `<span class="text-xs text-ink-muted font-bold mr-1">PKR</span>${(Math.round(Number(args.amount) || 0)).toLocaleString()}`;
+                detailsHtml = `
+                    <p class="text-xs font-semibold text-ink mt-1">${escapeHtml(args.description || 'Payment')}</p>
+                    <div class="mt-2 text-xs flex items-center gap-2">
+                        <span class="font-bold text-ink">${escapeHtml(args.person)}</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full ${args.type === 'PAID_FOR' ? 'bg-sage-light text-sage border border-sage-border' : 'bg-terracotta-light text-terracotta border border-terracotta-border'} font-semibold">
+                            ${args.type === 'PAID_FOR' ? 'Friend owes you' : 'You owe friend'}
+                        </span>
+                    </div>`;
+            } else if (name === 'transfer_funds') {
+                icon = 'arrow-left-right';
+                badgeText = 'Account Transfer';
+                amountHtml = `<span class="text-xs text-ink-muted font-bold mr-1">PKR</span>${(Math.round(Number(args.amount) || 0)).toLocaleString()}`;
+                detailsHtml = `
+                    <p class="text-xs font-semibold text-ink mt-1">${escapeHtml(args.description || 'Transfer')}</p>
+                    <div class="mt-2 flex gap-2 text-[11px]">
+                        <span class="px-2 py-0.5 rounded-full bg-stone-100 border border-border font-semibold text-ink">${args.source}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-stone-100 border border-border font-semibold text-ink">${args.direction === 'OUT' ? 'Outflow' : 'Inflow'}</span>
+                    </div>`;
+            }
+
+            return `
+            <div id="actionCard_${id}" class="bg-card rounded-2xl p-4 border border-border shadow-subtle space-y-3 my-2">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-light text-ink text-[10px] font-bold border border-amber-border">
+                        <i data-lucide="${icon}" class="w-3.5 h-3.5 text-amber"></i>
+                        <span>${badgeText}</span>
+                    </span>
+                    <span class="text-[10px] text-ink-muted font-semibold">Action Preview</span>
+                </div>
+                <div>
+                    <div class="text-2xl font-extrabold font-num text-ink">${amountHtml}</div>
+                    ${detailsHtml}
+                </div>
+                <div class="card-actions-row flex gap-2 pt-2 border-t border-border">
+                    <button onclick="confirmAiAction('${id}')" class="flex-1 py-2.5 px-3 bg-amber hover:bg-amber-hover text-ink font-bold text-xs rounded-xl shadow-subtle active:scale-95 transition border border-amber-border flex items-center justify-center gap-1.5">
+                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Confirm & Save
+                    </button>
+                    <button onclick="cancelAiAction('${id}')" class="py-2.5 px-3 text-ink-muted hover:text-ink font-bold text-xs rounded-xl hover:bg-canvas active:scale-95 transition">
+                        Cancel
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        window.confirmAiAction = async (actionId) => {
+            const action = pendingAiActions[actionId];
+            if (!action || action.status !== 'pending') return;
+            if (!currentUser) return alert('Please sign in first.');
+
+            action.status = 'confirmed';
+            const { name, args } = action;
+            const uid = currentUser.uid;
+            const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+            const now = Date.now();
+            const txList = [];
+
+            if (name === 'add_expense') {
+                txList.push({
+                    date, timestamp: now, type: 'EXPENSE',
+                    category: args.category || 'Other',
+                    amt: Math.round(Number(args.amount) || 0),
+                    desc: (args.description || 'Expense').trim(),
+                    person: 'Self',
+                    source: (args.source === 'BANK' ? 'BANK' : 'CASH'),
+                    weekReset: false,
+                    createdByUid: uid,
+                    syncId: makeSyncId()
+                });
+            } else if (name === 'split_bill') {
+                const total = Math.round(Number(args.total_amount) || 0);
+                const payer = (args.payer || 'Self').trim();
+                const friends = (args.split_with || []).map(f => f.trim()).filter(Boolean);
+                const cat = args.category || 'Other';
+                const desc = (args.description || 'Split Bill').trim();
+
+                const isSelfPayer = (payer.toLowerCase() === 'self' || payer.toLowerCase() === (appData.userName || '').toLowerCase());
+                if (isSelfPayer) {
+                    const share = Math.round(total / (friends.length + 1));
+                    txList.push({
+                        date, timestamp: now, type: 'SPLIT_MAIN', category: cat, amt: total,
+                        desc: desc + ' (Total)', person: 'Self', source: (args.source === 'BANK' ? 'BANK' : 'CASH'),
+                        weekReset: false, createdByUid: uid, syncId: makeSyncId()
+                    });
+                    txList.push({
+                        date, timestamp: now + 1, type: 'SPLIT_SHARE', category: cat, amt: share,
+                        desc: desc + ' (My Share)', person: 'Self', source: 'NONE',
+                        weekReset: false, createdByUid: uid, syncId: makeSyncId()
+                    });
+                    friends.forEach((p, idx) => {
+                        txList.push({
+                            date, timestamp: now + 2 + idx, type: 'SPLIT_DEBIT', category: cat, amt: share,
+                            desc, person: p, source: 'NONE',
+                            weekReset: false, createdByUid: uid, syncId: makeSyncId()
+                        });
+                    });
+                } else {
+                    const share = Math.round(total / (friends.length + 1));
+                    txList.push({
+                        date, timestamp: now, type: 'PAID_BY', category: cat, amt: share,
+                        desc: desc + ` (Paid by ${payer})`, person: payer, source: 'CASH',
+                        weekReset: false, createdByUid: uid, syncId: makeSyncId()
+                    });
+                }
+            } else if (name === 'record_friend_payment') {
+                const amt = Math.round(Number(args.amount) || 0);
+                const person = (args.person || '').trim();
+                if (!person) return alert('Person name missing.');
+                txList.push({
+                    date, timestamp: now, type: args.type,
+                    category: 'Other',
+                    amt,
+                    desc: (args.description || 'Payment').trim(),
+                    person,
+                    source: (args.source === 'BANK' ? 'BANK' : 'CASH'),
+                    weekReset: false,
+                    createdByUid: uid,
+                    syncId: makeSyncId()
+                });
+            } else if (name === 'transfer_funds') {
+                const amt = Math.round(Number(args.amount) || 0);
+                const desc = (args.description || 'Transfer').trim();
+                const dLower = desc.toLowerCase();
+                if (dLower.includes('atm') || dLower.includes('withdraw')) {
+                    txList.push({
+                        date, timestamp: now, type: 'TRF_WDL',
+                        category: 'Bills', amt,
+                        tax: Math.round(Number(args.fee_expense) || 0),
+                        desc, person: 'Self', source: 'BANK',
+                        weekReset: false, createdByUid: uid, syncId: makeSyncId()
+                    });
+                } else if (dLower.includes('deposit')) {
+                    txList.push({
+                        date, timestamp: now, type: 'TRF_DEP',
+                        category: 'Bills', amt,
+                        tax: Math.round(Number(args.fee_expense) || 0),
+                        desc, person: 'Self', source: 'CASH',
+                        weekReset: false, createdByUid: uid, syncId: makeSyncId()
+                    });
+                } else {
+                    const type = args.direction === 'OUT' ? 'TRANSFER_OUT' : 'TRANSFER_IN';
+                    txList.push({
+                        date, timestamp: now, type,
+                        category: 'Bills', amt,
+                        desc, person: (args.person || 'Self').trim(),
+                        source: (args.source === 'BANK' ? 'BANK' : 'CASH'),
+                        weekReset: false, createdByUid: uid, syncId: makeSyncId()
+                    });
+                }
+            }
+
+            if (txList.length > 0) {
+                await executeTxList(txList);
+            }
+
+            const cardEl = document.getElementById('actionCard_' + actionId);
+            if (cardEl) {
+                const actionsRow = cardEl.querySelector('.card-actions-row');
+                if (actionsRow) {
+                    actionsRow.innerHTML = `
+                    <div class="w-full py-2 px-3 bg-sage-light text-sage border border-sage-border rounded-xl font-bold text-xs flex items-center justify-center gap-1.5">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        <span>Saved to Ledger</span>
+                    </div>`;
+                }
+            }
+
+            appendAiMessage({
+                role: 'model',
+                text: '✓ Recorded and synced to your ledger successfully!'
+            });
+
+            refreshIcons();
+        };
+
+        window.cancelAiAction = (actionId) => {
+            const action = pendingAiActions[actionId];
+            if (!action || action.status !== 'pending') return;
+            action.status = 'cancelled';
+
+            const cardEl = document.getElementById('actionCard_' + actionId);
+            if (cardEl) {
+                const actionsRow = cardEl.querySelector('.card-actions-row');
+                if (actionsRow) {
+                    actionsRow.innerHTML = `
+                    <div class="w-full py-2 px-3 bg-canvas text-ink-muted border border-border rounded-xl font-semibold text-xs text-center">
+                        Action Cancelled
+                    </div>`;
+                }
+            }
+
+            appendAiMessage({
+                role: 'model',
+                text: 'Understood, I cancelled that action.'
+            });
+
+            delete pendingAiActions[actionId];
+            refreshIcons();
+        };
+
+        window.sendAiMessage = async () => {
+            const apiKey = getGeminiApiKey();
+            if (!apiKey) {
+                const banner = document.getElementById('aiKeyBanner');
+                if (banner) banner.classList.remove('hidden');
+                document.getElementById('inlineGeminiKeyInput')?.focus();
+                return;
+            }
+
+            const inputEl = document.getElementById('aiChatInput');
+            const userText = (inputEl ? inputEl.value : '').trim();
+            const attachedImg = pendingAiImage;
+
+            if (!userText && !attachedImg) return;
+
+            if (inputEl) inputEl.value = '';
+            clearAiAttachment();
+
+            appendUserMessage(userText, attachedImg?.dataUrl);
+
+            const userParts = [];
+            if (attachedImg) {
+                userParts.push({
+                    inlineData: {
+                        mimeType: attachedImg.mimeType,
+                        data: attachedImg.base64
+                    }
+                });
+            }
+            const promptText = userText || 'Please analyze this receipt or payment screenshot, extract the transaction details, and invoke the appropriate function tool to record it.';
+            userParts.push({ text: promptText });
+
+            aiChatHistory.push({ role: 'user', parts: userParts });
+
+            showAiThinking(true);
+
+            try {
+                const res = await callGeminiApi(aiChatHistory);
+                showAiThinking(false);
+
+                if (!res.ok) {
+                    const errJson = await res.json().catch(() => ({}));
+                    const errMsg = errJson?.error?.message || `API error (${res.status})`;
+                    appendAiMessage({
+                        role: 'model',
+                        text: `⚠️ **Gemini Error:** ${errMsg}. Please verify your API key in Profile settings.`
+                    });
+                    return;
+                }
+
+                const data = await res.json();
+                const candidate = data.candidates?.[0];
+                const parts = candidate?.content?.parts || [];
+
+                let hadFunctionCall = false;
+
+                for (const part of parts) {
+                    if (part.text) {
+                        appendAiMessage({ role: 'model', text: part.text });
+                    }
+                    if (part.functionCall) {
+                        hadFunctionCall = true;
+                        const fc = part.functionCall;
+                        if (fc.name === 'query_ledger') {
+                            const queryResult = executeQueryLedger(fc.args || {});
+                            aiChatHistory.push({
+                                role: 'model',
+                                parts: [{ functionCall: fc }]
+                            });
+                            aiChatHistory.push({
+                                role: 'function',
+                                parts: [{
+                                    functionResponse: {
+                                        name: 'query_ledger',
+                                        response: { name: 'query_ledger', content: queryResult }
+                                    }
+                                }]
+                            });
+
+                            showAiThinking(true);
+                            const followUpRes = await callGeminiApi(aiChatHistory);
+                            showAiThinking(false);
+
+                            if (followUpRes.ok) {
+                                const followUpData = await followUpRes.json();
+                                const fParts = followUpData.candidates?.[0]?.content?.parts || [];
+                                for (const fp of fParts) {
+                                    if (fp.text) {
+                                        appendAiMessage({ role: 'model', text: fp.text });
+                                        aiChatHistory.push({ role: 'model', parts: [{ text: fp.text }] });
+                                    }
+                                }
+                            }
+                        } else {
+                            const actId = 'act_' + Date.now();
+                            pendingAiActions[actId] = {
+                                id: actId,
+                                name: fc.name,
+                                args: fc.args || {},
+                                status: 'pending'
+                            };
+                            appendActionCardMessage(pendingAiActions[actId]);
+                        }
+                    }
+                }
+
+                if (!hadFunctionCall && parts.length > 0) {
+                    aiChatHistory.push({ role: 'model', parts });
+                }
+            } catch (err) {
+                showAiThinking(false);
+                console.error('Gemini error:', err);
+                appendAiMessage({
+                    role: 'model',
+                    text: `⚠️ **Network / API Error:** ${err.message || 'Failed to connect to Gemini API.'}`
+                });
+            }
+        };
+
+        async function callGeminiApi(contents) {
+            const apiKey = getGeminiApiKey();
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+            const payload = {
+                systemInstruction: {
+                    parts: [{ text: getSystemInstructionText() }]
+                },
+                contents: contents,
+                tools: GEMINI_TOOLS
+            };
+            return fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+        }
+
+        function renderAiEmptyState() {
+            const container = document.getElementById('aiChatContainer');
+            if (!container) return;
+            container.innerHTML = `
+            <div id="aiEmptyState" class="space-y-4 pt-2">
+                <div class="p-4 bg-canvas rounded-2xl border border-border text-center space-y-1.5">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-light border border-amber-border flex items-center justify-center mx-auto text-amber shadow-subtle">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <p class="font-bold text-xs text-ink">Welcome to Splitify AI</p>
+                    <p class="text-[11px] text-ink-muted leading-relaxed">
+                        Speak hands-free, type in English or Urdu, or upload a photo of your receipt to parse and log transactions instantly.
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-ink-muted px-1">Try asking</p>
+                    <div class="grid grid-cols-1 gap-1.5">
+                        <button onclick="useAiPromptSuggestion('Paid Rs 450 for coffee from Cash')" class="p-2.5 bg-card hover:bg-stone-50 rounded-xl border border-border text-left text-xs font-semibold text-ink flex items-center justify-between active:scale-98 transition shadow-subtle">
+                            <span class="truncate">"Paid Rs 450 for coffee from Cash"</span>
+                            <i data-lucide="corner-down-left" class="w-3.5 h-3.5 text-ink-muted shrink-0 ml-1"></i>
+                        </button>
+                        <button onclick="useAiPromptSuggestion('Split 1800 dinner with Muzammil and Asad')" class="p-2.5 bg-card hover:bg-stone-50 rounded-xl border border-border text-left text-xs font-semibold text-ink flex items-center justify-between active:scale-98 transition shadow-subtle">
+                            <span class="truncate">"Split 1800 dinner with Muzammil and Asad"</span>
+                            <i data-lucide="corner-down-left" class="w-3.5 h-3.5 text-ink-muted shrink-0 ml-1"></i>
+                        </button>
+                        <button onclick="useAiPromptSuggestion('Who owes me the most money right now?')" class="p-2.5 bg-card hover:bg-stone-50 rounded-xl border border-border text-left text-xs font-semibold text-ink flex items-center justify-between active:scale-98 transition shadow-subtle">
+                            <span class="truncate">"Who owes me the most money right now?"</span>
+                            <i data-lucide="corner-down-left" class="w-3.5 h-3.5 text-ink-muted shrink-0 ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+            refreshIcons();
+        }
+
+        window.useAiPromptSuggestion = (text) => {
+            const inp = document.getElementById('aiChatInput');
+            if (inp) {
+                inp.value = text;
+                sendAiMessage();
+            }
+        };
+
+        function removeAiEmptyState() {
+            const empty = document.getElementById('aiEmptyState');
+            if (empty) empty.remove();
+        }
+
+        function appendUserMessage(text, imgUrl) {
+            removeAiEmptyState();
+            const container = document.getElementById('aiChatContainer');
+            if (!container) return;
+
+            let imgHtml = '';
+            if (imgUrl) {
+                imgHtml = `<div class="mb-1.5 rounded-xl overflow-hidden max-w-[200px] border border-stone-200">
+                    <img src="${escapeHtml(imgUrl)}" alt="Attachment" class="w-full max-h-48 object-cover">
+                </div>`;
+            }
+
+            const html = `
+            <div class="flex justify-end">
+                <div class="bg-ink text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[85%] shadow-subtle text-xs">
+                    ${imgHtml}
+                    ${text ? `<p class="leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</p>` : ''}
+                </div>
+            </div>`;
+
+            container.insertAdjacentHTML('beforeend', html);
+            container.scrollTop = container.scrollHeight;
+            refreshIcons();
+        }
+
+        function appendAiMessage({ role, text }) {
+            removeAiEmptyState();
+            const container = document.getElementById('aiChatContainer');
+            if (!container) return;
+
+            const html = `
+            <div class="flex items-start gap-2.5 max-w-[90%]">
+                <div class="w-7 h-7 rounded-full bg-amber-light border border-amber-border flex items-center justify-center text-amber shrink-0 mt-0.5 shadow-subtle">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                </div>
+                <div class="bg-card text-ink rounded-2xl rounded-tl-sm px-3.5 py-2.5 border border-border shadow-subtle text-xs leading-relaxed space-y-1">
+                    ${formatAiText(text)}
+                </div>
+            </div>`;
+
+            container.insertAdjacentHTML('beforeend', html);
+            container.scrollTop = container.scrollHeight;
+            refreshIcons();
+        }
+
+        function appendActionCardMessage(action) {
+            removeAiEmptyState();
+            const container = document.getElementById('aiChatContainer');
+            if (!container) return;
+
+            const cardHtml = renderProposedActionCard(action);
+            const html = `
+            <div class="flex items-start gap-2.5 max-w-[95%]">
+                <div class="w-7 h-7 rounded-full bg-amber-light border border-amber-border flex items-center justify-center text-amber shrink-0 mt-0.5 shadow-subtle">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    ${cardHtml}
+                </div>
+            </div>`;
+
+            container.insertAdjacentHTML('beforeend', html);
+            container.scrollTop = container.scrollHeight;
+            refreshIcons();
+        }
+
+        function showAiThinking(show) {
+            const container = document.getElementById('aiChatContainer');
+            if (!container) return;
+            const existing = document.getElementById('aiThinkingIndicator');
+            if (show) {
+                if (existing) return;
+                const html = `
+                <div id="aiThinkingIndicator" class="flex items-center gap-2.5 text-ink-muted text-xs">
+                    <div class="w-7 h-7 rounded-full bg-amber-light border border-amber-border flex items-center justify-center text-amber shrink-0 animate-pulse">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <span class="font-medium animate-pulse">Splitify AI is thinking...</span>
+                </div>`;
+                container.insertAdjacentHTML('beforeend', html);
+                container.scrollTop = container.scrollHeight;
+                refreshIcons();
+            } else {
+                if (existing) existing.remove();
+            }
+        }
+
+        window.clearAiChat = () => {
+            aiChatHistory = [];
+            pendingAiActions = {};
+            renderAiEmptyState();
+        };
+
+        window.openAiAgentSheet = () => {
+            const key = getGeminiApiKey();
+            const banner = document.getElementById('aiKeyBanner');
+            if (banner) {
+                if (!key) banner.classList.remove('hidden');
+                else banner.classList.add('hidden');
+            }
+            if (aiChatHistory.length === 0) {
+                renderAiEmptyState();
+            }
+            openModal('ai-sheet');
         };
 
         // Initial icon load
