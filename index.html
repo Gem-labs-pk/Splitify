@@ -65,15 +65,29 @@
                             </button>
                             <div>
                                 <p id="heroUserName" class="font-bold text-sm">Hi, User</p>
-                                <div class="flex items-center gap-1 text-[10px] bg-white/10 px-1.5 py-0.5 rounded-full mt-0.5 border border-white/10">
-                                    <div id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-green-400"></div>
-                                    <span id="syncStatusText" class="opacity-90">Synced</span>
+                                <div class="flex items-center gap-1 text-[10px] bg-white/10 px-2 py-0.5 rounded-full mt-0.5 border border-white/10">
+                                    <span id="syncStatusText" class="opacity-80 font-medium">Synced</span>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="flex flex-col gap-2 items-end">
-                        <button id="tourBtnIncome" onclick="openAddMoneyModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 p-2 rounded-xl flex flex-col items-center justify-center w-14 h-14 active:scale-95 transition">
+                </div>
+
+                <div class="flex justify-between items-end gap-2">
+                    <div class="flex items-end gap-2">
+                        <div>
+                            <p class="text-white/70 text-xs font-semibold mb-1">Available Balance</p>
+                            <div class="flex items-baseline gap-1">
+                                <span class="text-gold font-bold text-lg mb-1">PKR</span>
+                                <span id="heroTotalBalance" class="text-gold font-extrabold text-4xl tabular-nums tracking-tight">0</span>
+                            </div>
+                        </div>
+                        <button onclick="toggleBalanceBreakdown()" class="mb-2 w-7 h-7 bg-white/10 rounded-full flex items-center justify-center active:scale-95 transition ml-2">
+                            <i id="breakdownChevron" data-lucide="chevron-down" class="w-4 h-4 text-gold transition-transform"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-col gap-2 items-end mb-1">
+                        <button onclick="openAddMoneyModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 p-2 rounded-xl flex flex-col items-center justify-center w-14 h-14 active:scale-95 transition">
                             <i data-lucide="plus" class="w-5 h-5 text-white mb-0.5"></i>
                             <span class="text-[9px] font-semibold text-white/90">Money</span>
                         </button>
@@ -81,19 +95,6 @@
                             <span class="text-[9px] font-bold text-gold text-center leading-tight">Spend<br>Limit</span>
                         </button>
                     </div>
-                </div>
-
-                <div class="flex items-end gap-2">
-                    <div>
-                        <p class="text-white/70 text-xs font-semibold mb-1">Available Balance</p>
-                        <div class="flex items-baseline gap-1">
-                            <span class="text-gold font-bold text-lg mb-1">PKR</span>
-                            <span id="heroTotalBalance" class="text-gold font-extrabold text-4xl tabular-nums tracking-tight">0</span>
-                        </div>
-                    </div>
-                    <button onclick="toggleBalanceBreakdown()" class="mb-2 w-7 h-7 bg-white/10 rounded-full flex items-center justify-center active:scale-95 transition ml-2">
-                        <i id="breakdownChevron" data-lucide="chevron-down" class="w-4 h-4 text-gold transition-transform"></i>
-                    </button>
                 </div>
                 
                 <div id="balanceBreakdown" class="hidden mt-4 grid grid-cols-2 gap-3 pt-4 border-t border-white/10">
@@ -179,7 +180,7 @@
 
                 <div id="aiActiveState" class="hidden space-y-3">
                     <div id="aiChatWindow" class="h-36 bg-canvas rounded-2xl p-3 overflow-y-auto text-xs space-y-2 border border-border flex flex-col hide-scroll">
-                        <div class="text-ink-muted text-center text-[10px] my-auto italic">Try "Split 1500 dinner with Muzammil"<br>or "Paid 500 for coffee from Bank"</div>
+                        <div class="text-ink-muted text-center text-[10px] my-auto italic">Try "Split 1500 dinner with John"<br>or "Paid 500 for coffee from Bank"</div>
                     </div>
                     
                     <div class="flex gap-2 items-end">
@@ -252,11 +253,21 @@
         <div id="viewSummary" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
             <h2 class="text-2xl font-extrabold mb-4">Summary</h2>
             <div class="bg-card rounded-3xl p-5 shadow-sm border border-border mb-4">
-                <h3 class="text-xs font-bold text-ink-muted uppercase tracking-wider mb-4">7-Day Burn Rate</h3>
+                <div class="flex justify-between items-end mb-4">
+                    <div>
+                        <h3 class="text-xs font-bold text-ink-muted uppercase tracking-wider mb-1">7-Day Burn Rate</h3>
+                        <p class="text-2xl font-bold tabular-nums text-ink" id="summaryBurnTotal">0</p>
+                    </div>
+                </div>
                 <div id="burnChart" class="h-32 flex items-end gap-1.5 justify-between"></div>
             </div>
             <div class="bg-card rounded-3xl p-5 shadow-sm border border-border mb-4">
-                <h3 class="text-xs font-bold text-ink-muted uppercase tracking-wider mb-4">Top Spending</h3>
+                <div class="flex justify-between items-end mb-4">
+                    <div>
+                        <h3 class="text-xs font-bold text-ink-muted uppercase tracking-wider mb-1">Top Categories</h3>
+                        <p class="text-xs text-ink-faint" id="summaryCatDetail">Where your money goes</p>
+                    </div>
+                </div>
                 <div id="catSpendingList" class="space-y-4"></div>
             </div>
         </div>
@@ -265,9 +276,7 @@
         <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-border px-4 py-2 safe-pb flex justify-between items-center z-40 rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
             <button onclick="switchTab('home')" id="navHome" class="flex flex-col items-center justify-center w-14 h-12 text-tab font-bold active:scale-95 transition"><i data-lucide="house" class="w-6 h-6 mb-1"></i><span class="text-[9px]">Home</span></button>
             <button onclick="switchTab('balances')" id="navBalances" class="flex flex-col items-center justify-center w-14 h-12 text-ink-faint font-medium active:scale-95 transition hover:text-ink"><i data-lucide="users" class="w-6 h-6 mb-1"></i><span class="text-[9px]">Balances</span></button>
-            <div class="relative -top-5">
-                <button onclick="switchTab('activity')" id="navActivity" class="w-14 h-14 bg-gradient-to-tr from-hero-start to-red-600 rounded-full flex items-center justify-center text-white shadow-lg active:scale-95 transition border-4 border-white"><i data-lucide="list-ordered" class="w-6 h-6"></i></button>
-            </div>
+            <button onclick="switchTab('activity')" id="navActivity" class="flex flex-col items-center justify-center w-14 h-12 text-ink-faint font-medium active:scale-95 transition hover:text-ink"><i data-lucide="list-ordered" class="w-6 h-6 mb-1"></i><span class="text-[9px]">Activity</span></button>
             <button onclick="switchTab('summary')" id="navSummary" class="flex flex-col items-center justify-center w-14 h-12 text-ink-faint font-medium active:scale-95 transition hover:text-ink"><i data-lucide="pie-chart" class="w-6 h-6 mb-1"></i><span class="text-[9px]">Summary</span></button>
             <button onclick="openModal('moreSheet')" class="flex flex-col items-center justify-center w-14 h-12 text-ink-faint font-medium active:scale-95 transition hover:text-ink"><i data-lucide="layout-grid" class="w-6 h-6 mb-1"></i><span class="text-[9px]">More</span></button>
         </div>
@@ -280,10 +289,13 @@
             <div class="modal-content w-full max-w-md bg-card rounded-t-3xl shadow-2xl relative z-10 safe-pb flex flex-col max-h-[90vh]">
                 <div class="w-10 h-1.5 bg-border rounded-full mx-auto mt-3 mb-2 shrink-0"></div>
                 <div class="px-5 pb-4 flex items-center justify-between border-b border-border shrink-0">
-                    <h3 id="wizardTitle" class="font-extrabold text-lg text-ink">Action</h3>
+                    <div class="flex items-center gap-2">
+                        <button id="wizardBackBtn" onclick="wizGoBack()" class="w-8 h-8 rounded-full bg-canvas flex items-center justify-center text-ink hidden active:scale-95"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+                        <h3 id="wizardTitle" class="font-extrabold text-lg text-ink">Action</h3>
+                    </div>
                     <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-canvas flex items-center justify-center text-ink-muted active:scale-95"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
-                <div id="wizardBody" class="p-5 overflow-y-auto hide-scroll space-y-4 flex-1"></div>
+                <div id="wizardBody" class="p-5 overflow-y-auto hide-scroll flex-1 relative min-h-[300px]"></div>
                 <div id="wizardFooter" class="p-5 border-t border-border bg-canvas/50 shrink-0"></div>
             </div>
         </div>
@@ -716,20 +728,26 @@
 
         function renderSummary(weekStats, catStats) {
             const chart = document.getElementById('burnChart');
+            const totalBurn = Object.values(weekStats).reduce((a,b)=>a+b, 0);
+            document.getElementById('summaryBurnTotal').innerText = totalBurn.toLocaleString() + ' PKR';
+            
             const max = Math.max(...Object.values(weekStats), 100);
             let cHtml = '';
             ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d => {
                 const val = weekStats[d]||0;
                 const h = Math.max(10, Math.round((val/max)*100));
-                cHtml += `<div class="flex flex-col items-center flex-1 gap-1"><div class="w-full bg-tab/20 rounded-t-sm relative flex items-end justify-center" style="height: 100px"><div class="w-full bg-tab rounded-t-sm transition-all" style="height: ${h}%"></div></div><span class="text-[9px] font-bold text-ink-muted">${d}</span></div>`;
+                cHtml += `<div class="flex flex-col items-center flex-1 gap-1"><div class="w-full bg-tab/20 rounded-t-sm relative flex items-end justify-center" style="height: 100px"><div class="w-full bg-tab rounded-t-sm transition-all relative group" style="height: ${h}%"><div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-ink text-white text-[9px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">${val}</div></div></div><span class="text-[9px] font-bold text-ink-muted">${d}</span></div>`;
             });
             chart.innerHTML = cHtml;
 
             let catHtml = '';
             const total = Object.values(catStats).reduce((a,b)=>a+b, 0) || 1;
+            
+            document.getElementById('summaryCatDetail').innerText = total > 1 ? `Based on ${total.toLocaleString()} PKR total spend` : 'No spending data';
+            
             Object.entries(catStats).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([cat, val]) => {
                 const pct = Math.round((val/total)*100);
-                catHtml += `<div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-canvas flex items-center justify-center shrink-0"><i data-lucide="tag" class="w-4 h-4 text-ink"></i></div><div class="flex-1"><p class="text-sm font-bold">${cat}</p><div class="w-full h-1 bg-border rounded-full mt-1"><div class="h-full bg-ink rounded-full" style="width: ${pct}%"></div></div></div><p class="text-sm font-bold tabular-nums">${val.toLocaleString()}</p></div>`;
+                catHtml += `<div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-canvas border border-border flex items-center justify-center shrink-0"><i data-lucide="tag" class="w-4 h-4 text-ink"></i></div><div class="flex-1"><p class="text-sm font-bold flex justify-between"><span>${cat}</span><span class="text-[10px] text-ink-muted bg-canvas px-1.5 rounded">${pct}%</span></p><div class="w-full h-1.5 bg-border rounded-full mt-1.5"><div class="h-full bg-ink rounded-full" style="width: ${pct}%"></div></div></div><p class="text-sm font-bold tabular-nums text-right w-16">${val.toLocaleString()}</p></div>`;
             });
             document.getElementById('catSpendingList').innerHTML = catHtml || '<p class="text-xs text-ink-muted">No spending to categorize.</p>';
         }
@@ -869,85 +887,171 @@
             }]);
             closeModal();
         };
+        let wizState = {};
+        
+        window.wizNextStep = (step) => {
+            document.querySelectorAll('.wiz-step').forEach(el => el.classList.add('hidden'));
+            document.getElementById('wizStep' + step).classList.remove('hidden');
+            const backBtn = document.getElementById('wizardBackBtn');
+            if(step > 1) backBtn.classList.remove('hidden');
+            else backBtn.classList.add('hidden');
+            wizState.step = step;
+        };
+
+        window.wizGoBack = () => {
+            if(wizState.step > 1) wizNextStep(wizState.step - 1);
+        };
+
+        window.getFriendSelectHtml = (id, allowSelf=false, multi=false) => {
+            const fList = Object.keys(appData.people);
+            let opts = allowSelf ? '<option value="Self">Self</option>' : (multi ? '' : '<option value="" disabled selected>Select a friend</option>');
+            fList.forEach(f => opts += `<option value="${f}">${f}</option>`);
+            if (multi) {
+                // For multi-select, a simple text input works better on mobile or a native multi-select, 
+                // we'll stick to a simple text for now but auto-suggest or a multi-select is ideal.
+                // Given the constraints, let's use a native multiple select.
+                return `<select id="${id}" multiple class="w-full h-24 text-sm bg-canvas border border-border rounded-xl px-4 py-2 outline-none">${opts}</select><p class="text-[9px] text-ink-muted mt-1">Hold Ctrl/Cmd to select multiple</p>`;
+            }
+            return `<select id="${id}" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${opts}</select>`;
+        };
+
         // All 9 Grid Wizards
         window.openWizard = (type) => {
             closeModal();
+            wizState = { type, step: 1 };
             const body = document.getElementById('wizardBody'), foot = document.getElementById('wizardFooter');
             document.getElementById('wizardTitle').innerText = type.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+            document.getElementById('wizardBackBtn').classList.add('hidden');
             
             const lastWallet = localStorage.getItem('splitify_last_wallet') || 'CASH';
             const srcSelect = `<select id="wizSrc" class="w-full bg-canvas border border-border rounded-xl px-4 py-3 text-sm focus:border-ink outline-none"><option value="CASH" ${lastWallet==='CASH'?'selected':''}>Cash</option><option value="BANK" ${lastWallet==='BANK'?'selected':''}>Bank / Digital</option></select>`;
 
             if (type === 'expense') {
                 body.innerHTML = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="flex gap-2"><div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="w-14"><p class="text-xs font-bold text-ink-muted mb-1">Icon</p><button onclick="openIconPicker()" class="w-14 h-[46px] rounded-xl bg-canvas border border-border flex items-center justify-center active:scale-95"><i id="wizIconView" data-lucide="receipt" class="w-5 h-5"></i></button><input type="hidden" id="wizIcon" value="receipt"></div></div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Source Wallet</p>${srcSelect}</div>
+                    <div id="wizStep1" class="wiz-step space-y-4">
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    </div>
+                    <div id="wizStep2" class="wiz-step space-y-4 hidden">
+                        <div class="flex gap-2">
+                            <div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Select Icon</p><button onclick="openIconPicker()" class="w-full h-12 rounded-xl bg-canvas border border-border flex items-center justify-center active:scale-95"><i id="wizIconView" data-lucide="receipt" class="w-5 h-5"></i></button><input type="hidden" id="wizIcon" value="receipt"></div>
+                        </div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Source Wallet</p>${srcSelect}</div>
+                    </div>
                 `;
-                foot.innerHTML = `<button onclick="commitExpense()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Log Expense</button>`;
+                foot.innerHTML = `
+                    <button id="btnWizNext" onclick="wizNextStep(2)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Next</button>
+                    <button id="btnWizDone" onclick="commitExpense()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Log Expense</button>
+                `;
             } else if (type === 'send' || type === 'receive' || type === 'paidFor' || type === 'paidBy') {
                 body.innerHTML = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend Name</p><input type="text" id="wizPerson" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="flex gap-2"><div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="w-14"><p class="text-xs font-bold text-ink-muted mb-1">Icon</p><button onclick="openIconPicker()" class="w-14 h-[46px] rounded-xl bg-canvas border border-border flex items-center justify-center active:scale-95"><i id="wizIconView" data-lucide="hand-coins" class="w-5 h-5"></i></button><input type="hidden" id="wizIcon" value="hand-coins"></div></div>
-                    ${type!=='paidBy' ? `<div><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p>${srcSelect}</div>` : ''}
+                    <div id="wizStep1" class="wiz-step space-y-4">
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Select Friend</p>${getFriendSelectHtml('wizPerson')}</div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    </div>
+                    <div id="wizStep2" class="wiz-step space-y-4 hidden">
+                        <div class="flex gap-2"><div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Icon</p><button onclick="openIconPicker()" class="w-full h-[46px] rounded-xl bg-canvas border border-border flex items-center justify-center active:scale-95"><i id="wizIconView" data-lucide="hand-coins" class="w-5 h-5"></i></button><input type="hidden" id="wizIcon" value="hand-coins"></div></div>
+                        ${type!=='paidBy' ? `<div><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p>${srcSelect}</div>` : ''}
+                    </div>
                 `;
-                foot.innerHTML = `<button onclick="commitP2P('${type}')" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Confirm</button>`;
+                foot.innerHTML = `
+                    <button id="btnWizNext" onclick="wizNextStep(2)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Next</button>
+                    <button id="btnWizDone" onclick="commitP2P('${type}')" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Confirm</button>
+                `;
             } else if (type === 'split') {
                 body.innerHTML = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Total Bill Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Who Paid? (Type 'Self' or Friend Name)</p><input type="text" id="wizPayer" value="Self" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Split With (Comma separated names)</p><input type="text" id="wizFriends" placeholder="Ali, Muzammil" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="flex gap-2"><div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="w-14"><p class="text-xs font-bold text-ink-muted mb-1">Icon</p><button onclick="openIconPicker()" class="w-14 h-[46px] rounded-xl bg-canvas border border-border flex items-center justify-center"><i id="wizIconView" data-lucide="users" class="w-5 h-5"></i></button><input type="hidden" id="wizIcon" value="users"></div></div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet (if Self paid)</p>${srcSelect}</div>
+                    <div id="wizStep1" class="wiz-step space-y-4">
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Total Bill Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    </div>
+                    <div id="wizStep2" class="wiz-step space-y-4 hidden">
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Who Paid?</p>${getFriendSelectHtml('wizPayer', true)}</div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Split With</p>${getFriendSelectHtml('wizFriends', false, true)}</div>
+                    </div>
+                    <div id="wizStep3" class="wiz-step space-y-4 hidden">
+                        <div class="flex gap-2"><div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Icon</p><button onclick="openIconPicker()" class="w-full h-[46px] rounded-xl bg-canvas border border-border flex items-center justify-center"><i id="wizIconView" data-lucide="users" class="w-5 h-5"></i></button><input type="hidden" id="wizIcon" value="users"></div></div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet (if Self paid)</p>${srcSelect}</div>
+                    </div>
                 `;
-                foot.innerHTML = `<button onclick="commitSplit()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Split Bill</button>`;
+                foot.innerHTML = `
+                    <button id="btnWizNext" onclick="wizNextStep(2)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Next</button>
+                    <button id="btnWizNext2" onclick="wizNextStep(3)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Next</button>
+                    <button id="btnWizDone" onclick="commitSplit()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Split Bill</button>
+                `;
             } else if (type === 'transfer') {
                 body.innerHTML = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Direction</p><select id="wizDir" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="DEP">Cash to Digital (Deposit)</option><option value="WDL">Digital to Cash (Withdraw)</option></select></div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Fee / Tax (Optional)</p><input type="number" id="wizTax" value="0" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div id="wizStep1" class="wiz-step space-y-4">
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Direction</p><select id="wizDir" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="DEP">Cash to Digital (Deposit)</option><option value="WDL">Digital to Cash (Withdraw)</option></select></div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Fee / Tax (Optional)</p><input type="number" id="wizTax" value="0" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    </div>
                 `;
                 foot.innerHTML = `<button onclick="commitTransfer()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Transfer</button>`;
             } else if (type === 'subscriptions') {
                 body.innerHTML = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Subscription Name</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="flex gap-2">
-                        <div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Cycle</p><select id="wizCycle" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select></div>
-                        <div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Due Date</p><input type="number" id="wizDate" min="1" max="31" value="1" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div id="wizStep1" class="wiz-step space-y-4">
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Subscription Name</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                        <div class="flex gap-2">
+                            <div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Cycle</p><select id="wizCycle" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select></div>
+                            <div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Due Date</p><input type="number" id="wizDate" min="1" max="31" value="1" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                        </div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet Source</p>${srcSelect}</div>
                     </div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet Source</p>${srcSelect}</div>
                 `;
                 foot.innerHTML = `<button onclick="commitSub()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Add Subscription</button>`;
             } else if (type === 'lostCash') {
                 body.innerHTML = `
-                    <p class="text-sm text-ink-muted">Log missing money to correct your balances.</p>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Amount Lost</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p>${srcSelect}</div>
+                    <div id="wizStep1" class="wiz-step space-y-4">
+                        <p class="text-sm text-ink-muted">Log missing money to correct your balances.</p>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Amount Lost</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p>${srcSelect}</div>
+                    </div>
                 `;
                 foot.innerHTML = `<button onclick="commitLost()" class="w-full py-3 bg-red-600 text-white font-bold rounded-xl active:scale-95">Deduct Amount</button>`;
             } else if (type === 'addFriend') {
                 body.innerHTML = `
-                    <p class="text-sm text-ink-muted mb-2">Add a friend locally, or connect with their Gmail.</p>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend's Name</p><input type="text" id="wizPerson" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-3"><p class="text-xs font-bold text-ink-muted mb-1">Connection Type</p>
-                        <select id="wizFriendType" onchange="document.getElementById('wizEmailDiv').style.display=this.value==='SPLITIFY'?'block':'none'" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
-                            <option value="LOCAL">Local Only</option>
-                            <option value="SPLITIFY">Splitify User (Sync via Gmail)</option>
-                        </select>
-                    </div>
-                    <div id="wizEmailDiv" style="display:none" class="mt-3">
-                        <p class="text-xs font-bold text-ink-muted mb-1">Their Gmail Address</p>
-                        <input type="email" id="wizEmail" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                    <div id="wizStep1" class="wiz-step space-y-4">
+                        <p class="text-sm text-ink-muted mb-2">Add a friend locally, or connect with their Gmail.</p>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Friend's Name</p><input type="text" id="wizPerson" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                        <div class="mt-3"><p class="text-xs font-bold text-ink-muted mb-1">Connection Type</p>
+                            <select id="wizFriendType" onchange="document.getElementById('wizEmailDiv').style.display=this.value==='SPLITIFY'?'block':'none'" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                                <option value="LOCAL">Local Only</option>
+                                <option value="SPLITIFY">Splitify User (Sync via Gmail)</option>
+                            </select>
+                        </div>
+                        <div id="wizEmailDiv" style="display:none" class="mt-3">
+                            <p class="text-xs font-bold text-ink-muted mb-1">Their Gmail Address</p>
+                            <input type="email" id="wizEmail" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                        </div>
                     </div>
                 `;
                 foot.innerHTML = `<button onclick="commitAddFriend()" class="w-full py-3 bg-blue-600 text-white font-bold rounded-xl active:scale-95">Add Friend</button>`;
             }
+            
+            // Re-bind wizNextStep to toggle buttons
+            const originalWizNext = window.wizNextStep;
+            window.wizNextStep = (step) => {
+                originalWizNext(step);
+                document.querySelectorAll('#wizardFooter button').forEach(b => b.classList.add('hidden'));
+                
+                if (wizState.type === 'split') {
+                    if (step === 1) document.getElementById('btnWizNext').classList.remove('hidden');
+                    else if (step === 2) document.getElementById('btnWizNext2').classList.remove('hidden');
+                    else document.getElementById('btnWizDone').classList.remove('hidden');
+                } else if (wizState.type === 'expense' || wizState.type === 'send' || wizState.type === 'receive' || wizState.type === 'paidFor' || wizState.type === 'paidBy') {
+                    if (step === 1) document.getElementById('btnWizNext').classList.remove('hidden');
+                    else document.getElementById('btnWizDone').classList.remove('hidden');
+                } else {
+                    // Single step wizards
+                    const btns = document.querySelectorAll('#wizardFooter button');
+                    if(btns.length > 0) btns[0].classList.remove('hidden');
+                }
+            };
+            
             openModal('wizard');
+            window.wizNextStep(1);
             lucide.createIcons();
         };
         window.commitExpense = async () => {
