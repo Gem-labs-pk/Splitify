@@ -220,7 +220,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0 • Cloud Synced</p>
+            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.2</p>
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
@@ -526,6 +526,51 @@
             document.getElementById('profileEmail').innerText = currentUser?.email;
             document.getElementById('profileLimit').value = appData.weekLimit;
         }
+
+        window.openModal = (id) => {
+            const m = document.getElementById('modal-' + id);
+            if (m) { m.classList.remove('hidden'); m.classList.add('active'); }
+        };
+        window.closeModal = () => {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+        };
+        window.switchTab = (tab) => {
+            ['Home', 'Balances', 'Activity', 'Summary'].forEach(t => {
+                const el = document.getElementById('view' + t);
+                const nav = document.getElementById('nav' + t);
+                if (t.toLowerCase() === tab) {
+                    if (el) el.classList.remove('hidden');
+                    if (nav) { nav.classList.remove('text-ink-faint'); nav.classList.add('text-tab'); }
+                } else {
+                    if (el) el.classList.add('hidden');
+                    if (nav) { nav.classList.remove('text-tab'); nav.classList.add('text-ink-faint'); }
+                }
+            });
+            if (tab === 'home' && document.getElementById('navHome')) {
+                document.getElementById('navHome').classList.add('text-tab');
+                document.getElementById('navHome').classList.remove('text-ink-faint');
+            }
+        };
+        window.switchBalanceTab = (t) => {
+            if (t === 'friends') {
+                document.getElementById('friendsList').classList.remove('hidden');
+                document.getElementById('subsList').classList.add('hidden');
+                document.getElementById('tabFriendsBtn').className = 'pb-2 text-sm font-bold text-ink border-b-2 border-ink';
+                document.getElementById('tabSubsBtn').className = 'pb-2 text-sm font-bold text-ink-muted border-b-2 border-transparent';
+            } else {
+                document.getElementById('friendsList').classList.add('hidden');
+                document.getElementById('subsList').classList.remove('hidden');
+                document.getElementById('tabFriendsBtn').className = 'pb-2 text-sm font-bold text-ink-muted border-b-2 border-transparent';
+                document.getElementById('tabSubsBtn').className = 'pb-2 text-sm font-bold text-ink border-b-2 border-ink';
+            }
+        };
+        window.toggleBalanceBreakdown = () => {
+            const b = document.getElementById('balanceBreakdown');
+            const c = document.getElementById('breakdownChevron');
+            if (b.classList.contains('hidden')) { b.classList.remove('hidden'); c.style.transform = 'rotate(180deg)'; }
+            else { b.classList.add('hidden'); c.style.transform = 'rotate(0deg)'; }
+        };
+        window.openProfileSheet = () => { openModal('moreSheet'); };
 
         window.saveProfile = async () => {
             if(!currentUser) return;
