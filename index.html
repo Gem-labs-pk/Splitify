@@ -937,13 +937,13 @@
                     <div id="wizStep2" class="wiz-step space-y-4 hidden">
                         <p class="text-xs font-bold text-ink-muted mb-2">Category</p>
                         <div class="grid grid-cols-4 gap-3">
-                            ${cats.map(c => \`<button onclick="window.selectCategory('\${c.n}','\${c.i}', this)" class="cat-btn bg-canvas border border-border rounded-xl p-3 flex flex-col items-center gap-2 active:scale-95"><i data-lucide="\${c.i}" class="w-5 h-5 text-ink-muted"></i><span class="text-[9px] font-bold text-ink">\${c.n}</span></button>\`).join('')}
+                            ${cats.map(c => `<button onclick="window.selectCategory('${c.n}','${c.i}', this)" class="cat-btn bg-canvas border border-border rounded-xl p-3 flex flex-col items-center gap-2 active:scale-95"><i data-lucide="${c.i}" class="w-5 h-5 text-ink-muted"></i><span class="text-[9px] font-bold text-ink">${c.n}</span></button>`).join('')}
                         </div>
                         <input type="hidden" id="wizCat" value="Other">
                         <input type="hidden" id="wizIcon" value="layout-grid">
                     </div>
                     <div id="wizStep3" class="wiz-step space-y-4 hidden">
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Source Wallet</p>\${srcSelect}</div>
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Source Wallet</p>${srcSelect}</div>
                     </div>
                 `;
                 foot.innerHTML = `
@@ -1101,13 +1101,13 @@
         window.commitSplit = async () => {
             const total = parseInt(document.getElementById('wizAmt').value, 10);
             const payer = document.getElementById('wizPayer').value.trim();
-            const fStr = document.getElementById('wizFriends').value;
+            const fEl = document.getElementById('wizFriends');
+            let friends = Array.from(fEl.selectedOptions).map(o => o.value.trim()).filter(Boolean);
             const desc = document.getElementById('wizDesc').value.trim();
             const source = document.getElementById('wizSrc').value;
             const icon = document.getElementById('wizIcon').value;
-            if (!total || !payer || !fStr || !desc) return;
+            if (!total || !payer || friends.length === 0 || !desc) return;
 
-            let friends = fStr.split(',').map(s=>s.trim()).filter(Boolean);
             friends = [...new Set(friends)].filter(f => f.toLowerCase() !== payer.toLowerCase());
             
             const share = Math.round(total / (friends.length + 1));
@@ -1556,10 +1556,7 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
                     const t = a.direction === 'OUT' ? 'TRANSFER_OUT' : 'TRANSFER_IN';
                     await executeTxList([{ type: t, amt: a.amount, desc: a.description, source: a.source||'CASH', person: 'Self', date, timestamp: now, syncId: now.toString() }]);
                 } else if (n === 'manage_friend') {
-                    document.getElementById('wizPerson').value = a.name;
-                    document.getElementById('wizEmail').value = a.email || '';
-                    if(a.email) await commitLink();
-                    else await setDoc(doc(db, 'users', currentUser.uid, 'contacts', a.name.replace(/[^a-zA-Z0-9]/g, '_')), { name: a.name, whatsapp: a.whatsapp||'' }, { merge: true });
+                    if (a.email) { await setDoc(doc(collection(db, 'friendRequests')), { from: currentUser.email.toLowerCase(), fromName: appData.userName, to: a.email.toLowerCase(), status: 'pending', timestamp: Date.now() }); } else { await setDoc(doc(db, 'users', currentUser.uid, 'contacts', a.name.replace(/[^a-zA-Z0-9]/g, '_')), { name: a.name, whatsapp: a.whatsapp||'' }, { merge: true }); }
                 } else if (n === 'query_ledger') {
                     alert("Ledger queried successfully.");
                 }
