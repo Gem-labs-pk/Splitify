@@ -1,4 +1,4 @@
-const CACHE_NAME = 'splitify-v11.0.2';
+const CACHE_NAME = 'splitify-v11.0.';
 const LOCAL_ASSETS = [
   './',
   './index.html',
