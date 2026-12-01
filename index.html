@@ -36,27 +36,10 @@
         .text-shadow { text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
     </style>
 </head>
-<body class="h-full text-ink flex flex-col overflow-hidden relative selection:bg-gold/30">
-
-    <!-- PWA Gate -->
-    <div id="pwaGate" class="fixed inset-0 z-[100] bg-hero-start text-white flex flex-col items-center justify-center p-6 hidden">
-        <div class="w-24 h-24 bg-white/10 rounded-3xl flex items-center justify-center backdrop-blur-md mb-6 shadow-xl border border-white/20">
-            <i data-lucide="split-square-horizontal" class="w-12 h-12 text-gold"></i>
-        </div>
-        <h1 class="text-4xl font-extrabold mb-2 text-shadow text-center">Splitify</h1>
-        <p class="text-white/80 text-center max-w-xs mb-10 text-sm">Install the app to track shared expenses, balances, and settle up easily.</p>
-        <div class="space-y-4 w-full max-w-xs">
-            <button id="btnInstallPwa" class="w-full py-3.5 bg-gold text-ink font-bold rounded-xl shadow-lg active:scale-95 transition flex justify-center items-center gap-2">
-                <i data-lucide="download" class="w-5 h-5"></i> Install Splitify App
-            </button>
-            <button onclick="bypassPwaGate()" class="w-full py-3.5 bg-white/10 text-white font-bold rounded-xl active:scale-95 transition flex justify-center items-center gap-2 border border-white/20">
-                Continue in Browser
-            </button>
-        </div>
-    </div>
+<body class="h-[100dvh] text-ink flex flex-col overflow-hidden selection:bg-gold/30 bg-canvas md:bg-stone-200 md:items-center relative">
 
     <!-- Login -->
-    <div id="loginScreen" class="fixed inset-0 z-[90] bg-hero-start text-white flex flex-col items-center justify-center p-6 hidden">
+    <div id="loginScreen" class="fixed inset-0 z-[90] bg-hero-start text-white flex flex-col items-center justify-center p-6 hidden md:max-w-md md:mx-auto md:shadow-2xl md:relative md:h-[100dvh] w-full">
         <i data-lucide="wallet" class="w-16 h-16 text-gold mb-6"></i>
         <h1 class="text-3xl font-extrabold mb-8 text-shadow">Welcome to Splitify</h1>
         <button onclick="signIn()" class="w-full max-w-xs py-3.5 bg-white text-ink font-bold rounded-xl shadow-lg active:scale-95 transition flex justify-center items-center gap-2">
@@ -66,7 +49,7 @@
     </div>
 
     <!-- Main App -->
-    <div id="appContainer" class="flex-1 flex flex-col hidden h-full overflow-hidden bg-canvas">
+    <div id="appContainer" class="flex-1 flex flex-col hidden h-full overflow-hidden bg-canvas w-full md:max-w-md md:mx-auto md:shadow-2xl md:border-x md:border-border relative">
         
         <!-- Home -->
         <div id="viewHome" class="flex-1 overflow-y-auto hide-scroll pb-24">
@@ -224,7 +207,11 @@
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
-            <h2 class="text-2xl font-extrabold mb-4">Balances</h2>
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-extrabold">Balances</h2>
+                <button onclick="openWizard('addFriend')" class="p-2 bg-card border border-border shadow-sm rounded-xl active:scale-95 text-ink"><i data-lucide="user-plus" class="w-5 h-5"></i></button>
+            </div>
+            <div id="friendRequestsBox" class="mb-4 space-y-2 hidden"></div>
             <div class="grid grid-cols-2 gap-3 mb-6">
                 <div class="bg-card rounded-2xl p-4 shadow-sm border border-border">
                     <p class="text-[10px] font-bold text-ink-muted uppercase tracking-wider mb-1">To Receive</p>
@@ -326,17 +313,6 @@
             </div>
         </div>
 
-        <!-- Tour Overlay -->
-        <div id="tourOverlay" class="fixed inset-0 z-[70] bg-ink/80 flex flex-col items-center justify-center p-6 hidden">
-            <div class="bg-card w-full max-w-sm rounded-3xl p-6 shadow-2xl relative overflow-hidden">
-                <div class="absolute top-0 left-0 right-0 h-1 bg-border"><div id="tourProgress" class="h-full bg-tab transition-all duration-300" style="width: 33%"></div></div>
-                <i id="tourIcon" data-lucide="plus-circle" class="w-12 h-12 text-tab mb-4"></i>
-                <h3 id="tourTitle" class="text-xl font-extrabold text-ink mb-2">Step 1: Add Money</h3>
-                <p id="tourDesc" class="text-sm text-ink-muted mb-6 leading-relaxed">Let's add some funds! Tap the <b>+ Money</b> button on the home screen to add Cash or Bank balance.</p>
-                <button onclick="nextTourStep()" id="tourNextBtn" class="w-full py-3.5 bg-ink text-white font-bold rounded-xl active:scale-95 transition">Start</button>
-            </div>
-        </div>
-
         <!-- Settle Friend -->
         <div id="modal-settle" class="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4">
             <div class="absolute inset-0 bg-ink/40" onclick="closeModal()"></div>
@@ -400,7 +376,8 @@
                     </div>
                     <div class="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
                         <button onclick="exportData()" class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-ink border-b border-border active:bg-canvas"><i data-lucide="download" class="w-4 h-4"></i> Export JSON</button>
-                        <label class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-ink active:bg-canvas cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i> Import JSON<input type="file" accept=".json" class="hidden" onchange="importData(this)"></label>
+                        <label class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-ink border-b border-border active:bg-canvas cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i> Import JSON<input type="file" accept=".json" class="hidden" onchange="importData(this)"></label>
+                        <button onclick="deleteAllData()" class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-red-600 active:bg-red-50 transition"><i data-lucide="trash" class="w-4 h-4"></i> Delete All Data</button>
                     </div>
                     <div class="text-center pb-2"><a href="mailto:contact.saqibzahid@gmail.com" class="text-xs font-bold text-ink-muted flex items-center justify-center gap-1.5"><i data-lucide="mail" class="w-3.5 h-3.5"></i> contact.saqibzahid@gmail.com</a></div>
                 </div>
@@ -411,7 +388,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, collection, onSnapshot, writeBatch, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, collection, onSnapshot, writeBatch, deleteDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         const firebaseConfig = { apiKey: "AIzaSyCmbgxvViaqV3hiUJPR_dDTXwxNr7MY5Rk", authDomain: "splitify-live.firebaseapp.com", projectId: "splitify-live", storageBucket: "splitify-live.firebasestorage.app", messagingSenderId: "253222541671", appId: "1:253222541671:web:021272dedd7ff13871f7c2", measurementId: "G-7DGL1JN536" };
         const app = initializeApp(firebaseConfig);
@@ -426,39 +403,20 @@
 
         window.onload = () => {
             lucide.createIcons();
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-            if (!isStandalone && !localStorage.getItem('bypassedPwa')) {
-                document.getElementById('pwaGate').classList.remove('hidden');
-            } else {
-                document.getElementById('loginScreen').classList.remove('hidden');
-            }
+            document.getElementById('loginScreen').classList.remove('hidden');
             if (localStorage.getItem('splitify_gemini_key')) {
                 document.getElementById('aiLockedState').classList.add('hidden');
                 document.getElementById('aiActiveState').classList.remove('hidden');
             }
-            const pwaBtn = document.getElementById('btnInstallPwa');
-            if (pwaBtn) {
-                pwaBtn.onclick = async () => {
-                    if (deferredPrompt) {
-                        deferredPrompt.prompt();
-                        const { outcome } = await deferredPrompt.userChoice;
-                        if (outcome === 'accepted') bypassPwaGate();
-                        deferredPrompt = null;
-                    } else {
-                        alert('To install: tap Share / Browser Menu (⋮) → Add to Home Screen / Install App.');
-                    }
-                };
-            }
         };
 
-        window.bypassPwaGate = () => { localStorage.setItem('bypassedPwa', 'true'); document.getElementById('pwaGate').classList.add('hidden'); document.getElementById('loginScreen').classList.remove('hidden'); };
         window.signIn = () => { signInWithPopup(auth, new GoogleAuthProvider()).catch(console.error); };
 
+        let unsubReqs = null, unsubAcc = null;
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUser = user;
                 document.getElementById('loginScreen').classList.add('hidden');
-                document.getElementById('pwaGate').classList.add('hidden');
                 document.getElementById('appContainer').classList.remove('hidden');
                 
                 await setDoc(doc(db, 'userDirectory', user.email.toLowerCase()), { uid: user.uid, email: user.email.toLowerCase(), displayName: user.displayName, photoURL: user.photoURL }, { merge: true });
@@ -470,14 +428,37 @@
                         appData.customPhotoURL = d.customPhotoURL || user.photoURL;
                         appData.whatsapp = d.whatsapp || '';
                         appData.weekLimit = d.weekLimit || 2500;
-                        if (d.tourCompleted_v11 !== true) startTour(1);
                     } else {
                         appData.userName = user.displayName;
                         appData.customPhotoURL = user.photoURL;
-                        setDoc(doc(db, 'users', user.uid), { name: user.displayName, email: user.email, tourCompleted_v11: false });
-                        startTour(1);
+                        setDoc(doc(db, 'users', user.uid), { name: user.displayName, email: user.email });
                     }
                     updateProfileUI();
+                });
+
+                const qReqs = query(collection(db, 'friendRequests'), where('to', '==', user.email.toLowerCase()), where('status', '==', 'pending'));
+                unsubReqs = onSnapshot(qReqs, (snap) => {
+                    let html = '';
+                    snap.forEach(d => {
+                        const req = d.data();
+                        html += `<div class="bg-blue-50 border border-blue-200 p-3 rounded-xl flex items-center justify-between shadow-sm">
+                            <div><p class="text-xs font-bold text-blue-900">${req.fromName} wants to connect</p><p class="text-[10px] text-blue-700">${req.from}</p></div>
+                            <button onclick="acceptFriend('${d.id}', '${req.from}', '${req.fromName}')" class="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg shadow-sm active:scale-95">Accept</button>
+                        </div>`;
+                    });
+                    const box = document.getElementById('friendRequestsBox');
+                    if(html && box) { box.innerHTML = html; box.classList.remove('hidden'); }
+                    else if(box) { box.classList.add('hidden'); box.innerHTML = ''; }
+                });
+
+                const qAcc = query(collection(db, 'friendRequests'), where('from', '==', user.email.toLowerCase()), where('status', '==', 'accepted'));
+                unsubAcc = onSnapshot(qAcc, (snap) => {
+                    snap.forEach(async (d) => {
+                        const req = d.data();
+                        const safeId = req.toName.replace(/[^a-zA-Z0-9]/g, '_');
+                        await setDoc(doc(db, 'users', user.uid, 'contacts', safeId), { name: req.toName, linkedEmail: req.to, balance: 0 }, {merge: true});
+                        await deleteDoc(doc(db, 'friendRequests', d.id));
+                    });
                 });
 
                 unsubContacts = onSnapshot(collection(db, 'users', user.uid, 'contacts'), (snap) => {
@@ -840,7 +821,23 @@
             
             await batch.commit();
             closeModal();
-            if (appData.tourActive && appData.tourStep === 3) finishTour();
+        };
+
+        window.deleteAllData = async () => {
+            if(!confirm("Are you sure you want to delete all transactions, contacts, and subscriptions? This cannot be undone.")) return;
+            try {
+                const b = writeBatch(db);
+                appData.trans.forEach(t => b.delete(doc(db, 'users', currentUser.uid, 'transactions', t.id)));
+                Object.keys(appData.contactsMeta).forEach(id => b.delete(doc(db, 'users', currentUser.uid, 'contacts', id)));
+                appData.subs.forEach(s => b.delete(doc(db, 'users', currentUser.uid, 'subscriptions', s.id)));
+                await b.commit();
+                
+                await setDoc(doc(db, 'users', currentUser.uid), { weekLimit: 2500 }, { merge: true });
+                closeModal();
+                alert("All data deleted.");
+            } catch(e) {
+                alert("Error deleting data: " + e.message);
+            }
         };
 
         window.openSettle = (name) => {
@@ -933,13 +930,22 @@
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p>${srcSelect}</div>
                 `;
                 foot.innerHTML = `<button onclick="commitLost()" class="w-full py-3 bg-red-600 text-white font-bold rounded-xl active:scale-95">Deduct Amount</button>`;
-            } else if (type === 'linkFriend') {
+            } else if (type === 'addFriend') {
                 body.innerHTML = `
-                    <p class="text-sm text-ink-muted mb-2">Connect a friend's Gmail to sync ledgers live.</p>
+                    <p class="text-sm text-ink-muted mb-2">Add a friend locally, or connect with their Gmail.</p>
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Friend's Name</p><input type="text" id="wizPerson" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Their Gmail Address</p><input type="email" id="wizEmail" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-3"><p class="text-xs font-bold text-ink-muted mb-1">Connection Type</p>
+                        <select id="wizFriendType" onchange="document.getElementById('wizEmailDiv').style.display=this.value==='SPLITIFY'?'block':'none'" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                            <option value="LOCAL">Local Only</option>
+                            <option value="SPLITIFY">Splitify User (Sync via Gmail)</option>
+                        </select>
+                    </div>
+                    <div id="wizEmailDiv" style="display:none" class="mt-3">
+                        <p class="text-xs font-bold text-ink-muted mb-1">Their Gmail Address</p>
+                        <input type="email" id="wizEmail" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                    </div>
                 `;
-                foot.innerHTML = `<button onclick="commitLink()" class="w-full py-3 bg-blue-600 text-white font-bold rounded-xl active:scale-95">Link Friend</button>`;
+                foot.innerHTML = `<button onclick="commitAddFriend()" class="w-full py-3 bg-blue-600 text-white font-bold rounded-xl active:scale-95">Add Friend</button>`;
             }
             openModal('wizard');
             lucide.createIcons();
@@ -954,7 +960,6 @@
             const now = Date.now();
             await executeTxList([{ type: 'EXPENSE', amt, desc, source, date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}), timestamp: now, person: 'Self', icon, syncId: now.toString() }]);
             closeModal();
-            if(appData.tourActive && appData.tourStep === 2) { appData.tourStep = 3; document.getElementById('tourTitle').innerText = 'Step 3: Delete Activity'; document.getElementById('tourDesc').innerText = 'Go to Activity tab, tap the expense you just made, and delete it.'; document.getElementById('tourNextBtn').innerText = 'Finish Tour'; document.getElementById('tourOverlay').classList.remove('hidden'); }
         };
 
         window.commitP2P = async (type) => {
@@ -1019,20 +1024,41 @@
             closeModal();
         };
 
-        window.commitLink = async () => {
-            const name = document.getElementById('wizPerson').value.trim();
-            const email = document.getElementById('wizEmail').value.trim().toLowerCase();
-            if (!name || !email) return;
+        window.acceptFriend = async (reqId, fromEmail, fromName) => {
             try {
-                const s = await getDoc(doc(db, 'userDirectory', email));
-                let lUid = null, wApp = '';
-                if(s.exists()) { lUid = s.data().uid; wApp = s.data().whatsapp || ''; alert(`Found Splitify user: ${s.data().displayName}! Live Sync enabled.`); }
-                else alert(`User not found yet, but email saved.`);
-                const safeId = name.replace(/[^a-zA-Z0-9]/g, '_');
-                const ex = appData.contactsMeta[safeId] || { balance: 0 };
-                await setDoc(doc(db, 'users', currentUser.uid, 'contacts', safeId), { name, balance: ex.balance, linkedUid: lUid, linkedEmail: email, whatsapp: wApp }, { merge: true });
-                closeModal();
-            } catch(e) { console.error(e); alert('Error linking friend.'); }
+                const safeId = fromName.replace(/[^a-zA-Z0-9]/g, '_');
+                await setDoc(doc(db, 'users', currentUser.uid, 'contacts', safeId), { name: fromName, linkedEmail: fromEmail, balance: 0 }, {merge: true});
+                await updateDoc(doc(db, 'friendRequests', reqId), { status: 'accepted', toName: appData.userName });
+            } catch(e) {
+                alert("Error accepting friend.");
+            }
+        };
+
+        window.commitAddFriend = async () => {
+            const name = document.getElementById('wizPerson').value.trim();
+            const type = document.getElementById('wizFriendType').value;
+            const email = document.getElementById('wizEmail').value.trim().toLowerCase();
+            if (!name) return;
+            if (type === 'SPLITIFY' && !email) return alert("Email required.");
+
+            try {
+                if (type === 'LOCAL') {
+                    const safeId = name.replace(/[^a-zA-Z0-9]/g, '_');
+                    await setDoc(doc(db, 'users', currentUser.uid, 'contacts', safeId), { name, balance: 0 }, { merge: true });
+                    closeModal();
+                } else {
+                    const reqRef = doc(collection(db, 'friendRequests'));
+                    await setDoc(reqRef, {
+                        from: currentUser.email.toLowerCase(),
+                        fromName: appData.userName,
+                        to: email,
+                        status: 'pending',
+                        timestamp: Date.now()
+                    });
+                    alert("Friend request sent!");
+                    closeModal();
+                }
+            } catch(e) { console.error(e); alert('Error adding friend.'); }
         };
 
         window.commitSub = async () => {
@@ -1069,7 +1095,6 @@
             const now = Date.now();
             await executeTxList([{ type: 'INCOME', amt, desc, source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}), timestamp: now, icon: 'coins', syncId: now.toString() }]);
             closeModal();
-            if(appData.tourActive && appData.tourStep === 1) { appData.tourStep = 2; document.getElementById('tourTitle').innerText = 'Step 2: Log Expense'; document.getElementById('tourDesc').innerText = 'Now tap the Expense button to log a sample expense.'; document.getElementById('tourProgress').style.width='66%'; document.getElementById('tourOverlay').classList.remove('hidden'); }
         };
 
         window.showWeekDetails = () => { alert("Week Limit Edit: Open Profile > Weekly Limit to change this."); };
@@ -1427,22 +1452,6 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
             act.status = 'cancelled';
             const c = document.getElementById('aiCard_' + id);
             if(c) c.querySelector('.ai-card-actions').innerHTML = `<p class="w-full text-center text-[10px] font-bold text-ink-muted bg-canvas border border-border py-1.5 rounded">Action Cancelled</p>`;
-        };
-
-        // Tour Logic
-        window.startTour = (s=1) => {
-            if (!document.getElementById('appContainer').classList.contains('hidden')) {
-                appData.tourActive = true; appData.tourStep = s;
-                document.getElementById('tourOverlay').classList.remove('hidden');
-                document.getElementById('tourProgress').style.width = s===1?'33%':s===2?'66%':'100%';
-            }
-        };
-        window.nextTourStep = () => { document.getElementById('tourOverlay').classList.add('hidden'); };
-        window.finishTour = async () => {
-            appData.tourActive = false; appData.tourStep = 0;
-            await setDoc(doc(db, 'users', currentUser.uid), { tourCompleted_v11: true }, { merge: true });
-            document.getElementById('tourOverlay').classList.add('hidden');
-            alert("Tour Complete! You're ready to use Splitify.");
         };
 
     </script>
