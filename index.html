@@ -1416,10 +1416,6 @@
             openModal('profile');
         };
 
-        window.openAiAgentSheet = () => {
-            openModal('ai-sheet');
-        };
-
         // --- CLIENT-SIDE AVATAR COMPRESSION (<canvas>) ---
         window.handleAvatarUpload = (input) => {
             if (!currentUser || !input.files || !input.files[0]) return;
@@ -3577,13 +3573,16 @@ CAPABILITIES & RULES:
                 if (!hadFunctionCall && parts.length > 0) {
                     aiChatHistory.push({ role: 'model', parts });
                 }
-            } catch (err) {
+                        } catch (err) {
                 showAiThinking(false);
+                aiChatHistory.pop(); // Remove user message on failure
                 console.error('Gemini error:', err);
-                appendAiMessage({
-                    role: 'model',
-                    text: `⚠️ **Network / API Error:** ${err.message || 'Failed to connect to Gemini API.'}`
-                });
+                if (!runLocalFallback(userText)) {
+                    appendAiMessage({
+                        role: 'model',
+                        text: `⚠️ **Network / API Error:** ${err.message || 'Failed to connect to Gemini API.'}`
+                    });
+                }
             }
         };
 
