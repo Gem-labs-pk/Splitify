@@ -62,7 +62,7 @@
         <!-- Home -->
         <div id="viewHome" class="flex-1 overflow-y-auto hide-scroll pb-24">
             <!-- Hero -->
-            <div class="bg-gradient-to-br from-hero-start to-hero-end text-white px-5 pt-8 pb-6 rounded-b-3xl shadow-md relative z-10">
+            <div class="bg-gradient-to-br from-hero-start to-hero-end text-white px-5 pt-4 pb-6 rounded-b-3xl shadow-md relative z-10">
                 <div class="flex justify-between items-start mb-6">
                     <div>
                         <h2 class="text-lg font-bold flex items-center gap-1.5"><i data-lucide="split-square-horizontal" class="w-5 h-5 text-gold"></i> Splitify</h2>
@@ -209,7 +209,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.5</p>
+            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.6</p>
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
@@ -379,8 +379,15 @@
                         </button>
 
                         <div class="p-4 flex items-center gap-3 border-b border-border">
-                            <div class="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center"><i data-lucide="target" class="w-4 h-4 text-gold"></i></div>
-                            <div class="flex-1"><p class="text-sm font-bold text-ink">Weekly Limit</p></div>
+                            <div class="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center shrink-0"><i data-lucide="target" class="w-4 h-4 text-gold"></i></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-bold text-ink mb-1">Spend Limit</p>
+                                <select id="profileLimitType" class="text-xs font-bold bg-canvas border border-border rounded-md px-1 py-0.5 outline-none focus:border-ink" onchange="saveProfile()">
+                                    <option value="daily">Daily</option>
+                                    <option value="weekly" selected>Weekly</option>
+                                    <option value="monthly">Monthly</option>
+                                </select>
+                            </div>
                             <input type="number" id="profileLimit" class="w-20 text-right text-sm font-bold bg-canvas border border-border rounded-lg px-2 py-1 outline-none focus:border-ink" placeholder="2500" onblur="saveProfile()">
                         </div>
                     </div>
@@ -503,7 +510,7 @@
 
             } else {
                 currentUser = null;
-                [unsubTrans, unsubContacts, unsubProfile, unsubSubs].forEach(u => u && u());
+                [unsubTrans, unsubContacts, unsubProfile, unsubSubs, unsubReqs, unsubAcc].forEach(u => u && u());
                 document.getElementById('appContainer').classList.add('hidden');
                 document.getElementById('loginScreen').classList.remove('hidden');
             }
@@ -882,17 +889,6 @@
                 alert("All data deleted.");
             } catch(e) {
                 alert("Error deleting data: " + e.message);
-            }
-        };
-
-        window.logoutUser = async () => {
-            if(!confirm("Are you sure you want to sign out?")) return;
-            try {
-                await signOut(auth);
-                location.reload();
-            } catch (e) {
-                console.error("Logout Error:", e);
-                alert("Failed to sign out.");
             }
         };
 
@@ -1672,6 +1668,13 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
             if(c) c.querySelector('.ai-card-actions').innerHTML = `<p class="w-full text-center text-[10px] font-bold text-ink-muted bg-canvas border border-border py-1.5 rounded">Action Cancelled</p>`;
         };
 
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
     </script>
 </body>
 </html>
