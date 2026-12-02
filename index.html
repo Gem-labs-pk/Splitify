@@ -46,6 +46,12 @@
 </head>
 <body class="h-[100dvh] text-ink flex flex-col overflow-hidden selection:bg-gold/30 bg-canvas md:bg-stone-200 md:items-center relative">
 
+    <!-- Splash -->
+    <div id="splashScreen" class="fixed inset-0 z-[100] bg-hero-start text-white flex flex-col items-center justify-center w-full h-[100dvh]">
+        <i data-lucide="wallet" class="w-16 h-16 text-gold mb-6 animate-pulse"></i>
+        <h1 class="text-3xl font-extrabold text-shadow">Splitify</h1>
+    </div>
+
     <!-- Login -->
     <div id="loginScreen" class="fixed inset-0 z-[90] bg-hero-start text-white flex flex-col items-center justify-center p-6 hidden md:max-w-md md:mx-auto md:shadow-2xl md:relative md:h-[100dvh] w-full">
         <i data-lucide="wallet" class="w-16 h-16 text-gold mb-6"></i>
@@ -209,7 +215,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.11</p>
+            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.12</p>
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
@@ -355,6 +361,18 @@
             </div>
         </div>
 
+        <!-- Options Sheet -->
+        <div id="modal-options" class="modal-overlay fixed inset-0 z-[100] flex items-end justify-center">
+            <div class="absolute inset-0 bg-ink/40" onclick="document.getElementById('modal-options').classList.remove('active')"></div>
+            <div class="modal-content w-full max-w-md bg-canvas rounded-t-3xl shadow-2xl relative z-10 safe-pb flex flex-col max-h-[80vh]">
+                <div class="w-10 h-1.5 bg-border rounded-full mx-auto mt-3 mb-2 shrink-0"></div>
+                <div class="px-5 pb-2 shrink-0 border-b border-border">
+                    <h3 id="optionsTitle" class="font-extrabold text-lg text-ink mb-3">Select Option</h3>
+                </div>
+                <div id="optionsList" class="p-4 overflow-y-auto hide-scroll flex-1 space-y-2"></div>
+            </div>
+        </div>
+
         <!-- More Sheet -->
         <div id="modal-moreSheet" class="modal-overlay fixed inset-0 z-[60] flex items-end justify-center">
             <div class="absolute inset-0 bg-ink/40" onclick="closeModal()"></div>
@@ -425,7 +443,7 @@
 
         window.onload = () => {
             lucide.createIcons();
-            document.getElementById('loginScreen').classList.remove('hidden');
+            window.makeSelectsCustom();
             if (localStorage.getItem('splitify_gemini_key')) {
                 document.getElementById('aiLockedState').classList.add('hidden');
                 document.getElementById('aiActiveState').classList.remove('hidden');
@@ -438,6 +456,7 @@
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 currentUser = user;
+                document.getElementById('splashScreen')?.classList.add('hidden');
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('appContainer').classList.remove('hidden');
                 
@@ -511,6 +530,7 @@
             } else {
                 currentUser = null;
                 [unsubTrans, unsubContacts, unsubProfile, unsubSubs, unsubReqs, unsubAcc].forEach(u => u && u());
+                document.getElementById('splashScreen')?.classList.add('hidden');
                 document.getElementById('appContainer').classList.add('hidden');
                 document.getElementById('loginScreen').classList.remove('hidden');
             }
@@ -600,6 +620,67 @@
             };
             reader.readAsDataURL(inp.files[0]);
         };
+        window.setWizLoading = (isLoading) => {
+            const btns = document.querySelectorAll('#wizardFooter button:not(.hidden), #modal-editTx button:not(.hidden), #modal-settle button:not(.hidden)');
+            btns.forEach(btn => {
+                if (isLoading) {
+                    btn.disabled = true;
+                    if (!btn.dataset.ogText) btn.dataset.ogText = btn.innerHTML;
+                    btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin mx-auto"></i>';
+                    btn.classList.add('opacity-70', 'cursor-not-allowed');
+                } else {
+                    btn.disabled = false;
+                    if (btn.dataset.ogText) btn.innerHTML = btn.dataset.ogText;
+                    btn.classList.remove('opacity-70', 'cursor-not-allowed');
+                }
+            });
+            lucide.createIcons();
+        };
+
+        window.selectOption = (id, val, label) => {
+            const input = document.getElementById(id);
+            if (!input) return;
+            input.value = val;
+            const lblEl = document.getElementById(id + '_label');
+            if(lblEl) {
+                lblEl.innerText = label;
+                lblEl.classList.remove('text-ink-muted');
+                lblEl.classList.add('text-ink');
+            }
+            document.getElementById('modal-options').classList.remove('active');
+            input.dispatchEvent(new Event('change'));
+        };
+
+        window.openOptionsModal = (id, title, optsJson) => {
+            document.getElementById('modal-options').classList.add('active');
+            document.getElementById('optionsTitle').innerText = title;
+            const opts = JSON.parse(decodeURIComponent(optsJson));
+            const list = document.getElementById('optionsList');
+            list.innerHTML = opts.map(o => `<button onclick="selectOption('${id}', '${o.val}', '${o.label}')" class="w-full text-left p-3 border-b border-border active:bg-canvas transition text-sm font-bold text-ink">${o.label}</button>`).join('');
+        };
+
+        window.makeSelectsCustom = () => {
+            document.querySelectorAll('select:not(.customized)').forEach(sel => {
+                sel.classList.add('customized');
+                sel.style.display = 'none';
+                
+                const opts = Array.from(sel.options).map(o => ({val: o.value, label: o.innerText, disabled: o.disabled}));
+                const selectedOpt = sel.options[sel.selectedIndex] || sel.options[0];
+                const lbl = selectedOpt.innerText;
+                const optsJson = encodeURIComponent(JSON.stringify(opts.filter(o => !o.disabled)));
+                
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const baseClass = sel.className;
+                btn.className = baseClass + " flex justify-between items-center active:scale-95 transition";
+                btn.innerHTML = `<span id="${sel.id}_label" class="${selectedOpt.disabled ? 'text-ink-muted' : 'text-ink'}">${lbl}</span><svg class="w-4 h-4 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>`;
+                
+                btn.onclick = () => openOptionsModal(sel.id, 'Select Option', optsJson);
+                
+                sel.parentNode.insertBefore(btn, sel.nextSibling);
+            });
+        };
+
         // Renderers & Offline State
         function recalcAndRender() {
             let c=0, b=0, w=0;
@@ -791,9 +872,11 @@
         }
         // Firebase Batch Ops & Edits
         window.executeTxList = async (txList) => {
-            const batch = writeBatch(db);
-            const uid = currentUser.uid;
-            const deltas = {};
+            if(window.setWizLoading) window.setWizLoading(true);
+            try {
+                const batch = writeBatch(db);
+                const uid = currentUser.uid;
+                const deltas = {};
             
             const mirrorPromises = txList.map(async (tx) => {
                 const ref = doc(collection(db, 'users', uid, 'transactions'));
@@ -865,6 +948,9 @@
                 }, { merge: true });
             }
             await batch.commit();
+            } finally {
+                if(window.setWizLoading) window.setWizLoading(false);
+            }
         };
 
         window.openEditTx = (id) => {
@@ -874,7 +960,12 @@
             document.getElementById('editTxAmt').value = tx.amt;
             document.getElementById('editTxDesc').value = tx.desc;
             document.getElementById('editTxSource').value = tx.source || 'CASH';
+            if (document.getElementById('editTxSource_label')) {
+                const sel = document.getElementById('editTxSource');
+                document.getElementById('editTxSource_label').innerText = sel.options[sel.selectedIndex].innerText;
+            }
             openModal('editTx');
+            window.makeSelectsCustom();
             
             // Add Delete button to Footer dynamically
             const footer = document.querySelector('#modal-editTx .border-t');
@@ -895,10 +986,13 @@
             const source = document.getElementById('editTxSource').value;
             if (!amt) return;
             
-            // Note: Does not recalculate friend balances upon edit for brevity (assumes mostly self expenses are edited).
-            // A full implementation would reverse old delta and apply new delta.
-            await updateDoc(doc(db, 'users', currentUser.uid, 'transactions', id), { amt, desc, source });
-            closeModal();
+            if(window.setWizLoading) window.setWizLoading(true);
+            try {
+                await updateDoc(doc(db, 'users', currentUser.uid, 'transactions', id), { amt, desc, source });
+                closeModal();
+            } finally {
+                if(window.setWizLoading) window.setWizLoading(false);
+            }
         };
 
         window.deleteTx = async (id) => {
@@ -1203,6 +1297,7 @@
 
             openModal('wizard');
             window.wizNextStep(1);
+            window.makeSelectsCustom();
             lucide.createIcons();
         };
         window.commitExpense = async () => {
@@ -1343,6 +1438,7 @@
             `;
             document.getElementById('wizardFooter').innerHTML = `<button onclick="commitIncome()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Add to Wallet</button>`;
             openModal('wizard');
+            window.makeSelectsCustom();
         };
         window.commitIncome = async () => {
             const amt = parseInt(document.getElementById('wizAmt').value, 10);
