@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" class="h-full">
 <head>
     <meta charset="UTF-8">
@@ -153,7 +153,7 @@
                     </button>
                     <button onclick="openWizard('transfer')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition shadow-sm border-b-2 border-border">
                         <div class="w-10 h-10 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center"><i data-lucide="arrow-left-right" class="w-5 h-5"></i></div>
-                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Cash ⇄<br>Digital</span>
+                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Cash â‡„<br>Digital</span>
                     </button>
                     <button onclick="openWizard('subscriptions')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition shadow-sm border-b-2 border-border">
                         <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="calendar-clock" class="w-5 h-5"></i></div>
@@ -209,7 +209,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.6</p>
+            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.7</p>
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
@@ -491,7 +491,7 @@
 
                 unsubTrans = onSnapshot(collection(db, 'users', user.uid, 'transactions'), (snap) => {
                     const arr = [];
-                    snap.forEach(d => { arr.push({ id: d.id, ...d.data() }); });
+                    snap.forEach(d => { arr.push({ ...d.data(), id: d.id }); });
                     arr.sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0));
                     appData.trans = arr;
                     recalcAndRender();
@@ -690,7 +690,7 @@
             appData.subs.forEach(s => {
                 sHtml += `<div class="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3">
                     <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center shrink-0"><i data-lucide="${s.icon||'calendar-clock'}" class="w-5 h-5 text-indigo-600"></i></div>
-                    <div class="flex-1"><p class="font-bold text-sm text-ink">${s.name}</p><p class="text-[10px] text-ink-muted">${parseInt(s.amt).toLocaleString()} PKR • ${s.source}</p></div>
+                    <div class="flex-1"><p class="font-bold text-sm text-ink">${s.name}</p><p class="text-[10px] text-ink-muted">${parseInt(s.amt).toLocaleString()} PKR â€¢ ${s.source}</p></div>
                     <div class="flex flex-col items-end gap-1">
                         <p class="text-[10px] font-bold text-ink">Due: ${s.dueDate}</p>
                         <div class="flex gap-1 mt-1">
@@ -724,7 +724,7 @@
                 
                 html += `<div class="flex items-center gap-3 bg-card p-3 rounded-2xl border border-border cursor-pointer active:scale-95" onclick="openEditTx('${t.id}')">
                     <div class="w-10 h-10 rounded-xl bg-canvas border border-border flex items-center justify-center shrink-0 text-ink-muted"><i data-lucide="${ic}" class="w-5 h-5"></i></div>
-                    <div class="flex-1 overflow-hidden"><p class="font-bold text-sm text-ink truncate">${t.desc}</p><p class="text-[10px] text-ink-muted">${t.date} • ${t.source}</p></div>
+                    <div class="flex-1 overflow-hidden"><p class="font-bold text-sm text-ink truncate">${t.desc}</p><p class="text-[10px] text-ink-muted">${t.date} â€¢ ${t.source}</p></div>
                     <p class="font-bold ${color} tabular-nums text-sm">${sign}${amt.toLocaleString()}</p>
                 </div>`;
             });
@@ -924,7 +924,7 @@
             if (!bal) return;
             const amt = Math.abs(bal);
             const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+            const date = new Date().toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
             
             const type = bal > 0 ? 'TRANSFER_IN' : 'TRANSFER_OUT'; // they pay me vs I pay them
             await executeTxList([{
@@ -1164,7 +1164,7 @@
             if (!amt || !desc) return;
             localStorage.setItem('splitify_last_wallet', source);
             const now = Date.now();
-            await executeTxList([{ type: 'EXPENSE', amt, desc, source, category: cat, date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}), timestamp: now, person: 'Self', icon, syncId: now.toString() }]);
+            await executeTxList([{ type: 'EXPENSE', amt, desc, source, category: cat, date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, person: 'Self', icon, syncId: now.toString() }]);
             closeModal();
         };
 
@@ -1179,7 +1179,7 @@
             
             let t = type === 'send' ? 'TRANSFER_OUT' : type === 'receive' ? 'TRANSFER_IN' : type === 'paidFor' ? 'PAID_FOR' : 'PAID_BY';
             const now = Date.now();
-            await executeTxList([{ type: t, amt, desc, source, person, category: cat, date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}), timestamp: now, icon, syncId: now.toString() }]);
+            await executeTxList([{ type: t, amt, desc, source, person, category: cat, date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, icon, syncId: now.toString() }]);
             closeModal();
         };
 
@@ -1197,7 +1197,7 @@
             
             const share = Math.round(total / (friends.length + 1));
             const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
             const txs = [];
 
             if (payer.toLowerCase() === 'self' || payer.toLowerCase() === appData.userName.toLowerCase()) {
@@ -1218,7 +1218,7 @@
             if (!amt) return;
             const type = dir === 'DEP' ? 'TRF_DEP' : 'TRF_WDL';
             const now = Date.now();
-            await executeTxList([{ type, amt, desc: type==='TRF_DEP'?'Cash Deposit':'ATM Withdraw', source: 'BANK', person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}), timestamp: now, tax, syncId: now.toString() }]);
+            await executeTxList([{ type, amt, desc: type==='TRF_DEP'?'Cash Deposit':'ATM Withdraw', source: 'BANK', person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, tax, syncId: now.toString() }]);
             closeModal();
         };
 
@@ -1227,7 +1227,7 @@
             const source = document.getElementById('wizSrc').value;
             if (!amt) return;
             const now = Date.now();
-            await executeTxList([{ type: 'BALANCE_CORRECTION', amt: -Math.abs(amt), desc: 'Missing / Lost Cash', source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}), timestamp: now, icon: 'ghost', syncId: now.toString() }]);
+            await executeTxList([{ type: 'BALANCE_CORRECTION', amt: -Math.abs(amt), desc: 'Missing / Lost Cash', source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, icon: 'ghost', syncId: now.toString() }]);
             closeModal();
         };
 
@@ -1300,7 +1300,7 @@
             const source = document.getElementById('wizSrc').value;
             if (!amt) return;
             const now = Date.now();
-            await executeTxList([{ type: 'INCOME', amt, desc, source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}), timestamp: now, icon: 'coins', syncId: now.toString() }]);
+            await executeTxList([{ type: 'INCOME', amt, desc, source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, icon: 'coins', syncId: now.toString() }]);
             closeModal();
         };
 
@@ -1319,7 +1319,10 @@
                 try {
                     const j = JSON.parse(e.target.result);
                     const b = writeBatch(db);
-                    j.forEach(tx => { b.set(doc(collection(db, 'users', currentUser.uid, 'transactions')), tx); });
+                    j.forEach(tx => { 
+                        delete tx.id; 
+                        b.set(doc(collection(db, 'users', currentUser.uid, 'transactions')), tx); 
+                    });
                     await b.commit();
                     alert("Imported!");
                 } catch(err) { alert("Invalid File"); }
@@ -1356,7 +1359,7 @@
             const s = appData.subs.find(sub => sub.id === id);
             if(!s) return;
             const now = Date.now();
-            await executeTxList([{ type: 'EXPENSE', amt: s.amt, desc: s.name, source: s.source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}), timestamp: now, icon: s.icon||'calendar-clock', syncId: now.toString() }]);
+            await executeTxList([{ type: 'EXPENSE', amt: s.amt, desc: s.name, source: s.source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, icon: s.icon||'calendar-clock', syncId: now.toString() }]);
             alert(`Renewed ${s.name} for ${s.amt} PKR!`);
         };
 
@@ -1619,7 +1622,7 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
             
             const n = act.name; const a = act.args;
             const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 
             try {
                 if (n === 'add_expense') {
@@ -1678,3 +1681,4 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
     </script>
 </body>
 </html>
+
