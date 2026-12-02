@@ -209,7 +209,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.9</p>
+            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.10</p>
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
@@ -821,11 +821,12 @@
 
                                 if (mirrorType) {
                                     const mirrorTx = { ...tx };
+                                    delete mirrorTx.id; // Prevent overwriting their transactions
                                     mirrorTx.type = mirrorType;
                                     mirrorTx.person = appData.userName;
                                     mirrorTx.source = mirrorType === 'TRANSFER_IN' ? 'CASH' : 'NONE';
                                     
-                                    const friendTxRef = doc(collection(db, 'users', friendUid, 'transactions'));
+                                    const friendTxRef = doc(collection(db, 'users', friendUid, 'transactions')); // Generate new ID
                                     batch.set(friendTxRef, mirrorTx);
 
                                     let friendDelta = 0;
@@ -834,9 +835,13 @@
 
                                     if (friendDelta !== 0) {
                                         const mySafeIdInFriend = appData.userName.replace(/[^a-zA-Z0-9]/g, '_');
-                                        batch.set(doc(db, 'users', friendUid, 'contacts', mySafeIdInFriend), {
+                                        const friendContactRef = doc(db, 'users', friendUid, 'contacts', mySafeIdInFriend);
+                                        const friendContactSnap = await getDoc(friendContactRef);
+                                        const currentBalance = friendContactSnap.exists() ? (friendContactSnap.data().balance || 0) : 0;
+                                        
+                                        batch.set(friendContactRef, {
                                             name: appData.userName,
-                                            balance: increment(friendDelta),
+                                            balance: currentBalance + friendDelta,
                                             linkedEmail: currentUser.email.toLowerCase()
                                         }, { merge: true });
                                     }
