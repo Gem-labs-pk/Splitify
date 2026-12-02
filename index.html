@@ -65,8 +65,8 @@
                             </button>
                             <div>
                                 <p id="heroUserName" class="font-bold text-sm">Hi, User</p>
-                                <div class="flex items-center gap-1 text-[10px] bg-white/10 px-2 py-0.5 rounded-full mt-0.5 border border-white/10">
-                                    <span id="syncStatusText" class="opacity-80 font-medium">Synced</span>
+                                <div class="mt-0.5">
+                                    <span id="syncStatusText" class="text-[10px] text-white/50 font-medium tracking-wide">Synced</span>
                                 </div>
                             </div>
                         </div>
@@ -87,9 +87,12 @@
                         </button>
                     </div>
                     <div class="flex flex-col gap-2 items-end mb-1">
-                        <button onclick="openAddMoneyModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 p-2 rounded-xl flex flex-col items-center justify-center w-14 h-14 active:scale-95 transition">
-                            <i data-lucide="plus" class="w-5 h-5 text-white mb-0.5"></i>
-                            <span class="text-[9px] font-semibold text-white/90">Money</span>
+                        <button onclick="openAddMoneyModal()" class="bg-white/5 border border-white/20 rounded-xl flex flex-col items-center justify-center w-16 h-[52px] active:scale-95 transition">
+                            <i data-lucide="plus" class="w-4 h-4 text-white mb-0.5"></i>
+                            <span class="text-[10px] font-semibold text-white/90">Money</span>
+                        </button>
+                        <button onclick="openModal('moreSheet')" class="bg-[#4d3a24] border border-[#6b5233] rounded-xl flex flex-col items-center justify-center w-16 h-[42px] active:scale-95 transition">
+                            <span class="text-[9px] font-bold text-gold text-center leading-tight">Spend<br>Limit</span>
                         </button>
                     </div>
                 </div>
@@ -105,13 +108,13 @@
                     </div>
                 </div>
                 
-                <button onclick="showWeekDetails()" class="mt-4 pt-3 border-t border-white/10 w-full text-left active:opacity-80 transition cursor-pointer">
-                    <div class="flex justify-between text-[10px] font-bold text-white/80 mb-1.5">
-                        <span>Weekly Spend</span>
-                        <span id="heroWeekText">0 / 2,500 PKR</span>
+                <button onclick="showWeekDetails()" class="mt-4 pt-4 border-t border-white/10 w-full flex items-center justify-between active:opacity-80 transition cursor-pointer">
+                    <div class="flex items-center gap-2 text-white/80">
+                        <span class="text-xs font-semibold">Weekly Spend</span>
                     </div>
-                    <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                        <div id="heroWeekBar" class="h-full bg-gold rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div class="flex items-center gap-1">
+                        <span id="heroWeekText" class="text-sm font-bold text-white">0 PKR</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-white/50"></i>
                     </div>
                 </button>
             </div>
@@ -182,7 +185,7 @@
                     
                     <div class="flex gap-2 items-end">
                         <button onclick="document.getElementById('aiImageInput').click()" class="w-10 h-10 rounded-xl bg-canvas flex items-center justify-center shrink-0 active:scale-95 border border-border text-ink-muted"><i data-lucide="camera" class="w-4 h-4"></i></button>
-                        <button id="btnAiMic" onclick="toggleVoiceInput()" class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0 active:scale-95 border border-white/20 relative">
+                        <button id="btnAiMic" onclick="toggleVoiceInput()" class="w-10 h-10 rounded-xl bg-canvas border border-border text-ink-muted flex items-center justify-center shrink-0 active:scale-95 relative">
                             <i data-lucide="mic" class="w-4 h-4"></i>
                             <div id="aiMicIndicator" class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse hidden"></div>
                         </button>
@@ -273,7 +276,7 @@
         <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-border px-4 py-2 safe-pb flex justify-between items-center z-40 rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
             <button onclick="switchTab('home')" id="navHome" class="flex flex-col items-center justify-center w-14 h-12 text-tab font-bold active:scale-95 transition"><i data-lucide="house" class="w-6 h-6 mb-1"></i><span class="text-[9px]">Home</span></button>
             <button onclick="switchTab('balances')" id="navBalances" class="flex flex-col items-center justify-center w-14 h-12 text-ink-faint font-medium active:scale-95 transition hover:text-ink"><i data-lucide="users" class="w-6 h-6 mb-1"></i><span class="text-[9px]">Balances</span></button>
-            <button onclick="switchTab('activity')" id="navActivity" class="flex flex-col items-center justify-center w-14 h-12 text-ink-faint font-medium active:scale-95 transition hover:text-ink"><i data-lucide="list-ordered" class="w-6 h-6 mb-1"></i><span class="text-[9px]">Activity</span></button>
+            <button onclick="switchTab('activity')" id="navActivity" class="flex flex-col items-center justify-center w-14 h-12 text-ink-faint font-medium active:scale-95 transition hover:text-ink"><i data-lucide="activity" class="w-6 h-6 mb-1"></i><span class="text-[9px]">Activity</span></button>
             <button onclick="switchTab('summary')" id="navSummary" class="flex flex-col items-center justify-center w-14 h-12 text-ink-faint font-medium active:scale-95 transition hover:text-ink"><i data-lucide="pie-chart" class="w-6 h-6 mb-1"></i><span class="text-[9px]">Summary</span></button>
             <button onclick="openModal('moreSheet')" class="flex flex-col items-center justify-center w-14 h-12 text-ink-faint font-medium active:scale-95 transition hover:text-ink"><i data-lucide="settings" class="w-6 h-6 mb-1"></i><span class="text-[9px]">Settings</span></button>
         </div>
@@ -369,10 +372,7 @@
                             <div class="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center"><i data-lucide="ghost" class="w-4 h-4 text-red-500"></i></div>
                             <div class="flex-1"><p class="text-sm font-bold text-ink">Unaccounted Cash</p><p class="text-[10px] text-ink-muted">Adjust wallet for missing money</p></div>
                         </button>
-                        <button onclick="openWizard('linkFriend')" class="w-full p-4 flex items-center gap-3 active:bg-canvas transition border-b border-border text-left">
-                            <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center"><i data-lucide="link" class="w-4 h-4 text-blue-500"></i></div>
-                            <div class="flex-1"><p class="text-sm font-bold text-ink">Link Friend via Gmail</p><p class="text-[10px] text-ink-muted">Enable live syncing</p></div>
-                        </button>
+
                         <div class="p-4 flex items-center gap-3 border-b border-border">
                             <div class="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center"><i data-lucide="target" class="w-4 h-4 text-gold"></i></div>
                             <div class="flex-1"><p class="text-sm font-bold text-ink">Weekly Limit</p></div>
@@ -386,7 +386,7 @@
                     <div class="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
                         <button onclick="exportData()" class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-ink border-b border-border active:bg-canvas"><i data-lucide="download" class="w-4 h-4"></i> Export JSON</button>
                         <label class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-ink border-b border-border active:bg-canvas cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i> Import JSON<input type="file" accept=".json" class="hidden" onchange="importData(this)"></label>
-                        <button onclick="deleteAllData()" class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-red-600 active:bg-red-50 transition"><i data-lucide="trash" class="w-4 h-4"></i> Delete All Data</button>
+
                     </div>
                     <div class="text-center pb-2"><a href="mailto:contact.saqibzahid@gmail.com" class="text-xs font-bold text-ink-muted flex items-center justify-center gap-1.5"><i data-lucide="mail" class="w-3.5 h-3.5"></i> contact.saqibzahid@gmail.com</a></div>
                 </div>
@@ -636,9 +636,7 @@
             document.getElementById('heroBankBal').innerText = b.toLocaleString();
             
             const pct = Math.min(100, Math.round((w / appData.weekLimit) * 100));
-            document.getElementById('heroWeekBar').style.width = pct + '%';
-            document.getElementById('heroWeekBar').className = `h-full rounded-full transition-all duration-500 ${pct > 90 ? 'bg-red-500' : 'bg-gold'}`;
-            document.getElementById('heroWeekText').innerText = `${w.toLocaleString()} / ${appData.weekLimit.toLocaleString()} PKR`;
+            document.getElementById('heroWeekText').innerText = `${w.toLocaleString()} PKR`;
             
             renderBalances();
             renderActivity();
@@ -731,6 +729,16 @@
             renderActivity();
         };
 
+        const ALL_CATS = [
+            {n:'Food', i:'utensils'},{n:'Transport', i:'car'},{n:'Utilities', i:'zap'},
+            {n:'Shopping', i:'shopping-bag'},{n:'Entertainment', i:'film'},{n:'Health', i:'heart'},
+            {n:'Bills', i:'receipt'},{n:'Groceries', i:'shopping-cart'},{n:'Travel', i:'plane'},
+            {n:'Education', i:'graduation-cap'},{n:'Personal', i:'user'},{n:'Gifts', i:'gift'},
+            {n:'Pets', i:'paw-print'},{n:'Tech', i:'smartphone'},{n:'Home', i:'home'},
+            {n:'Other', i:'layout-grid'}
+        ];
+        const CAT_ICONS = Object.fromEntries(ALL_CATS.map(c => [c.n, c.i]));
+
         function renderSummary(weekStats, catStats) {
             const chart = document.getElementById('burnChart');
             const totalBurn = Object.values(weekStats).reduce((a,b)=>a+b, 0);
@@ -752,7 +760,8 @@
             
             Object.entries(catStats).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([cat, val]) => {
                 const pct = Math.round((val/total)*100);
-                catHtml += `<div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-canvas border border-border flex items-center justify-center shrink-0"><i data-lucide="tag" class="w-4 h-4 text-ink"></i></div><div class="flex-1"><p class="text-sm font-bold flex justify-between"><span>${cat}</span><span class="text-[10px] text-ink-muted bg-canvas px-1.5 rounded">${pct}%</span></p><div class="w-full h-1.5 bg-border rounded-full mt-1.5"><div class="h-full bg-ink rounded-full" style="width: ${pct}%"></div></div></div><p class="text-sm font-bold tabular-nums text-right w-16">${val.toLocaleString()}</p></div>`;
+                const ic = CAT_ICONS[cat] || 'tag';
+                catHtml += `<div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-canvas border border-border flex items-center justify-center shrink-0"><i data-lucide="${ic}" class="w-4 h-4 text-ink"></i></div><div class="flex-1"><p class="text-sm font-bold flex justify-between"><span>${cat}</span><span class="text-[10px] text-ink-muted bg-canvas px-1.5 rounded">${pct}%</span></p><div class="w-full h-1.5 bg-border rounded-full mt-1.5"><div class="h-full bg-ink rounded-full" style="width: ${pct}%"></div></div></div><p class="text-sm font-bold tabular-nums text-right w-16">${val.toLocaleString()}</p></div>`;
             });
             document.getElementById('catSpendingList').innerHTML = catHtml || '<p class="text-xs text-ink-muted">No spending to categorize.</p>';
         }
@@ -829,8 +838,8 @@
             let d = 0;
             if (tx.type === 'PAID_FOR' || tx.type === 'SPLIT_DEBIT') d = -tx.amt;
             else if (tx.type === 'PAID_BY') d = tx.amt;
-            else if (tx.type === 'TRANSFER_IN' && tx.source !== 'CASH' && tx.source !== 'BANK') d = tx.amt;
-            else if (tx.type === 'TRANSFER_OUT' && tx.source !== 'CASH' && tx.source !== 'BANK') d = -tx.amt;
+            else if (tx.type === 'TRANSFER_IN' && tx.person && tx.person !== 'Self') d = tx.amt;
+            else if (tx.type === 'TRANSFER_OUT' && tx.person && tx.person !== 'Self') d = -tx.amt;
             
             if (d !== 0 && tx.person && tx.person !== 'Self') {
                 const safeId = tx.person.replace(/[^a-zA-Z0-9]/g, '_');
@@ -905,18 +914,25 @@
 
         window.getFriendSelectHtml = (id, allowSelf=false, multi=false) => {
             const fList = Object.keys(appData.people);
-            let opts = allowSelf ? '<option value="Self">Self</option>' : (multi ? '' : '<option value="" disabled selected>Select a friend</option>');
-            fList.forEach(f => opts += `<option value="${f}">${f}</option>`);
             if (multi) {
-                // For multi-select, a simple text input works better on mobile or a native multi-select, 
-                // we'll stick to a simple text for now but auto-suggest or a multi-select is ideal.
-                // Given the constraints, let's use a native multiple select.
-                return `<select id="${id}" multiple class="w-full h-24 text-sm bg-canvas border border-border rounded-xl px-4 py-2 outline-none">${opts}</select><p class="text-[9px] text-ink-muted mt-1">Hold Ctrl/Cmd to select multiple</p>`;
+                return `<div id="${id}" class="space-y-2 max-h-40 overflow-y-auto">${fList.map(f => `<label class="flex items-center gap-3 bg-canvas border border-border rounded-xl px-3 py-2.5 cursor-pointer"><input type="checkbox" value="${f}" class="w-4 h-4 accent-ink"><span class="text-sm font-bold text-ink">${f}</span></label>`).join('')}</div>`;
             }
+            let opts = allowSelf ? '<option value="Self">Self</option>' : '<option value="" disabled selected>Select a friend</option>';
+            fList.forEach(f => opts += `<option value="${f}">${f}</option>`);
             return `<select id="${id}" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${opts}</select>`;
         };
 
         // All 9 Grid Wizards
+        window.selectWallet = (val, el) => {
+            document.getElementById('wizSrc').value = val;
+            document.querySelectorAll('.wallet-btn').forEach(b => {
+                b.classList.remove('bg-ink', 'text-white', 'border-ink');
+                b.classList.add('bg-canvas', 'text-ink', 'border-border');
+            });
+            el.classList.remove('bg-canvas', 'text-ink', 'border-border');
+            el.classList.add('bg-ink', 'text-white', 'border-ink');
+        };
+
         window.openWizard = (type) => {
             closeModal();
             wizState = { type, step: 1 };
@@ -925,17 +941,21 @@
             document.getElementById('wizardBackBtn').classList.add('hidden');
             
             const lastWallet = localStorage.getItem('splitify_last_wallet') || 'CASH';
-            const srcSelect = `<select id="wizSrc" class="w-full bg-canvas border border-border rounded-xl px-4 py-3 text-sm focus:border-ink outline-none"><option value="CASH" ${lastWallet==='CASH'?'selected':''}>Cash</option><option value="BANK" ${lastWallet==='BANK'?'selected':''}>Bank / Digital</option></select>`;
+            const srcSelect = `
+                <div class="flex gap-2">
+                    <button type="button" onclick="window.selectWallet('CASH', this)" class="wallet-btn flex-1 py-3 flex flex-col items-center justify-center gap-1 border rounded-xl transition ${lastWallet === 'CASH' ? 'bg-ink text-white border-ink' : 'bg-canvas text-ink border-border'}">
+                        <i data-lucide="banknote" class="w-5 h-5"></i>
+                        <span class="text-[11px] font-bold">Cash</span>
+                    </button>
+                    <button type="button" onclick="window.selectWallet('BANK', this)" class="wallet-btn flex-1 py-3 flex flex-col items-center justify-center gap-1 border rounded-xl transition ${lastWallet === 'BANK' ? 'bg-ink text-white border-ink' : 'bg-canvas text-ink border-border'}">
+                        <i data-lucide="credit-card" class="w-5 h-5"></i>
+                        <span class="text-[11px] font-bold">Bank / Digital</span>
+                    </button>
+                </div>
+                <input type="hidden" id="wizSrc" value="${lastWallet}">
+            `;
 
             if (type === 'expense') {
-                const cats = [
-                    {n:'Food', i:'utensils'},{n:'Transport', i:'car'},{n:'Utilities', i:'zap'},
-                    {n:'Shopping', i:'shopping-bag'},{n:'Entertainment', i:'film'},{n:'Health', i:'heart'},
-                    {n:'Bills', i:'receipt'},{n:'Groceries', i:'shopping-cart'},{n:'Travel', i:'plane'},
-                    {n:'Education', i:'graduation-cap'},{n:'Personal', i:'user'},{n:'Gifts', i:'gift'},
-                    {n:'Pets', i:'paw-print'},{n:'Tech', i:'smartphone'},{n:'Home', i:'home'},
-                    {n:'Other', i:'layout-grid'}
-                ];
                 body.innerHTML = `
                     <div id="wizStep1" class="wiz-step space-y-4">
                         <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
@@ -944,7 +964,7 @@
                     <div id="wizStep2" class="wiz-step space-y-4 hidden">
                         <p class="text-xs font-bold text-ink-muted mb-2">Category</p>
                         <div class="grid grid-cols-4 gap-3">
-                            ${cats.map(c => `<button onclick="window.selectCategory('${c.n}','${c.i}', this)" class="cat-btn bg-canvas border border-border rounded-xl p-3 flex flex-col items-center gap-2 active:scale-95"><i data-lucide="${c.i}" class="w-5 h-5 text-ink-muted"></i><span class="text-[9px] font-bold text-ink">${c.n}</span></button>`).join('')}
+                            ${ALL_CATS.map(c => `<button onclick="window.selectCategory('${c.n}','${c.i}', this)" class="cat-btn bg-canvas border border-border rounded-xl p-3 flex flex-col items-center gap-2 active:scale-95"><i data-lucide="${c.i}" class="w-5 h-5 text-ink-muted"></i><span class="text-[9px] font-bold text-ink">${c.n}</span></button>`).join('')}
                         </div>
                         <input type="hidden" id="wizCat" value="Other">
                         <input type="hidden" id="wizIcon" value="layout-grid">
@@ -966,12 +986,22 @@
                         <div><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     </div>
                     <div id="wizStep2" class="wiz-step space-y-4 hidden">
-                        <div class="flex gap-2"><div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Icon</p><button onclick="openIconPicker()" class="w-full h-[46px] rounded-xl bg-canvas border border-border flex items-center justify-center active:scale-95"><i id="wizIconView" data-lucide="hand-coins" class="w-5 h-5"></i></button><input type="hidden" id="wizIcon" value="hand-coins"></div></div>
-                        ${type!=='paidBy' ? `<div><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p>${srcSelect}</div>` : ''}
+                        <p class="text-xs font-bold text-ink-muted mb-2">Category</p>
+                        <div class="grid grid-cols-4 gap-3">
+                            ${ALL_CATS.map(c => `<button onclick="window.selectCategory('${c.n}','${c.i}', this)" class="cat-btn bg-canvas border border-border rounded-xl p-3 flex flex-col items-center gap-2 active:scale-95"><i data-lucide="${c.i}" class="w-5 h-5 text-ink-muted"></i><span class="text-[9px] font-bold text-ink">${c.n}</span></button>`).join('')}
+                        </div>
+                        <input type="hidden" id="wizCat" value="Other">
+                        <input type="hidden" id="wizIcon" value="layout-grid">
                     </div>
+                    ${type !== 'paidBy' ? `
+                    <div id="wizStep3" class="wiz-step space-y-4 hidden">
+                        <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p>${srcSelect}</div>
+                    </div>
+                    ` : ''}
                 `;
                 foot.innerHTML = `
                     <button id="btnWizNext" onclick="wizNextStep(2)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Next</button>
+                    ${type !== 'paidBy' ? `<button id="btnWizNext2" onclick="wizNextStep(3)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Next</button>` : ''}
                     <button id="btnWizDone" onclick="commitP2P('${type}')" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Confirm</button>
                 `;
             } else if (type === 'split') {
@@ -985,13 +1015,21 @@
                         <div><p class="text-xs font-bold text-ink-muted mb-1">Split With</p>${getFriendSelectHtml('wizFriends', false, true)}</div>
                     </div>
                     <div id="wizStep3" class="wiz-step space-y-4 hidden">
-                        <div class="flex gap-2"><div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Icon</p><button onclick="openIconPicker()" class="w-full h-[46px] rounded-xl bg-canvas border border-border flex items-center justify-center"><i id="wizIconView" data-lucide="users" class="w-5 h-5"></i></button><input type="hidden" id="wizIcon" value="users"></div></div>
+                        <p class="text-xs font-bold text-ink-muted mb-2">Category</p>
+                        <div class="grid grid-cols-4 gap-3">
+                            ${ALL_CATS.map(c => `<button onclick="window.selectCategory('${c.n}','${c.i}', this)" class="cat-btn bg-canvas border border-border rounded-xl p-3 flex flex-col items-center gap-2 active:scale-95"><i data-lucide="${c.i}" class="w-5 h-5 text-ink-muted"></i><span class="text-[9px] font-bold text-ink">${c.n}</span></button>`).join('')}
+                        </div>
+                        <input type="hidden" id="wizCat" value="Other">
+                        <input type="hidden" id="wizIcon" value="users">
+                    </div>
+                    <div id="wizStep4" class="wiz-step space-y-4 hidden">
                         <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet (if Self paid)</p>${srcSelect}</div>
                     </div>
                 `;
                 foot.innerHTML = `
                     <button id="btnWizNext" onclick="wizNextStep(2)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Next</button>
                     <button id="btnWizNext2" onclick="wizNextStep(3)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Next</button>
+                    <button id="btnWizNext3" onclick="wizNextStep(4)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Next</button>
                     <button id="btnWizDone" onclick="commitSplit()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Split Bill</button>
                 `;
             } else if (type === 'transfer') {
@@ -1051,15 +1089,19 @@
                 originalWizNext(step);
                 document.querySelectorAll('#wizardFooter button').forEach(b => b.classList.add('hidden'));
                 
-                if (wizState.type === 'split' || wizState.type === 'expense') {
+                if (wizState.type === 'split') {
+                    if (step === 1) document.getElementById('btnWizNext').classList.remove('hidden');
+                    else if (step === 2) document.getElementById('btnWizNext2').classList.remove('hidden');
+                    else if (step === 3) document.getElementById('btnWizNext3').classList.remove('hidden');
+                    else document.getElementById('btnWizDone').classList.remove('hidden');
+                } else if (wizState.type === 'expense' || wizState.type === 'send' || wizState.type === 'receive' || wizState.type === 'paidFor') {
                     if (step === 1) document.getElementById('btnWizNext').classList.remove('hidden');
                     else if (step === 2) document.getElementById('btnWizNext2').classList.remove('hidden');
                     else document.getElementById('btnWizDone').classList.remove('hidden');
-                } else if (wizState.type === 'send' || wizState.type === 'receive' || wizState.type === 'paidFor' || wizState.type === 'paidBy') {
+                } else if (wizState.type === 'paidBy') {
                     if (step === 1) document.getElementById('btnWizNext').classList.remove('hidden');
                     else document.getElementById('btnWizDone').classList.remove('hidden');
                 } else {
-                    // Single step wizards
                     const btns = document.querySelectorAll('#wizardFooter button');
                     if(btns.length > 0) btns[0].classList.remove('hidden');
                 }
@@ -1096,23 +1138,24 @@
             const amt = parseInt(document.getElementById('wizAmt').value, 10);
             const desc = document.getElementById('wizDesc').value.trim();
             const icon = document.getElementById('wizIcon').value;
+            const cat = document.getElementById('wizCat') ? document.getElementById('wizCat').value : 'Other';
             const source = document.getElementById('wizSrc') ? document.getElementById('wizSrc').value : 'NONE';
             if (!person || !amt || !desc) return;
             
             let t = type === 'send' ? 'TRANSFER_OUT' : type === 'receive' ? 'TRANSFER_IN' : type === 'paidFor' ? 'PAID_FOR' : 'PAID_BY';
             const now = Date.now();
-            await executeTxList([{ type: t, amt, desc, source, person, date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}), timestamp: now, icon, syncId: now.toString() }]);
+            await executeTxList([{ type: t, amt, desc, source, person, category: cat, date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}), timestamp: now, icon, syncId: now.toString() }]);
             closeModal();
         };
 
         window.commitSplit = async () => {
             const total = parseInt(document.getElementById('wizAmt').value, 10);
             const payer = document.getElementById('wizPayer').value.trim();
-            const fEl = document.getElementById('wizFriends');
-            let friends = Array.from(fEl.selectedOptions).map(o => o.value.trim()).filter(Boolean);
+            let friends = Array.from(document.querySelectorAll('#wizFriends input[type="checkbox"]:checked')).map(cb => cb.value.trim()).filter(Boolean);
             const desc = document.getElementById('wizDesc').value.trim();
-            const source = document.getElementById('wizSrc').value;
+            const source = document.getElementById('wizSrc') ? document.getElementById('wizSrc').value : 'CASH';
             const icon = document.getElementById('wizIcon').value;
+            const cat = document.getElementById('wizCat') ? document.getElementById('wizCat').value : 'Other';
             if (!total || !payer || friends.length === 0 || !desc) return;
 
             friends = [...new Set(friends)].filter(f => f.toLowerCase() !== payer.toLowerCase());
@@ -1123,11 +1166,11 @@
             const txs = [];
 
             if (payer.toLowerCase() === 'self' || payer.toLowerCase() === appData.userName.toLowerCase()) {
-                txs.push({ type: 'SPLIT_MAIN', amt: total, desc: desc+' (Total)', person: 'Self', source, date, timestamp: now, icon, syncId: now.toString() });
-                txs.push({ type: 'SPLIT_SHARE', amt: share, desc: desc+' (My Share)', person: 'Self', source: 'NONE', date, timestamp: now+1, icon, syncId: now.toString() });
-                friends.forEach((p, idx) => txs.push({ type: 'SPLIT_DEBIT', amt: share, desc, person: p, source: 'NONE', date, timestamp: now+2+idx, icon, syncId: now.toString() }));
+                txs.push({ type: 'SPLIT_MAIN', amt: total, desc: desc+' (Total)', person: 'Self', source, category: cat, date, timestamp: now, icon, syncId: now.toString() });
+                txs.push({ type: 'SPLIT_SHARE', amt: share, desc: desc+' (My Share)', person: 'Self', source: 'NONE', category: cat, date, timestamp: now+1, icon, syncId: now.toString() });
+                friends.forEach((p, idx) => txs.push({ type: 'SPLIT_DEBIT', amt: share, desc, person: p, source: 'NONE', category: cat, date, timestamp: now+2+idx, icon, syncId: now.toString() }));
             } else {
-                txs.push({ type: 'PAID_BY', amt: share, desc: desc+` (Paid by ${payer})`, person: payer, source: 'CASH', date, timestamp: now, icon, syncId: now.toString() });
+                txs.push({ type: 'PAID_BY', amt: share, desc: desc+` (Paid by ${payer})`, person: payer, source: 'CASH', category: cat, date, timestamp: now, icon, syncId: now.toString() });
             }
             await executeTxList(txs);
             closeModal();
@@ -1439,9 +1482,11 @@
 
         function getSystemInstructionText() {
             const friendsList = Object.keys(appData.people).join(', ') || 'None';
+            const catList = ALL_CATS.map(c => c.n).join(', ');
             return `You are Splitify AI.
 Current Balances: Cash = ${appData.cash} PKR, Bank = ${appData.bank} PKR.
 Registered Friends: ${friendsList}.
+Available Categories: ${catList}.
 Use tools for logging, splitting, friend payments, transfers, linking friends, or queries. If unsure of wallet source, default to CASH.`;
         }
 
@@ -1563,7 +1608,12 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
                     const t = a.direction === 'OUT' ? 'TRANSFER_OUT' : 'TRANSFER_IN';
                     await executeTxList([{ type: t, amt: a.amount, desc: a.description, source: a.source||'CASH', person: 'Self', date, timestamp: now, syncId: now.toString() }]);
                 } else if (n === 'manage_friend') {
-                    if (a.email) { await setDoc(doc(collection(db, 'friendRequests')), { from: currentUser.email.toLowerCase(), fromName: appData.userName, to: a.email.toLowerCase(), status: 'pending', timestamp: Date.now() }); } else { await setDoc(doc(db, 'users', currentUser.uid, 'contacts', a.name.replace(/[^a-zA-Z0-9]/g, '_')), { name: a.name, whatsapp: a.whatsapp||'' }, { merge: true }); }
+                    if (a.email) { 
+                        await setDoc(doc(collection(db, 'friendRequests')), { from: currentUser.email.toLowerCase(), fromName: appData.userName, to: a.email.toLowerCase(), status: 'pending', timestamp: Date.now() }); 
+                        await setDoc(doc(db, 'users', currentUser.uid, 'contacts', a.name.replace(/[^a-zA-Z0-9]/g, '_')), { name: a.name, linkedEmail: a.email.toLowerCase(), whatsapp: a.whatsapp||'' }, { merge: true });
+                    } else { 
+                        await setDoc(doc(db, 'users', currentUser.uid, 'contacts', a.name.replace(/[^a-zA-Z0-9]/g, '_')), { name: a.name, whatsapp: a.whatsapp||'' }, { merge: true }); 
+                    }
                 } else if (n === 'query_ledger') {
                     alert("Ledger queried successfully.");
                 }
