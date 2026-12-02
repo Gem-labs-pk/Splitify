@@ -209,7 +209,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.8</p>
+            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.9</p>
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
@@ -410,7 +410,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, writeBatch, deleteDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, writeBatch, deleteDoc, updateDoc, query, where, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         const firebaseConfig = { apiKey: "AIzaSyCmbgxvViaqV3hiUJPR_dDTXwxNr7MY5Rk", authDomain: "splitify-live.firebaseapp.com", projectId: "splitify-live", storageBucket: "splitify-live.firebasestorage.app", messagingSenderId: "253222541671", appId: "1:253222541671:web:021272dedd7ff13871f7c2", measurementId: "G-7DGL1JN536" };
         const app = initializeApp(firebaseConfig);
@@ -795,7 +795,7 @@
             const uid = currentUser.uid;
             const deltas = {};
             
-            txList.forEach(tx => {
+            const mirrorPromises = txList.map(async (tx) => {
                 const ref = doc(collection(db, 'users', uid, 'transactions'));
                 batch.set(ref, tx);
                 
@@ -804,7 +804,52 @@
                 } else if (tx.type === 'PAID_BY' || tx.type === 'TRANSFER_IN') {
                     deltas[tx.person] = (deltas[tx.person] || 0) - tx.amt;
                 }
+
+                if (tx.person && tx.person !== 'Self') {
+                    const safeId = tx.person.replace(/[^a-zA-Z0-9]/g, '_');
+                    const ex = appData.contactsMeta[safeId];
+                    if (ex && ex.linkedEmail) {
+                        try {
+                            const friendDirSnap = await getDoc(doc(db, 'userDirectory', ex.linkedEmail.toLowerCase()));
+                            if (friendDirSnap.exists()) {
+                                const friendUid = friendDirSnap.data().uid;
+                                let mirrorType = null;
+                                if (tx.type === 'PAID_FOR' || tx.type === 'SPLIT_DEBIT') mirrorType = 'PAID_BY';
+                                else if (tx.type === 'PAID_BY') mirrorType = 'PAID_FOR';
+                                else if (tx.type === 'TRANSFER_OUT') mirrorType = 'TRANSFER_IN';
+                                else if (tx.type === 'TRANSFER_IN') mirrorType = 'TRANSFER_OUT';
+
+                                if (mirrorType) {
+                                    const mirrorTx = { ...tx };
+                                    mirrorTx.type = mirrorType;
+                                    mirrorTx.person = appData.userName;
+                                    mirrorTx.source = mirrorType === 'TRANSFER_IN' ? 'CASH' : 'NONE';
+                                    
+                                    const friendTxRef = doc(collection(db, 'users', friendUid, 'transactions'));
+                                    batch.set(friendTxRef, mirrorTx);
+
+                                    let friendDelta = 0;
+                                    if (mirrorType === 'PAID_FOR' || mirrorType === 'TRANSFER_OUT') friendDelta = mirrorTx.amt;
+                                    else if (mirrorType === 'PAID_BY' || mirrorType === 'TRANSFER_IN') friendDelta = -mirrorTx.amt;
+
+                                    if (friendDelta !== 0) {
+                                        const mySafeIdInFriend = appData.userName.replace(/[^a-zA-Z0-9]/g, '_');
+                                        batch.set(doc(db, 'users', friendUid, 'contacts', mySafeIdInFriend), {
+                                            name: appData.userName,
+                                            balance: increment(friendDelta),
+                                            linkedEmail: currentUser.email.toLowerCase()
+                                        }, { merge: true });
+                                    }
+                                }
+                            }
+                        } catch (err) {
+                            console.error('Mirror sync failed', err);
+                        }
+                    }
+                }
             });
+
+            await Promise.all(mirrorPromises);
 
             for (const [name, d] of Object.entries(deltas)) {
                 if (!name || name === 'Self' || d === 0) continue;
