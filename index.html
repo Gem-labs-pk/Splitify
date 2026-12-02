@@ -209,7 +209,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.4</p>
+            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.5</p>
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
@@ -391,7 +391,8 @@
                     <div class="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
                         <button onclick="exportData()" class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-ink border-b border-border active:bg-canvas"><i data-lucide="download" class="w-4 h-4"></i> Export JSON</button>
                         <label class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-ink border-b border-border active:bg-canvas cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i> Import JSON<input type="file" accept=".json" class="hidden" onchange="importData(this)"></label>
-
+                        <button onclick="deleteAllData()" class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-red-600 border-b border-border active:bg-red-50 transition"><i data-lucide="trash" class="w-4 h-4"></i> Delete All Cloud Data</button>
+                        <button onclick="logoutUser()" class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-ink active:bg-canvas transition"><i data-lucide="log-out" class="w-4 h-4"></i> Sign Out</button>
                     </div>
                     <div class="text-center pb-2"><a href="mailto:contact.saqibzahid@gmail.com" class="text-xs font-bold text-ink-muted flex items-center justify-center gap-1.5"><i data-lucide="mail" class="w-3.5 h-3.5"></i> contact.saqibzahid@gmail.com</a></div>
                 </div>
@@ -401,7 +402,7 @@
     <!-- Scripts -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
         import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, collection, onSnapshot, writeBatch, deleteDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         const firebaseConfig = { apiKey: "AIzaSyCmbgxvViaqV3hiUJPR_dDTXwxNr7MY5Rk", authDomain: "splitify-live.firebaseapp.com", projectId: "splitify-live", storageBucket: "splitify-live.firebasestorage.app", messagingSenderId: "253222541671", appId: "1:253222541671:web:021272dedd7ff13871f7c2", measurementId: "G-7DGL1JN536" };
@@ -876,11 +877,33 @@
                 appData.subs.forEach(s => b.delete(doc(db, 'users', currentUser.uid, 'subscriptions', s.id)));
                 await b.commit();
                 
-                await setDoc(doc(db, 'users', currentUser.uid), { weekLimit: 2500 }, { merge: true });
+                await setDoc(doc(db, 'users', currentUser.uid), { weekLimit: 2500, limitType: 'weekly' }, { merge: true });
                 closeModal();
                 alert("All data deleted.");
             } catch(e) {
                 alert("Error deleting data: " + e.message);
+            }
+        };
+
+        window.logoutUser = async () => {
+            if(!confirm("Are you sure you want to sign out?")) return;
+            try {
+                await signOut(auth);
+                location.reload();
+            } catch (e) {
+                console.error("Logout Error:", e);
+                alert("Failed to sign out.");
+            }
+        };
+
+        window.logoutUser = async () => {
+            if(!confirm("Are you sure you want to sign out?")) return;
+            try {
+                await signOut(auth);
+                location.reload();
+            } catch (e) {
+                console.error("Logout Error:", e);
+                alert("Failed to sign out.");
             }
         };
 
