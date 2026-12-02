@@ -201,7 +201,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4</p>
+            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.2</p>
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
@@ -651,18 +651,26 @@
             Object.entries(appData.people).forEach(([name, bal]) => {
                 if (bal > 0) toRec += bal;
                 if (bal < 0) toPay += Math.abs(bal);
-                if (bal !== 0) {
-                    const meta = appData.contactsMeta[name.replace(/[^a-zA-Z0-9]/g, '_')] || {};
-                    const isBlue = !!meta.linkedUid;
-                    const cRing = isBlue ? 'border-blue-500' : 'border-greenZone';
-                    const cIcon = isBlue ? 'text-blue-500' : 'text-greenZone';
-                    const cBadge = isBlue ? 'bg-blue-50 text-blue-700' : 'bg-green-50 text-green-700';
-                    fHtml += `<div class="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full border-2 ${cRing} flex items-center justify-center shrink-0"><i data-lucide="user" class="w-5 h-5 ${cIcon}"></i></div>
-                        <div class="flex-1 cursor-pointer" onclick="openFriendLedger('${name.replace(/'/g, "\\'")}')"><p class="font-bold text-sm text-ink">${name}</p><p class="text-[10px] font-bold px-2 py-0.5 rounded-full ${cBadge} inline-block mt-0.5">${bal > 0 ? 'Owes you' : 'You owe'} ${Math.abs(bal).toLocaleString()} PKR</p></div>
-                        <button onclick="openSettle('${name}')" class="px-3 py-1.5 bg-canvas rounded-xl text-xs font-bold text-ink border border-border">Settle</button>
-                    </div>`;
+                
+                const meta = appData.contactsMeta[name.replace(/[^a-zA-Z0-9]/g, '_')] || {};
+                const isBlue = !!meta.linkedUid;
+                const cRing = isBlue ? 'border-blue-500' : 'border-greenZone';
+                const cIcon = isBlue ? 'text-blue-500' : 'text-greenZone';
+                
+                let badgeHtml = '';
+                if (bal > 0) {
+                    badgeHtml = `<p class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-50 text-green-700 inline-block mt-0.5">Owes you ${Math.abs(bal).toLocaleString()} PKR</p>`;
+                } else if (bal < 0) {
+                    badgeHtml = `<p class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600 inline-block mt-0.5">You owe ${Math.abs(bal).toLocaleString()} PKR</p>`;
+                } else {
+                    badgeHtml = `<p class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 inline-block mt-0.5">Settled up</p>`;
                 }
+
+                fHtml += `<div class="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full border-2 ${cRing} flex items-center justify-center shrink-0"><i data-lucide="user" class="w-5 h-5 ${cIcon}"></i></div>
+                    <div class="flex-1 cursor-pointer" onclick="openFriendLedger('${name.replace(/'/g, "\\'")}')"><p class="font-bold text-sm text-ink">${name}</p>${badgeHtml}</div>
+                    <button onclick="openSettle('${name}')" class="px-3 py-1.5 bg-canvas rounded-xl text-xs font-bold text-ink border border-border">Settle</button>
+                </div>`;
             });
             document.getElementById('balToReceive').innerText = toRec.toLocaleString();
             document.getElementById('balToPay').innerText = toPay.toLocaleString();
@@ -758,14 +766,10 @@
                 const ref = doc(collection(db, 'users', uid, 'transactions'));
                 batch.set(ref, tx);
                 
-                if (tx.type === 'PAID_FOR' || tx.type === 'SPLIT_DEBIT') {
+                if (tx.type === 'PAID_FOR' || tx.type === 'SPLIT_DEBIT' || tx.type === 'TRANSFER_OUT') {
                     deltas[tx.person] = (deltas[tx.person] || 0) + tx.amt;
-                } else if (tx.type === 'PAID_BY') {
+                } else if (tx.type === 'PAID_BY' || tx.type === 'TRANSFER_IN') {
                     deltas[tx.person] = (deltas[tx.person] || 0) - tx.amt;
-                } else if (tx.type === 'TRANSFER_IN' && tx.source !== 'CASH' && tx.source !== 'BANK') {
-                    deltas[tx.person] = (deltas[tx.person] || 0) - tx.amt; // received from friend
-                } else if (tx.type === 'TRANSFER_OUT' && tx.source !== 'CASH' && tx.source !== 'BANK') {
-                    deltas[tx.person] = (deltas[tx.person] || 0) + tx.amt; // sent to friend
                 }
             });
 
@@ -927,7 +931,10 @@
                 const cats = [
                     {n:'Food', i:'utensils'},{n:'Transport', i:'car'},{n:'Utilities', i:'zap'},
                     {n:'Shopping', i:'shopping-bag'},{n:'Entertainment', i:'film'},{n:'Health', i:'heart'},
-                    {n:'Bills', i:'receipt'},{n:'Other', i:'layout-grid'}
+                    {n:'Bills', i:'receipt'},{n:'Groceries', i:'shopping-cart'},{n:'Travel', i:'plane'},
+                    {n:'Education', i:'graduation-cap'},{n:'Personal', i:'user'},{n:'Gifts', i:'gift'},
+                    {n:'Pets', i:'paw-print'},{n:'Tech', i:'smartphone'},{n:'Home', i:'home'},
+                    {n:'Other', i:'layout-grid'}
                 ];
                 body.innerHTML = `
                     <div id="wizStep1" class="wiz-step space-y-4">
@@ -1354,7 +1361,7 @@
                                 amount: { type: 'NUMBER' },
                                 description: { type: 'STRING' },
                                 source: { type: 'STRING', enum: ['CASH', 'BANK'] },
-                                category: { type: 'STRING', enum: ['Food', 'Transport', 'Utilities', 'Shopping', 'Entertainment', 'Health', 'Bills', 'Other'] }
+                                category: { type: 'STRING', enum: ['Food', 'Transport', 'Utilities', 'Shopping', 'Entertainment', 'Health', 'Bills', 'Groceries', 'Travel', 'Education', 'Personal', 'Gifts', 'Pets', 'Tech', 'Home', 'Other'] }
                             },
                             required: ['amount', 'description', 'source']
                         }
@@ -1537,7 +1544,7 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
             try {
                 if (n === 'add_expense') {
                     const c = a.category || 'Other';
-                    const iconMap = {'Food':'utensils', 'Transport':'car', 'Utilities':'zap', 'Shopping':'shopping-bag', 'Entertainment':'film', 'Health':'heart', 'Bills':'receipt', 'Other':'layout-grid'};
+                    const iconMap = {'Food':'utensils', 'Transport':'car', 'Utilities':'zap', 'Shopping':'shopping-bag', 'Entertainment':'film', 'Health':'heart', 'Bills':'receipt', 'Groceries':'shopping-cart', 'Travel':'plane', 'Education':'graduation-cap', 'Personal':'user', 'Gifts':'gift', 'Pets':'paw-print', 'Tech':'smartphone', 'Home':'home', 'Other':'layout-grid'};
                     await executeTxList([{ type: 'EXPENSE', amt: a.amount, desc: a.description, source: a.source, person: 'Self', date, timestamp: now, category: c, icon: iconMap[c] || 'receipt', syncId: now.toString() }]);
                 } else if (n === 'split_bill') {
                     const share = Math.round(a.total_amount / ((a.split_with||[]).length + 1));
