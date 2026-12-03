@@ -519,6 +519,23 @@
                         appData.customPhotoURL = d.customPhotoURL || user.photoURL;
                         appData.whatsapp = d.whatsapp || '';
                         appData.weekLimit = d.weekLimit || 2500;
+                        appData.limitType = d.limitType || 'weekly';
+                        const ltEl = document.getElementById('profileLimitType');
+                        if (ltEl) ltEl.value = appData.limitType;
+                        
+                        const ltLbl = document.getElementById('profileLimitType_label');
+                        if (ltLbl) {
+                             if (appData.limitType === 'daily') ltLbl.innerText = 'Daily';
+                             else if (appData.limitType === 'monthly') ltLbl.innerText = 'Monthly';
+                             else ltLbl.innerText = 'Weekly';
+                        }
+                        
+                        const hl = document.getElementById('heroLimitLabel');
+                        if (hl) {
+                            if (appData.limitType === 'daily') hl.innerText = 'Daily Spend';
+                            else if (appData.limitType === 'monthly') hl.innerText = 'Monthly Spend';
+                            else hl.innerText = 'Weekly Spend';
+                        }
                     } else {
                         appData.userName = user.displayName;
                         appData.customPhotoURL = user.photoURL;
@@ -649,7 +666,8 @@
             if(!currentUser) return;
             const name = document.getElementById('profileName').value;
             const lim = parseInt(document.getElementById('profileLimit').value, 10) || 2500;
-            await setDoc(doc(db, 'users', currentUser.uid), { name, weekLimit: lim }, { merge: true });
+            const limitType = document.getElementById('profileLimitType').value || 'weekly';
+            await setDoc(doc(db, 'users', currentUser.uid), { name, weekLimit: lim, limitType }, { merge: true });
         };
 
         window.uploadAvatar = (inp) => {
