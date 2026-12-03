@@ -443,7 +443,18 @@
         window.manualRefresh = async (btn) => {
             const icon = (btn || event?.currentTarget)?.querySelector('i');
             if (icon) icon.classList.add('animate-spin');
-            
+            if ('serviceWorker' in navigator) {
+                try {
+                    const reg = await navigator.serviceWorker.getRegistration();
+                    if (reg) await reg.update();
+                } catch(e) {}
+            }
+            if (typeof recalcAndRender === 'function') recalcAndRender();
+            const st = document.getElementById('syncStatusText');
+            if (st) st.innerText = 'Refreshed';
+            setTimeout(() => { if (icon) icon.classList.remove('animate-spin'); if (st && st.innerText === 'Refreshed') st.innerText = 'Synced'; }, 1000);
+        };
+
         window.wizGoBack = () => closeModal();
         window.openAddMoneyModal = () => openWizard('income');
         window.showWeekDetails = () => switchTab('summary');
@@ -458,12 +469,12 @@
             let bHtml = '';
             let fHtml = '';
             
-            const friendsOpts = Object.keys(appData.people).map(p => \`<option value="${esc(p)}">${esc(p)}</option>\`).join('');
-            const catOpts = ALL_CATS.map(c => \`<option value="${esc(c.n)}">${esc(c.n)}</option>\`).join('');
+            const friendsOpts = Object.keys(appData.people).map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+            const catOpts = ALL_CATS.map(c => `<option value="${esc(c.n)}">${esc(c.n)}</option>`).join('');
             
             if (mode === 'expense') {
                 title.innerText = 'Log Expense';
-                bHtml = \`
+                bHtml = `
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note / Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
@@ -473,88 +484,88 @@
                         <div class="flex-1"><p class="text-xs font-bold text-ink-muted">Icon</p><p class="text-sm font-bold text-ink">Choose Icon</p></div>
                         <input type="hidden" id="wizIcon" value="receipt">
                     </div>
-                \`;
-                fHtml = \`<button onclick="saveWizardExpense()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Expense</button>\`;
+                `;
+                fHtml = `<button onclick="saveWizardExpense()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Expense</button>`;
             }
             else if (mode === 'income') {
                 title.innerText = 'Add Funds';
-                bHtml = \`
+                bHtml = `
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Source Note</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" value="Income"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
-                \`;
-                fHtml = \`<button onclick="saveWizardIncome()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Funds</button>\`;
+                `;
+                fHtml = `<button onclick="saveWizardIncome()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Funds</button>`;
             }
             else if (mode === 'send') {
                 title.innerText = 'Money Given';
-                bHtml = \`
+                bHtml = `
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
-                    <datalist id="friendsListDatalist">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\\/option>/g, '')}</datalist>
+                    <datalist id="friendsListDatalist">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\/option>/g, '')}</datalist>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizNote" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" value="Money Given"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
-                \`;
-                fHtml = \`<button onclick="saveWizardSend()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Transfer</button>\`;
+                `;
+                fHtml = `<button onclick="saveWizardSend()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Transfer</button>`;
             }
             else if (mode === 'receive') {
                 title.innerText = 'Money Got';
-                bHtml = \`
+                bHtml = `
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
-                    <datalist id="friendsListDatalist">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\\/option>/g, '')}</datalist>
+                    <datalist id="friendsListDatalist">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\/option>/g, '')}</datalist>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizNote" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" value="Money Got"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
-                \`;
-                fHtml = \`<button onclick="saveWizardReceive()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Receipt</button>\`;
+                `;
+                fHtml = `<button onclick="saveWizardReceive()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Receipt</button>`;
             }
             else if (mode === 'split') {
                 title.innerText = 'Split Bill';
-                bHtml = \`
+                bHtml = `
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Total Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Paid By</p><input type="text" id="wizPayer" list="friendsListDatalistSelf" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Self or Friend Name" value="Self"></div>
-                    <datalist id="friendsListDatalistSelf"><option value="Self">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\\/option>/g, '')}</datalist>
+                    <datalist id="friendsListDatalistSelf"><option value="Self">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\/option>/g, '')}</datalist>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Split Mode</p><select id="wizSplitMode" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="Equal Split">Equal Split</option><option value="Custom Amounts">Custom Amounts</option><option value="Percentages">Percentages</option></select></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Split With (comma separated names)</p><input type="text" id="wizSplitWith" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Friend1, Friend2"></div>
                     <div id="wizCustomSplits" class="mt-4 space-y-2 hidden"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet (if Self paid)</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
-                \`;
-                fHtml = \`<button onclick="saveWizardSplit()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Split</button>\`;
+                `;
+                fHtml = `<button onclick="saveWizardSplit()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Split</button>`;
             }
             else if (mode === 'paidFor') {
                 title.innerText = 'Paid For Friend';
-                bHtml = \`
+                bHtml = `
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
-                \`;
-                fHtml = \`<button onclick="saveWizardPaidFor()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save</button>\`;
+                `;
+                fHtml = `<button onclick="saveWizardPaidFor()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save</button>`;
             }
             else if (mode === 'paidBy') {
                 title.innerText = 'Paid By Friend';
-                bHtml = \`
+                bHtml = `
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
-                \`;
-                fHtml = \`<button onclick="saveWizardPaidBy()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save</button>\`;
+                `;
+                fHtml = `<button onclick="saveWizardPaidBy()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save</button>`;
             }
             else if (mode === 'transfer') {
                 title.innerText = 'Cash ⇄ Digital';
-                bHtml = \`
+                bHtml = `
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Direction</p><select id="wizDir" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="TRF_DEP">Cash -> Bank (Deposit)</option><option value="TRF_WDL">Bank -> Cash (Withdraw)</option></select></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Fee / Tax</p><input type="number" id="wizTax" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" value="0"></div>
-                \`;
-                fHtml = \`<button onclick="saveWizardTransfer()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Transfer</button>\`;
+                `;
+                fHtml = `<button onclick="saveWizardTransfer()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Transfer</button>`;
             }
             else if (mode === 'subscriptions') {
                 title.innerText = 'Bills & Subs';
-                bHtml = \`
+                bHtml = `
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Name</p><input type="text" id="wizName" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Due Date</p><input type="text" id="wizDate" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="e.g. 5th of every month"></div>
@@ -564,24 +575,24 @@
                         <div class="flex-1"><p class="text-xs font-bold text-ink-muted">Icon</p><p class="text-sm font-bold text-ink">Choose Icon</p></div>
                         <input type="hidden" id="wizIcon" value="calendar-clock">
                     </div>
-                \`;
-                fHtml = \`<button onclick="saveWizardSub()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Subscription</button>\`;
+                `;
+                fHtml = `<button onclick="saveWizardSub()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Subscription</button>`;
             }
             else if (mode === 'addFriend') {
                 title.innerText = 'Add Friend';
-                bHtml = \`
+                bHtml = `
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Friend Name</p><input type="text" id="wizName" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Linked Email (Optional)</p><input type="email" id="wizEmail" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="To auto-sync splits"></div>
-                \`;
-                fHtml = \`<button onclick="saveWizardAddFriend()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Friend</button>\`;
+                `;
+                fHtml = `<button onclick="saveWizardAddFriend()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Friend</button>`;
             }
             else if (mode === 'lostCash') {
                 title.innerText = 'Missing Cash';
-                bHtml = \`
+                bHtml = `
                     <div class="mb-4 bg-canvas p-4 rounded-xl border border-border"><p class="text-sm text-ink-muted">System Cash: <span class="font-bold text-ink">${appData.cash} PKR</span></p></div>
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Actual Cash in Hand</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                \`;
-                fHtml = \`<button onclick="saveWizardLostCash()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Update Balance</button>\`;
+                `;
+                fHtml = `<button onclick="saveWizardLostCash()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Update Balance</button>`;
             }
 
             body.innerHTML = bHtml;
@@ -607,9 +618,9 @@
                     }
                     container.classList.remove('hidden');
                     const allPeople = ['Self', ...friends];
-                    let html = \`<p class="text-xs font-bold text-ink-muted mb-1">${mode === 'Percentages' ? 'Percentage' : 'Amount'} per person</p>\`;
+                    let html = `<p class="text-xs font-bold text-ink-muted mb-1">${mode === 'Percentages' ? 'Percentage' : 'Amount'} per person</p>`;
                     allPeople.forEach((p, idx) => {
-                        html += \`<div class="flex items-center justify-between gap-2 mb-2"><span class="text-sm font-bold w-24 truncate">${esc(p)}</span><input type="number" id="split_share_${idx}" data-name="${esc(p)}" class="custom-split-val flex-1 text-right text-sm bg-canvas border border-border rounded-xl px-3 py-2 outline-none" placeholder="${mode === 'Percentages' ? '%' : 'PKR'}"></div>\`;
+                        html += `<div class="flex items-center justify-between gap-2 mb-2"><span class="text-sm font-bold w-24 truncate">${esc(p)}</span><input type="number" id="split_share_${idx}" data-name="${esc(p)}" class="custom-split-val flex-1 text-right text-sm bg-canvas border border-border rounded-xl px-3 py-2 outline-none" placeholder="${mode === 'Percentages' ? '%' : 'PKR'}"></div>`;
                     });
                     container.innerHTML = html;
                 };
@@ -707,7 +718,7 @@
                 txs.push({ type: 'SPLIT_SHARE', amt: shares['Self'], desc: desc+' (My Share)', person: 'Self', source: 'NONE', category: cat, date, timestamp: now+1, syncId: now.toString() });
                 splitWith.forEach((p, i) => txs.push({ type: 'SPLIT_DEBIT', amt: shares[p], desc, person: p, source: 'NONE', category: cat, date, timestamp: now+2+i, syncId: now.toString() }));
             } else {
-                txs.push({ type: 'PAID_BY', amt: shares['Self'], desc: desc+\` (Paid by ${payer})\`, person: payer, source: 'NONE', category: cat, date, timestamp: now, syncId: now.toString() });
+                txs.push({ type: 'PAID_BY', amt: shares['Self'], desc: desc+` (Paid by ${payer})`, person: payer, source: 'NONE', category: cat, date, timestamp: now, syncId: now.toString() });
             }
             await executeTxList(txs);
             closeModal();
@@ -792,7 +803,7 @@
 
         window.openSettle = (name) => {
             window.currentSettleName = name;
-            document.getElementById('settleTitle').innerText = \`Settle with ${esc(name)}\`;
+            document.getElementById('settleTitle').innerText = `Settle with ${esc(name)}`;
             const meta = appData.contactsMeta[name.replace(/[^a-zA-Z0-9]/g, '_')] || {};
             
             const waBtn = document.getElementById('settleWaBtn');
@@ -800,8 +811,8 @@
                 waBtn.classList.remove('hidden');
                 waBtn.onclick = () => {
                     const bal = appData.people[name] || 0;
-                    const text = bal > 0 ? \`Hey! Just a reminder to settle ${bal} PKR on Splitify.\` : \`Hey! I am ready to settle ${Math.abs(bal)} PKR on Splitify.\`;
-                    window.open(\`https://wa.me/${meta.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(text)}\`, '_blank');
+                    const text = bal > 0 ? `Hey! Just a reminder to settle ${bal} PKR on Splitify.` : `Hey! I am ready to settle ${Math.abs(bal)} PKR on Splitify.`;
+                    window.open(`https://wa.me/${meta.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(text)}`, '_blank');
                 };
             } else {
                 waBtn.classList.add('hidden');
@@ -822,851 +833,6 @@
             closeModal();
         };
 
-\n        if ('serviceWorker' in navigator) {
-                try {
-                    const reg = await navigator.serviceWorker.getRegistration();
-                    if (reg) await reg.update();
-                } catch(e) {}
-            }
-            if (typeof recalcAndRender === 'function') recalcAndRender();
-            const st = document.getElementById('syncStatusText');
-            if (st) st.innerText = 'Refreshed';
-            setTimeout(() => { if (icon) icon.classList.remove('animate-spin'); if (st && st.innerText === 'Refreshed') st.innerText = 'Synced'; }, 1000);
-        };
-        window.onload = () => {
-            lucide.createIcons();
-            window.makeSelectsCustom();
-            
-        };
-
-        window.signIn = () => { signInWithPopup(auth, new GoogleAuthProvider()).catch(console.error); };
-
-        let unsubReqs = null, unsubAcc = null;
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                currentUser = user;
-                document.getElementById('splashScreen')?.classList.add('hidden');
-                document.getElementById('loginScreen').classList.add('hidden');
-                document.getElementById('appContainer').classList.remove('hidden');
-                
-                await setDoc(doc(db, 'userDirectory', user.email.toLowerCase()), { uid: user.uid, email: user.email.toLowerCase(), displayName: user.displayName, photoURL: user.photoURL }, { merge: true });
-                
-                unsubProfile = onSnapshot(doc(db, 'users', user.uid), (snap) => {
-                    if (snap.exists()) {
-                        const d = snap.data();
-                        appData.userName = d.name || user.displayName;
-                        appData.customPhotoURL = d.customPhotoURL || user.photoURL;
-                        appData.whatsapp = d.whatsapp || '';
-                        appData.weekLimit = d.weekLimit || 2500;
-                        appData.limitType = d.limitType || 'weekly';
-                        const ltEl = document.getElementById('profileLimitType');
-                        if (ltEl) ltEl.value = appData.limitType;
-                        
-                        const ltLbl = document.getElementById('profileLimitType_label');
-                        if (ltLbl) {
-                             if (appData.limitType === 'daily') ltLbl.innerText = 'Daily';
-                             else if (appData.limitType === 'monthly') ltLbl.innerText = 'Monthly';
-                             else ltLbl.innerText = 'Weekly';
-                        }
-                        
-                        const hl = document.getElementById('heroLimitLabel');
-                        if (hl) {
-                            if (appData.limitType === 'daily') hl.innerText = 'Daily Spend';
-                            else if (appData.limitType === 'monthly') hl.innerText = 'Monthly Spend';
-                            else hl.innerText = 'Weekly Spend';
-                        }
-                    } else {
-                        appData.userName = user.displayName;
-                        appData.customPhotoURL = user.photoURL;
-                        setDoc(doc(db, 'users', user.uid), { name: user.displayName, email: user.email });
-                    }
-                    updateProfileUI();
-                });
-
-                const qReqs = query(collection(db, 'friendRequests'), where('to', '==', user.email.toLowerCase()), where('status', '==', 'pending'));
-                unsubReqs = onSnapshot(qReqs, (snap) => {
-                    let html = '';
-                    snap.forEach(d => {
-                        const req = d.data();
-                        html += `<div class="bg-blue-50 border border-blue-200 p-3 rounded-xl flex items-center justify-between shadow-sm">
-                            <div><p class="text-xs font-bold text-blue-900">${esc(req.fromName)} wants to connect</p><p class="text-[10px] text-blue-700">${esc(req.from)}</p></div>
-                            <button onclick="acceptFriend('${d.id}', '${req.from}', '${req.fromName}')" class="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg shadow-sm active:scale-95">Accept</button>
-                        </div>`;
-                    });
-                    const box = document.getElementById('friendRequestsBox');
-                    if(html && box) { box.innerHTML = html; box.classList.remove('hidden'); }
-                    else if(box) { box.classList.add('hidden'); box.innerHTML = ''; }
-                });
-
-                const qAcc = query(collection(db, 'friendRequests'), where('from', '==', user.email.toLowerCase()), where('status', '==', 'accepted'));
-                unsubAcc = onSnapshot(qAcc, (snap) => {
-                    snap.forEach(async (d) => {
-                        const req = d.data();
-                        const safeId = req.toName.replace(/[^a-zA-Z0-9]/g, '_');
-                        await setDoc(doc(db, 'users', user.uid, 'contacts', safeId), { name: req.toName, linkedEmail: req.to, balance: 0 }, {merge: true});
-                        await deleteDoc(doc(db, 'friendRequests', d.id));
-                    });
-                });
-
-                unsubContacts = onSnapshot(collection(db, 'users', user.uid, 'contacts'), (snap) => {
-                    appData.people = {}; appData.contactsMeta = {};
-                    snap.forEach(d => { const dt = d.data(); appData.people[dt.name] = dt.balance || 0; appData.contactsMeta[d.id] = dt; });
-                    recalcAndRender();
-                });
-
-                unsubTrans = onSnapshot(collection(db, 'users', user.uid, 'transactions'), (snap) => {
-                    const arr = [];
-                    snap.forEach(d => { arr.push({ ...d.data(), id: d.id }); });
-                    arr.sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0));
-                    appData.trans = arr;
-                    recalcAndRender();
-                    const st = document.getElementById('syncStatusText');
-                    if (st) st.innerText = 'Synced';
-                }, () => {
-                    const st = document.getElementById('syncStatusText');
-                    if (st) st.innerText = 'Offline';
-                });
-
-                unsubSubs = onSnapshot(collection(db, 'users', user.uid, 'subscriptions'), (snap) => {
-                    appData.subs = [];
-                    snap.forEach(d => appData.subs.push({ id: d.id, ...d.data() }));
-                    renderBalances();
-                });
-
-            } else {
-                currentUser = null;
-                [unsubTrans, unsubContacts, unsubProfile, unsubSubs, unsubReqs, unsubAcc].forEach(u => u && u());
-                document.getElementById('splashScreen')?.classList.add('hidden');
-                document.getElementById('appContainer').classList.add('hidden');
-                document.getElementById('loginScreen').classList.remove('hidden');
-            }
-        });
-
-        function updateProfileUI() {
-            document.getElementById('heroUserName').innerText = `Hi, ${appData.userName.split(' ')[0]}`;
-            const av = document.getElementById('heroAvatar'), pav = document.getElementById('profileSheetAvatar');
-            if (appData.customPhotoURL) {
-                av.src = appData.customPhotoURL; pav.src = appData.customPhotoURL;
-                av.classList.remove('hidden'); pav.classList.remove('hidden');
-                document.getElementById('heroAvatarInitials').classList.add('hidden');
-                document.getElementById('profileSheetIcon').classList.add('hidden');
-            }
-            document.getElementById('profileName').value = appData.userName;
-            document.getElementById('profileEmail').innerText = currentUser?.email;
-            document.getElementById('profileLimit').value = appData.weekLimit;
-        }
-
-        window.openModal = (id) => {
-            const m = document.getElementById('modal-' + id);
-            if (m) { m.classList.remove('hidden'); m.classList.add('active'); }
-        };
-        window.closeModal = () => {
-            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
-        };
-        window.switchTab = (tab) => {
-            ['Home', 'Balances', 'Activity', 'Summary'].forEach(t => {
-                const el = document.getElementById('view' + t);
-                const nav = document.getElementById('nav' + t);
-                if (t.toLowerCase() === tab) {
-                    if (el) el.classList.remove('hidden');
-                    if (nav) { nav.classList.remove('text-ink-faint'); nav.classList.add('text-tab'); }
-                } else {
-                    if (el) el.classList.add('hidden');
-                    if (nav) { nav.classList.remove('text-tab'); nav.classList.add('text-ink-faint'); }
-                }
-            });
-            if (tab === 'home' && document.getElementById('navHome')) {
-                document.getElementById('navHome').classList.add('text-tab');
-                document.getElementById('navHome').classList.remove('text-ink-faint');
-            }
-        };
-        window.switchBalanceTab = (t) => {
-            if (t === 'friends') {
-                document.getElementById('friendsList').classList.remove('hidden');
-                document.getElementById('subsList').classList.add('hidden');
-                document.getElementById('tabFriendsBtn').className = 'pb-2 text-sm font-bold text-ink border-b-2 border-ink';
-                document.getElementById('tabSubsBtn').className = 'pb-2 text-sm font-bold text-ink-muted border-b-2 border-transparent';
-            } else {
-                document.getElementById('friendsList').classList.add('hidden');
-                document.getElementById('subsList').classList.remove('hidden');
-                document.getElementById('tabFriendsBtn').className = 'pb-2 text-sm font-bold text-ink-muted border-b-2 border-transparent';
-                document.getElementById('tabSubsBtn').className = 'pb-2 text-sm font-bold text-ink border-b-2 border-ink';
-            }
-        };
-        window.toggleBalanceBreakdown = () => {
-            const b = document.getElementById('balanceBreakdown');
-            const c = document.getElementById('breakdownChevron');
-            if (b.classList.contains('hidden')) { b.classList.remove('hidden'); c.style.transform = 'rotate(180deg)'; }
-            else { b.classList.add('hidden'); c.style.transform = 'rotate(0deg)'; }
-        };
-        window.openProfileSheet = () => { openModal('moreSheet'); };
-
-        window.saveProfile = async () => {
-            if(!currentUser) return;
-            const name = document.getElementById('profileName').value;
-            const lim = parseInt(document.getElementById('profileLimit').value, 10) || 2500;
-            const limitType = document.getElementById('profileLimitType').value || 'weekly';
-            await setDoc(doc(db, 'users', currentUser.uid), { name, weekLimit: lim, limitType }, { merge: true });
-        };
-
-        window.uploadAvatar = (inp) => {
-            if (!inp.files[0]) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = new Image();
-                img.onload = async () => {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = 160; canvas.height = 160;
-                    const ctx = canvas.getContext('2d');
-                    const minDim = Math.min(img.width, img.height);
-                    ctx.drawImage(img, (img.width-minDim)/2, (img.height-minDim)/2, minDim, minDim, 0, 0, 160, 160);
-                    const b64 = canvas.toDataURL('image/jpeg', 0.8);
-                    await setDoc(doc(db, 'users', currentUser.uid), { customPhotoURL: b64 }, { merge: true });
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(inp.files[0]);
-        };
-        window.setWizLoading = (isLoading) => {
-            const btns = document.querySelectorAll('#wizardFooter button:not(.hidden), #modal-editTx button:not(.hidden), #modal-settle button:not(.hidden)');
-            btns.forEach(btn => {
-                if (isLoading) {
-                    btn.disabled = true;
-                    if (!btn.dataset.ogText) btn.dataset.ogText = btn.innerHTML;
-                    btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin mx-auto"></i>';
-                    btn.classList.add('opacity-70', 'cursor-not-allowed');
-                } else {
-                    btn.disabled = false;
-                    if (btn.dataset.ogText) btn.innerHTML = btn.dataset.ogText;
-                    btn.classList.remove('opacity-70', 'cursor-not-allowed');
-                }
-            });
-            lucide.createIcons();
-        };
-
-        window.selectOption = (id, val, label) => {
-            const input = document.getElementById(id);
-            if (!input) return;
-            input.value = val;
-            const lblEl = document.getElementById(id + '_label');
-            if(lblEl) {
-                lblEl.innerText = label;
-                lblEl.classList.remove('text-ink-muted');
-                lblEl.classList.add('text-ink');
-            }
-            document.getElementById('modal-options').classList.remove('active');
-            input.dispatchEvent(new Event('change'));
-        };
-
-        window.openOptionsModal = (id, title, optsJson, currentVal) => {
-            document.getElementById('modal-options').classList.add('active');
-            document.getElementById('optionsTitle').innerText = title;
-            const opts = JSON.parse(decodeURIComponent(optsJson));
-            const list = document.getElementById('optionsList');
-            list.innerHTML = opts.map(o => `
-                <button onclick="selectOption('${id}', '${o.val}', '${o.label}')" class="flex justify-between items-center w-full p-4 border-b border-border active:bg-canvas transition">
-                    <span class="text-sm font-bold text-ink">${esc(o.label)}</span>
-                    <div class="w-5 h-5 rounded-full border-2 border-ink flex items-center justify-center">
-                        <div class="w-2.5 h-2.5 rounded-full bg-ink ${o.val === currentVal ? '' : 'hidden'}"></div>
-                    </div>
-                </button>`).join('');
-        };
-
-        
-        window.customAlert = (msg, title = 'Splitify') => {
-            return new Promise(resolve => {
-                const m = document.getElementById('modal-custom-dialog');
-                document.getElementById('dialogTitle').innerText = title;
-                document.getElementById('dialogMessage').innerText = msg;
-                document.getElementById('dialogCancel').classList.add('hidden');
-                m.classList.remove('hidden');
-                setTimeout(() => m.classList.add('active'), 10);
-                
-                document.getElementById('dialogOk').onclick = () => {
-                    m.classList.remove('active');
-                    setTimeout(() => { m.classList.add('hidden'); resolve(true); }, 200);
-                };
-            });
-        };
-
-        window.customConfirm = (msg, title = 'Confirm') => {
-            return new Promise(resolve => {
-                const m = document.getElementById('modal-custom-dialog');
-                document.getElementById('dialogTitle').innerText = title;
-                document.getElementById('dialogMessage').innerText = msg;
-                document.getElementById('dialogCancel').classList.remove('hidden');
-                m.classList.remove('hidden');
-                setTimeout(() => m.classList.add('active'), 10);
-                
-                document.getElementById('dialogCancel').onclick = () => {
-                    m.classList.remove('active');
-                    setTimeout(() => { m.classList.add('hidden'); resolve(false); }, 200);
-                };
-                document.getElementById('dialogOk').onclick = () => {
-                    m.classList.remove('active');
-                    setTimeout(() => { m.classList.add('hidden'); resolve(true); }, 200);
-                };
-            });
-        };
-
-        window.makeSelectsCustom = () => {
-            document.querySelectorAll('select:not(.customized)').forEach(sel => {
-                sel.classList.add('customized');
-                sel.style.display = 'none';
-                
-                const opts = Array.from(sel.options).map(o => ({val: o.value, label: o.innerText, disabled: o.disabled}));
-                const selectedOpt = sel.options[sel.selectedIndex] || sel.options[0];
-                const lbl = esc(selectedOpt.innerText);
-                const optsJson = encodeURIComponent(JSON.stringify(opts.filter(o => !o.disabled)));
-                
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                const baseClass = sel.className;
-                btn.className = baseClass + " flex justify-between items-center active:scale-95 transition";
-                btn.innerHTML = `<span id="${sel.id}_label" class="${selectedOpt.disabled ? 'text-ink-muted' : 'text-ink'}">${lbl}</span><svg class="w-4 h-4 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>`;
-                
-                btn.onclick = () => openOptionsModal(sel.id, 'Select Option', optsJson, sel.value);
-                
-                sel.parentNode.insertBefore(btn, sel.nextSibling);
-            });
-        };
-
-        // Renderers & Offline State
-        function recalcAndRender() {
-            let c=0, b=0, w=0;
-            const weekStats = {};
-            const catStats = {};
-            const incomeStats = {};
-            const fourWeekTotals = [0, 0, 0, 0]; // [3w Ago, 2w Ago, Last Wk, This Wk]
-            
-            const now = new Date();
-            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-            // Week starts on Monday
-            const dayOfWeek = now.getDay() || 7; 
-            const weekStart = todayStart - ((dayOfWeek - 1) * 86400000);
-            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-            const sevenDaysAgo = new Date(todayStart - 6 * 86400000).getTime();
-
-            const limitType = appData.limitType || 'weekly';
-            let limitStart = weekStart;
-            if (limitType === 'daily') limitStart = todayStart;
-            else if (limitType === 'monthly') limitStart = monthStart;
-
-            appData.trans.forEach(t => {
-                const amt = parseInt(t.amt,10)||0;
-                const ts = t.timestamp || 0;
-                const inLimitPeriod = ts >= limitStart;
-                
-                if (t.type === 'EXPENSE') {
-                    if (t.source === 'CASH') c -= amt; else b -= amt;
-                    if (inLimitPeriod) w += amt;
-                } else if (t.type === 'INCOME' || t.type === 'BALANCE_CORRECTION') {
-                    if (t.source === 'CASH') c += amt; else b += amt;
-                    if (t.type === 'INCOME') {
-                        const src = t.source || 'Other';
-                        incomeStats[src] = (incomeStats[src] || 0) + amt;
-                    }
-                } else if (t.type === 'PAID_FOR' || t.type === 'SPLIT_MAIN') {
-                    if (t.source === 'CASH') c -= amt; else b -= amt;
-                } else if (t.type === 'PAID_BY' || t.type === 'SPLIT_SHARE') {
-                    if (inLimitPeriod) w += amt;
-                } else if (t.type === 'TRANSFER_IN') {
-                    if (t.source === 'CASH') c += amt; else b += amt;
-                } else if (t.type === 'TRANSFER_OUT') {
-                    if (t.source === 'CASH') c -= amt; else b -= amt;
-                } else if (t.type === 'TRF_DEP') {
-                    c -= amt; b += (amt - (parseInt(t.tax,10)||0));
-                } else if (t.type === 'TRF_WDL') {
-                    b -= (amt + (parseInt(t.tax,10)||0)); c += amt;
-                }
-
-                // 4-week calc
-                if (['EXPENSE','SPLIT_SHARE','PAID_BY'].includes(t.type)) {
-                    if (ts >= weekStart) fourWeekTotals[3] += amt;
-                    else if (ts >= weekStart - 86400000 * 7) fourWeekTotals[2] += amt;
-                    else if (ts >= weekStart - 86400000 * 14) fourWeekTotals[1] += amt;
-                    else if (ts >= weekStart - 86400000 * 21) fourWeekTotals[0] += amt;
-                }
-                if (ts >= sevenDaysAgo && ['EXPENSE','SPLIT_SHARE','PAID_BY'].includes(t.type)) {
-                    const dayKey = new Date(ts).toLocaleDateString('en-GB',{weekday:'short'});
-                    weekStats[dayKey] = (weekStats[dayKey]||0) + amt;
-                }
-                if (['EXPENSE','SPLIT_SHARE','PAID_BY'].includes(t.type)) {
-                    const cat = t.category || 'Other';
-                    catStats[cat] = (catStats[cat]||0) + amt;
-                }
-            });
-            
-            appData.cash = c; appData.bank = b; appData.week = w;
-            document.getElementById('heroTotalBalance').innerText = (c+b).toLocaleString();
-            document.getElementById('heroCashBal').innerText = c.toLocaleString();
-            document.getElementById('heroBankBal').innerText = b.toLocaleString();
-            
-            const pct = Math.min(100, Math.round((w / (appData.weekLimit || 1)) * 100));
-            document.getElementById('heroWeekBar').style.width = pct + '%';
-            document.getElementById('heroWeekText').innerText = `${w.toLocaleString()} / ${(appData.weekLimit || 0).toLocaleString()} PKR`;
-            
-            renderBalances();
-            renderActivity();
-            renderSummary(weekStats, catStats, incomeStats, fourWeekTotals);
-            lucide.createIcons();
-        }
-
-        window.renderBalances = () => {
-            let toRec = 0, toPay = 0, fHtml = '', sHtml = '';
-            Object.entries(appData.people).forEach(([name, bal]) => {
-                if (bal > 0) toRec += bal;
-                if (bal < 0) toPay += Math.abs(bal);
-                
-                const meta = appData.contactsMeta[name.replace(/[^a-zA-Z0-9]/g, '_')] || {};
-                const isBlue = !!meta.linkedUid;
-                const cRing = isBlue ? 'border-blue-500' : 'border-greenZone';
-                const cIcon = isBlue ? 'text-blue-500' : 'text-greenZone';
-                
-                let badgeHtml = '';
-                if (bal > 0) {
-                    badgeHtml = `<p class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-50 text-green-700 inline-block mt-0.5">Owes you ${Math.abs(bal).toLocaleString()} PKR</p>`;
-                } else if (bal < 0) {
-                    badgeHtml = `<p class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600 inline-block mt-0.5">You owe ${Math.abs(bal).toLocaleString()} PKR</p>`;
-                } else {
-                    badgeHtml = `<p class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 inline-block mt-0.5">Settled</p>`;
-                }
-
-                fHtml += `<div class="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full border-2 ${cRing} flex items-center justify-center shrink-0"><i data-lucide="user" class="w-5 h-5 ${cIcon}"></i></div>
-                    <div class="flex-1 cursor-pointer" onclick="openFriendLedger('${name.replace(/'/g, "\\'")}')"><p class="font-bold text-sm text-ink">${esc(name)}</p>${badgeHtml}</div>
-                    <button onclick="openSettle('${name}')" class="px-3 py-1.5 bg-canvas rounded-xl text-xs font-bold text-ink border border-border">Settle</button>
-                </div>`;
-            });
-            document.getElementById('balToReceive').innerText = toRec.toLocaleString();
-            document.getElementById('balToPay').innerText = toPay.toLocaleString();
-            document.getElementById('friendsList').innerHTML = fHtml || '<p class="text-center text-ink-muted text-xs py-4">No pending balances.</p>';
-
-            appData.subs.forEach(s => {
-                sHtml += `<div class="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center shrink-0"><i data-lucide="${s.icon||'calendar-clock'}" class="w-5 h-5 text-indigo-600"></i></div>
-                    <div class="flex-1"><p class="font-bold text-sm text-ink">${esc(s.name)}</p><p class="text-[10px] text-ink-muted">${parseInt(s.amt).toLocaleString()} PKR • ${s.source}</p></div>
-                    <div class="flex flex-col items-end gap-1">
-                        <p class="text-[10px] font-bold text-ink">Due: ${s.dueDate}</p>
-                        <div class="flex gap-1 mt-1">
-                            <button onclick="renewSub('${s.id}')" class="px-2 py-1 bg-indigo-600 text-white text-[10px] font-bold rounded-lg active:scale-95">Renew</button>
-                            <button onclick="deleteSub('${s.id}')" class="px-2 py-1 bg-red-50 text-red-600 text-[10px] font-bold rounded-lg active:scale-95"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
-                        </div>
-                    </div>
-                </div>`;
-            });
-            document.getElementById('subsList').innerHTML = sHtml || '<p class="text-center text-ink-muted text-xs py-4">No active subscriptions.</p>';
-            lucide.createIcons();
-        };
-
-        window.renderActivity = () => {
-            const f = appData.filterObj;
-            f.q = document.getElementById('activitySearch').value.toLowerCase();
-            
-            const feed = document.getElementById('activityFeed');
-            let html = '';
-            appData.trans.forEach(t => {
-                if (f.c === 'EXPENSES' && t.type !== 'EXPENSE') return;
-                if (f.c === 'SPLITS' && !t.type.startsWith('SPLIT_')) return;
-                if (f.c === 'TRANSFERS' && !t.type.startsWith('TRF_') && !t.type.startsWith('TRANSFER_')) return;
-                if (t.type === 'SPLIT_SHARE' || t.type === 'SPLIT_DEBIT') return;
-                if (f.q && !(t.desc || '').toLowerCase().includes(f.q) && !(t.source || '').toLowerCase().includes(f.q) && !(t.person || '').toLowerCase().includes(f.q) && !(t.friends || []).join(' ').toLowerCase().includes(f.q)) return;
-
-                const amt = parseInt(t.amt,10)||0;
-                let sign = '', color = 'text-ink', ic = t.icon || 'receipt';
-                if (['EXPENSE', 'PAID_FOR', 'SPLIT_MAIN', 'TRANSFER_OUT', 'TRF_DEP'].includes(t.type)) { sign = '-'; color = 'text-red-500'; }
-                else if (['INCOME', 'TRANSFER_IN', 'PAID_BY', 'TRF_WDL', 'BALANCE_CORRECTION'].includes(t.type)) { sign = '+'; color = 'text-green-600'; }
-                if (t.type === 'BALANCE_CORRECTION') ic = 'ghost';
-                
-                html += `<div class="flex items-center gap-3 bg-card p-3 rounded-2xl border border-border cursor-pointer active:scale-95" onclick="openEditTx('${t.id}')">
-                    <div class="w-10 h-10 rounded-xl bg-canvas border border-border flex items-center justify-center shrink-0 text-ink-muted"><i data-lucide="${ic}" class="w-5 h-5"></i></div>
-                    <div class="flex-1 overflow-hidden"><p class="font-bold text-sm text-ink truncate">${esc(t.desc)}</p><p class="text-[10px] text-ink-muted">${t.date} • ${t.source}</p></div>
-                    <p class="font-bold ${color} tabular-nums text-sm">${sign}${amt.toLocaleString()}</p>
-                </div>`;
-            });
-            feed.innerHTML = html || '<p class="text-center text-ink-muted text-xs py-4">No activity found.</p>';
-            lucide.createIcons();
-        };
-
-        window.filterActivity = (c) => {
-            appData.filterObj.c = c;
-            ['ALL','EXPENSES','SPLITS','TRANSFERS'].forEach(k => {
-                const b = document.getElementById('flt_'+k);
-                if(k===c) { b.className = 'px-3 py-1.5 rounded-full bg-ink text-white text-xs font-bold shrink-0'; }
-                else { b.className = 'px-3 py-1.5 rounded-full bg-card border border-border text-ink-muted text-xs font-bold shrink-0'; }
-            });
-            renderActivity();
-        };
-
-        const ALL_CATS = [
-            {n:'Food', i:'utensils'},{n:'Transport', i:'car'},{n:'Utilities', i:'zap'},
-            {n:'Shopping', i:'shopping-bag'},{n:'Entertainment', i:'film'},{n:'Health', i:'heart'},
-            {n:'Bills', i:'receipt'},{n:'Groceries', i:'shopping-cart'},{n:'Travel', i:'plane'},
-            {n:'Education', i:'graduation-cap'},{n:'Personal', i:'user'},{n:'Gifts', i:'gift'},
-            {n:'Pets', i:'paw-print'},{n:'Tech', i:'smartphone'},{n:'Home', i:'home'},
-            {n:'Other', i:'layout-grid'}
-        ];
-        const CAT_ICONS = Object.fromEntries(ALL_CATS.map(c => [c.n, c.i]));
-
-        function renderSummary(weekStats, catStats, incomeStats, fourWeekTotals) {
-            // Render 4-Week Comparison
-            if (fourWeekTotals) {
-                const fwChart = document.getElementById('fourWeekChart');
-                const labels = ['3w Ago', '2w Ago', 'Last Wk', 'This Wk'];
-                const maxFw = Math.max(...fourWeekTotals, 100);
-                let fwHtml = '';
-                fourWeekTotals.forEach((val, idx) => {
-                    const h = Math.max(10, Math.round((val/maxFw)*100));
-                    fwHtml += `<div class="flex flex-col items-center flex-1 gap-1"><div class="w-full bg-tab/20 rounded-t-sm relative flex items-end justify-center" style="height: 100px"><div class="w-full bg-tab rounded-t-sm transition-all relative group" style="height: ${h}%"><div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-ink text-white text-[9px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">${val.toLocaleString()}</div></div></div><span class="text-[9px] font-bold text-ink-muted">${labels[idx]}</span></div>`;
-                });
-                if (fwChart) fwChart.innerHTML = fwHtml;
-                
-                const compBadge = document.getElementById('summaryWeekComparison');
-                if (compBadge) {
-                    const thisWk = fourWeekTotals[3];
-                    const lastWk = fourWeekTotals[2];
-                    if (lastWk === 0) {
-                        compBadge.innerText = 'No data for last week';
-                        compBadge.className = 'text-xs font-bold text-ink-muted';
-                    } else {
-                        const pct = Math.round(((thisWk - lastWk) / lastWk) * 100);
-                        if (pct > 0) {
-                            compBadge.innerText = `▲ ${pct}% vs last week`;
-                            compBadge.className = 'text-xs font-bold text-red-500';
-                        } else if (pct < 0) {
-                            compBadge.innerText = `▼ ${Math.abs(pct)}% vs last week`;
-                            compBadge.className = 'text-xs font-bold text-green-600';
-                        } else {
-                            compBadge.innerText = 'Same as last week';
-                            compBadge.className = 'text-xs font-bold text-ink-muted';
-                        }
-                    }
-                }
-            }
-            const chart = document.getElementById('burnChart');
-            const totalBurn = Object.values(weekStats).reduce((a,b)=>a+b, 0);
-            document.getElementById('summaryBurnTotal').innerText = totalBurn.toLocaleString() + ' PKR';
-            
-            const max = Math.max(...Object.values(weekStats), 100);
-            let cHtml = '';
-            ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d => {
-                const val = weekStats[d]||0;
-                const h = Math.max(10, Math.round((val/max)*100));
-                cHtml += `<div class="flex flex-col items-center flex-1 gap-1"><div class="w-full bg-tab/20 rounded-t-sm relative flex items-end justify-center" style="height: 100px"><div class="w-full bg-tab rounded-t-sm transition-all relative group" style="height: ${h}%"><div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-ink text-white text-[9px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">${val}</div></div></div><span class="text-[9px] font-bold text-ink-muted">${d}</span></div>`;
-            });
-            chart.innerHTML = cHtml;
-
-            let catHtml = '';
-            const total = Object.values(catStats).reduce((a,b)=>a+b, 0) || 1;
-            
-            document.getElementById('summaryCatDetail').innerText = total > 1 ? `Based on ${total.toLocaleString()} PKR total spend` : 'No spending data';
-            
-            Object.entries(catStats).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([cat, val]) => {
-                const pct = Math.round((val/total)*100);
-                const ic = CAT_ICONS[cat] || 'tag';
-                catHtml += `<div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-canvas border border-border flex items-center justify-center shrink-0"><i data-lucide="${ic}" class="w-4 h-4 text-ink"></i></div><div class="flex-1"><p class="text-sm font-bold flex justify-between"><span>${cat}</span><span class="text-[10px] text-ink-muted bg-canvas px-1.5 rounded">${pct}%</span></p><div class="w-full h-1.5 bg-border rounded-full mt-1.5"><div class="h-full bg-ink rounded-full" style="width: ${pct}%"></div></div></div><p class="text-sm font-bold tabular-nums text-right w-16">${val.toLocaleString()}</p></div>`;
-            });
-            document.getElementById('catSpendingList').innerHTML = catHtml || '<p class="text-xs text-ink-muted">No spending to categorize.</p>';
-
-            let incHtml = '';
-            const totalInc = Object.values(incomeStats).reduce((a,b)=>a+b, 0) || 1;
-            document.getElementById('summaryIncomeDetail').innerText = totalInc > 1 ? `Based on ${totalInc.toLocaleString()} PKR total income` : 'No income data';
-            
-            Object.entries(incomeStats).sort((a,b)=>b[1]-a[1]).forEach(([src, val]) => {
-                const pct = Math.round((val/totalInc)*100);
-                const ic = src === 'Cash' ? 'banknote' : 'credit-card';
-                incHtml += `<div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-canvas border border-border flex items-center justify-center shrink-0"><i data-lucide="${ic}" class="w-4 h-4 text-ink"></i></div><div class="flex-1"><p class="text-sm font-bold flex justify-between"><span>${src}</span><span class="text-[10px] text-ink-muted bg-canvas px-1.5 rounded">${pct}%</span></p><div class="w-full h-1.5 bg-border rounded-full mt-1.5"><div class="h-full bg-ink rounded-full" style="width: ${pct}%"></div></div></div><p class="text-sm font-bold tabular-nums text-right w-16">${val.toLocaleString()}</p></div>`;
-            });
-            document.getElementById('incomeSpendingList').innerHTML = incHtml || '<p class="text-xs text-ink-muted">No income logged.</p>';
-        }
-        // Firebase Batch Ops & Edits
-        window.executeTxList = async (txList) => {
-            if(window.setWizLoading) window.setWizLoading(true);
-            try {
-                const batch = writeBatch(db);
-                const uid = currentUser.uid;
-                const deltas = {};
-            
-            const mirrorPromises = txList.map(async (tx) => {
-                const ref = doc(collection(db, 'users', uid, 'transactions'));
-                batch.set(ref, tx);
-                
-                if (tx.type === 'PAID_FOR' || tx.type === 'SPLIT_DEBIT' || tx.type === 'TRANSFER_OUT') {
-                    deltas[tx.person] = (deltas[tx.person] || 0) + tx.amt;
-                } else if (tx.type === 'PAID_BY' || tx.type === 'TRANSFER_IN') {
-                    deltas[tx.person] = (deltas[tx.person] || 0) - tx.amt;
-                }
-
-                if (tx.person && tx.person !== 'Self') {
-                    const safeId = tx.person.replace(/[^a-zA-Z0-9]/g, '_');
-                    const ex = appData.contactsMeta[safeId];
-                    if (ex && ex.linkedEmail) {
-                        try {
-                            const friendDirSnap = await getDoc(doc(db, 'userDirectory', ex.linkedEmail.toLowerCase()));
-                            if (friendDirSnap.exists()) {
-                                const friendUid = friendDirSnap.data().uid;
-                                let mirrorType = null;
-                                if (tx.type === 'PAID_FOR' || tx.type === 'SPLIT_DEBIT') mirrorType = 'PAID_BY';
-                                else if (tx.type === 'PAID_BY') mirrorType = 'PAID_FOR';
-                                else if (tx.type === 'TRANSFER_OUT') mirrorType = 'TRANSFER_IN';
-                                else if (tx.type === 'TRANSFER_IN') mirrorType = 'TRANSFER_OUT';
-
-                                if (mirrorType) {
-                                    const mirrorTx = { ...tx };
-                                    delete mirrorTx.id; // Prevent overwriting their transactions
-                                    mirrorTx.type = mirrorType;
-                                    mirrorTx.person = appData.userName;
-                                    mirrorTx.source = mirrorType === 'TRANSFER_IN' ? 'CASH' : 'NONE';
-                                    
-                                    const friendTxRef = doc(collection(db, 'users', friendUid, 'transactions')); // Generate new ID
-                                    batch.set(friendTxRef, mirrorTx);
-
-                                    let friendDelta = 0;
-                                    if (mirrorType === 'PAID_FOR' || mirrorType === 'TRANSFER_OUT') friendDelta = mirrorTx.amt;
-                                    else if (mirrorType === 'PAID_BY' || mirrorType === 'TRANSFER_IN') friendDelta = -mirrorTx.amt;
-
-                                    if (friendDelta !== 0) {
-                                        const mySafeIdInFriend = appData.userName.replace(/[^a-zA-Z0-9]/g, '_');
-                                        const friendContactRef = doc(db, 'users', friendUid, 'contacts', mySafeIdInFriend);
-                                        const friendContactSnap = await getDoc(friendContactRef);
-                                        const currentBalance = friendContactSnap.exists() ? (friendContactSnap.data().balance || 0) : 0;
-                                        
-                                        batch.set(friendContactRef, {
-                                            name: appData.userName,
-                                            balance: currentBalance + friendDelta,
-                                            linkedEmail: currentUser.email.toLowerCase()
-                                        }, { merge: true });
-                                    }
-                                }
-                            }
-                        } catch (err) {
-                            console.error('Mirror sync failed', err);
-                        }
-                    }
-                }
-            });
-
-            await Promise.all(mirrorPromises);
-
-            for (const [name, d] of Object.entries(deltas)) {
-                if (!name || name === 'Self' || d === 0) continue;
-                const safeId = name.replace(/[^a-zA-Z0-9]/g, '_');
-                const ex = appData.contactsMeta[safeId] || { balance: 0 };
-                batch.set(doc(db, 'users', uid, 'contacts', safeId), {
-                    name, balance: (ex.balance || 0) + d, linkedUid: ex.linkedUid || null, linkedEmail: ex.linkedEmail || '', whatsapp: ex.whatsapp || ''
-                }, { merge: true });
-            }
-            await batch.commit();
-            } finally {
-                if(window.setWizLoading) window.setWizLoading(false);
-            }
-        };
-
-        window.openEditTx = (id) => {
-            const tx = appData.trans.find(t => t.id === id);
-            if (!tx) return;
-            document.getElementById('editTxId').value = id;
-            document.getElementById('editTxAmt').value = tx.amt;
-            document.getElementById('editTxDesc').value = tx.desc;
-            document.getElementById('editTxSource').value = tx.source || 'CASH';
-            if (document.getElementById('editTxSource_label')) {
-                const sel = document.getElementById('editTxSource');
-                document.getElementById('editTxSource_label').innerText = sel.options[sel.selectedIndex].innerText;
-            }
-            openModal('editTx');
-            window.makeSelectsCustom();
-            
-            // Add Delete button to Footer dynamically
-            const footer = document.querySelector('#modal-editTx .border-t');
-            if (footer.children.length === 1) {
-                const delBtn = document.createElement('button');
-                delBtn.className = "py-3 px-4 bg-red-50 text-red-600 font-bold rounded-xl active:scale-95 shrink-0";
-                delBtn.innerHTML = '<i data-lucide="trash-2" class="w-5 h-5"></i>';
-                delBtn.onclick = () => deleteTx(id);
-                footer.appendChild(delBtn);
-                lucide.createIcons();
-            }
-        };
-
-        window.saveEditTx = async () => {
-            const id = document.getElementById('editTxId').value;
-            const amt = parseInt(document.getElementById('editTxAmt').value, 10);
-            const desc = document.getElementById('editTxDesc').value;
-            const source = document.getElementById('editTxSource').value;
-            if (!amt) return;
-            
-            if(window.setWizLoading) window.setWizLoading(true);
-            try {
-                const tx = appData.trans.find(t => t.id === id);
-                if (tx && tx.amt !== amt && tx.person && tx.person !== 'Self') {
-                    // Update friend balance delta
-                    const diff = amt - tx.amt;
-                    let delta = 0;
-                    if (tx.type === 'SPLIT_DEBIT' || tx.type === 'PAID_FOR' || tx.type === 'TRANSFER_OUT') delta = diff;
-                    else if (tx.type === 'PAID_BY' || tx.type === 'TRANSFER_IN') delta = -diff;
-                    
-                    if (delta !== 0) {
-                        const safeId = tx.person.replace(/[^a-zA-Z0-9]/g, '_');
-                        await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js").then(m => {
-                            m.setDoc(m.doc(db, 'users', currentUser.uid, 'contacts', safeId), { balance: m.increment(delta) }, { merge: true });
-                        });
-                    }
-                }
-                
-                await updateDoc(doc(db, 'users', currentUser.uid, 'transactions', id), { amt, desc, source });
-                closeModal();
-            } finally {
-                if(window.setWizLoading) window.setWizLoading(false);
-            }
-        };
-
-                        window.deleteTx = async (id) => {
-            const tx = appData.trans.find(t => t.id === id);
-            if (!tx || !await customConfirm('Delete transaction?')) return;
-            
-            if(window.setWizLoading) window.setWizLoading(true);
-            try {
-                const toDelete = tx.syncId ? appData.trans.filter(t => t.syncId === tx.syncId) : [tx];
-                const batch = writeBatch(db);
-                const uid = currentUser.uid;
-                const deltas = {};
-
-                for (const dTx of toDelete) {
-                    batch.delete(doc(db, 'users', uid, 'transactions', dTx.id));
-                    
-                    let delta = 0;
-                    if (dTx.type === 'SPLIT_DEBIT' || dTx.type === 'PAID_FOR' || dTx.type === 'TRANSFER_OUT') delta = -dTx.amt;
-                    else if (dTx.type === 'PAID_BY' || dTx.type === 'TRANSFER_IN') delta = dTx.amt;
-                    
-                    if (delta !== 0 && dTx.person && dTx.person !== 'Self') {
-                        deltas[dTx.person] = (deltas[dTx.person] || 0) + delta;
-                        
-                        // Mirror delete
-                        const safeId = dTx.person.replace(/[^a-zA-Z0-9]/g, '_');
-                        const ex = appData.contactsMeta[safeId];
-                        if (ex && ex.linkedEmail && dTx.syncId) {
-                            try {
-                                const friendDirSnap = await getDoc(doc(db, 'userDirectory', ex.linkedEmail.toLowerCase()));
-                                if (friendDirSnap.exists()) {
-                                    const friendUid = friendDirSnap.data().uid;
-                                    
-                                    // Query friend's transactions by syncId
-                                    const qTxs = query(collection(db, 'users', friendUid, 'transactions'), where('syncId', '==', dTx.syncId));
-                                    const snap = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js").then(m=>m.getDocs(qTxs));
-                                    snap.forEach(fTx => {
-                                        batch.delete(doc(db, 'users', friendUid, 'transactions', fTx.id));
-                                    });
-                                    
-                                    // Revert their contact balance
-                                    const mySafeIdInFriend = appData.userName.replace(/[^a-zA-Z0-9]/g, '_');
-                                    batch.set(doc(db, 'users', friendUid, 'contacts', mySafeIdInFriend), { balance: increment(-delta) }, { merge: true });
-                                }
-                            } catch(err) { console.error("Mirror delete failed", err); }
-                        }
-                    }
-                }
-                
-                for (const [person, delta] of Object.entries(deltas)) {
-                    const safeId = person.replace(/[^a-zA-Z0-9]/g, '_');
-                    batch.set(doc(db, 'users', uid, 'contacts', safeId), { balance: increment(delta) }, { merge: true });
-                }
-                
-                await batch.commit();
-                closeModal();
-            } catch (e) {
-                console.error(e);
-                await customAlert("Error deleting transaction: " + e.message);
-            } finally {
-                if(window.setWizLoading) window.setWizLoading(false);
-            }
-        };
-
-        window.deleteAllData = async () => {
-            if(!await customConfirm("Are you sure you want to delete all transactions, contacts, and subscriptions? This cannot be undone.")) return;
-            if(window.setWizLoading) window.setWizLoading(true);
-            try {
-                const batch = writeBatch(db);
-                for(const t of appData.trans) batch.delete(doc(db, 'users', currentUser.uid, 'transactions', t.id));
-                for(const cid of Object.keys(appData.contactsMeta)) batch.delete(doc(db, 'users', currentUser.uid, 'contacts', cid));
-                for(const s of appData.subs) batch.delete(doc(db, 'users', currentUser.uid, 'subscriptions', s.id));
-                await batch.commit();
-                await customAlert("All data deleted.");
-                closeModal();
-            } catch(e) {
-                await customAlert("Error deleting data: " + e.message);
-            } finally {
-                if(window.setWizLoading) window.setWizLoading(false);
-            }
-        };
-
-        window.logoutUser = async () => {
-            if(!await customConfirm("Are you sure you want to sign out?")) return;
-            try {
-                await signOut(auth);
-                closeModal();
-            } catch(e) {
-                await customAlert("Failed to sign out.");
-            }
-        };
-
-        window.openFriendLedger = (name) => { filterActivity('ALL'); document.getElementById('activitySearch').value = name.toLowerCase(); switchTab('activity'); renderActivity(); };
-        window.openAccountLedger = (src) => { filterActivity('ALL'); document.getElementById('activitySearch').value = src; switchTab('activity'); renderActivity(); };
-        // Export / Import
-        window.exportData = () => {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData.trans));
-            const node = document.createElement('a'); node.setAttribute("href", dataStr); node.setAttribute("download", "splitify_backup.json"); node.click();
-        };
-        window.importData = (inp) => {
-            if(!inp.files[0]) return;
-            const r = new FileReader();
-            r.onload = async (e) => {
-                try {
-                    const j = JSON.parse(e.target.result);
-                    const b = writeBatch(db);
-                    j.forEach(tx => { 
-                        delete tx.id; 
-                        b.set(doc(collection(db, 'users', currentUser.uid, 'transactions')), tx); 
-                    });
-                    await b.commit();
-                    customAlert("Imported!");
-                } catch(err) { customAlert("Invalid File"); }
-            };
-            r.readAsText(inp.files[0]);
-        };
-
-        // Icon Library
-        const ICON_LIBRARY = ['receipt','coffee','utensils','shopping-bag','shopping-cart','car','bus','train','plane','smartphone','wifi','zap','droplet','home','gamepad-2','film','music','tv','book','stethoscope','pill','heart-pulse','dumbbell','scissors','briefcase','graduation-cap','pen-tool','gift','party-popper','baby','paw-print','hammer','wrench','smile','frown','angry','laugh','users','user','heart','star','sun','moon','cloud','cloud-rain'];
-        window.openIconPicker = () => { document.getElementById('iconSearch').value = ''; renderIconPicker(); openModal('icons'); };
-        window.renderIconPicker = () => {
-            const q = document.getElementById('iconSearch').value.toLowerCase();
-            const g = document.getElementById('iconGrid');
-            let h = '';
-            ICON_LIBRARY.filter(i => i.includes(q)).forEach(i => {
-                h += `<button onclick="selectIcon('${i}')" class="w-12 h-12 bg-canvas border border-border rounded-xl flex items-center justify-center active:scale-95 text-ink-muted hover:text-ink"><i data-lucide="${i}" class="w-6 h-6"></i></button>`;
-            });
-            g.innerHTML = h;
-            lucide.createIcons();
-        };
-        window.selectIcon = (ic) => {
-            const v = document.getElementById('wizIconView'); const inp = document.getElementById('wizIcon');
-            if(v) { v.setAttribute('data-lucide', ic); lucide.createIcons(); }
-            if(inp) inp.value = ic;
-            document.getElementById('modal-icons').classList.remove('active');
-        };
-
-
-        window.deleteSub = async (id) => {
-            if(!await customConfirm('Delete subscription?')) return;
-            await deleteDoc(doc(db, 'users', currentUser.uid, 'subscriptions', id));
-        };
-        window.renewSub = async (id) => {
-            const s = appData.subs.find(sub => sub.id === id);
-            if(!s) return;
-            const now = Date.now();
-            await executeTxList([{ type: 'EXPENSE', amt: s.amt, desc: s.name, source: s.source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, icon: s.icon||'calendar-clock', syncId: now.toString() }]);
-            customAlert(`Renewed ${s.name} for ${s.amt} PKR!`);
-        };
-
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js').catch(err => {
@@ -1674,7 +840,4 @@
                 });
             });
         }
-    </script>
-</body>
-</html>
-
+</script></body></html>
