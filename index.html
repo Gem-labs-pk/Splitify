@@ -159,7 +159,7 @@
                     </button>
                     <button onclick="openWizard('transfer')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition shadow-sm border-b-2 border-border">
                         <div class="w-10 h-10 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center"><i data-lucide="arrow-left-right" class="w-5 h-5"></i></div>
-                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Cash â‡„<br>Digital</span>
+                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Cash ⇄<br>Digital</span>
                     </button>
                     <button onclick="openWizard('subscriptions')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition shadow-sm border-b-2 border-border">
                         <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="calendar-clock" class="w-5 h-5"></i></div>
@@ -448,12 +448,12 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, writeBatch, deleteDoc, updateDoc, query, where, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, getDocs, collection, onSnapshot, writeBatch, deleteDoc, updateDoc, query, where, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         const firebaseConfig = { apiKey: "AIzaSyCmbgxvViaqV3hiUJPR_dDTXwxNr7MY5Rk", authDomain: "splitify-live.firebaseapp.com", projectId: "splitify-live", storageBucket: "splitify-live.firebasestorage.app", messagingSenderId: "253222541671", appId: "1:253222541671:web:021272dedd7ff13871f7c2", measurementId: "G-7DGL1JN536" };
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 
         window.currentUser = null;
         window.appData = { cash: 0, bank: 0, week: 0, weekLimit: 2500, trans: [], people: {}, contactsMeta: {}, subs: [], userName: '', customPhotoURL: null, whatsapp: '', tourActive: false, tourStep: 0, filterObj: { q: '', c: 'ALL' } };
@@ -461,6 +461,20 @@
 
         window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
 
+        
+        window.esc = (str) => {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, (match) => {
+                const escape = {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                };
+                return escape[match];
+            });
+        };
         window.onload = () => {
             lucide.createIcons();
             window.makeSelectsCustom();
@@ -503,7 +517,7 @@
                     snap.forEach(d => {
                         const req = d.data();
                         html += `<div class="bg-blue-50 border border-blue-200 p-3 rounded-xl flex items-center justify-between shadow-sm">
-                            <div><p class="text-xs font-bold text-blue-900">${req.fromName} wants to connect</p><p class="text-[10px] text-blue-700">${req.from}</p></div>
+                            <div><p class="text-xs font-bold text-blue-900">${esc(req.fromName)} wants to connect</p><p class="text-[10px] text-blue-700">${esc(req.from)}</p></div>
                             <button onclick="acceptFriend('${d.id}', '${req.from}', '${req.fromName}')" class="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg shadow-sm active:scale-95">Accept</button>
                         </div>`;
                     });
@@ -839,7 +853,7 @@
 
                 fHtml += `<div class="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3">
                     <div class="w-10 h-10 rounded-full border-2 ${cRing} flex items-center justify-center shrink-0"><i data-lucide="user" class="w-5 h-5 ${cIcon}"></i></div>
-                    <div class="flex-1 cursor-pointer" onclick="openFriendLedger('${name.replace(/'/g, "\\'")}')"><p class="font-bold text-sm text-ink">${name}</p>${badgeHtml}</div>
+                    <div class="flex-1 cursor-pointer" onclick="openFriendLedger('${name.replace(/'/g, "\\'")}')"><p class="font-bold text-sm text-ink">${esc(name)}</p>${badgeHtml}</div>
                     <button onclick="openSettle('${name}')" class="px-3 py-1.5 bg-canvas rounded-xl text-xs font-bold text-ink border border-border">Settle</button>
                 </div>`;
             });
@@ -850,7 +864,7 @@
             appData.subs.forEach(s => {
                 sHtml += `<div class="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3">
                     <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center shrink-0"><i data-lucide="${s.icon||'calendar-clock'}" class="w-5 h-5 text-indigo-600"></i></div>
-                    <div class="flex-1"><p class="font-bold text-sm text-ink">${s.name}</p><p class="text-[10px] text-ink-muted">${parseInt(s.amt).toLocaleString()} PKR â€¢ ${s.source}</p></div>
+                    <div class="flex-1"><p class="font-bold text-sm text-ink">${esc(s.name)}</p><p class="text-[10px] text-ink-muted">${parseInt(s.amt).toLocaleString()} PKR • ${s.source}</p></div>
                     <div class="flex flex-col items-end gap-1">
                         <p class="text-[10px] font-bold text-ink">Due: ${s.dueDate}</p>
                         <div class="flex gap-1 mt-1">
@@ -885,7 +899,7 @@
                 
                 html += `<div class="flex items-center gap-3 bg-card p-3 rounded-2xl border border-border cursor-pointer active:scale-95" onclick="openEditTx('${t.id}')">
                     <div class="w-10 h-10 rounded-xl bg-canvas border border-border flex items-center justify-center shrink-0 text-ink-muted"><i data-lucide="${ic}" class="w-5 h-5"></i></div>
-                    <div class="flex-1 overflow-hidden"><p class="font-bold text-sm text-ink truncate">${t.desc}</p><p class="text-[10px] text-ink-muted">${t.date} â€¢ ${t.source}</p></div>
+                    <div class="flex-1 overflow-hidden"><p class="font-bold text-sm text-ink truncate">${esc(t.desc)}</p><p class="text-[10px] text-ink-muted">${t.date} • ${t.source}</p></div>
                     <p class="font-bold ${color} tabular-nums text-sm">${sign}${amt.toLocaleString()}</p>
                 </div>`;
             });
@@ -1095,6 +1109,29 @@
                     
                     if (delta !== 0 && dTx.person && dTx.person !== 'Self') {
                         deltas[dTx.person] = (deltas[dTx.person] || 0) + delta;
+                        
+                        // Mirror delete
+                        const safeId = dTx.person.replace(/[^a-zA-Z0-9]/g, '_');
+                        const ex = appData.contactsMeta[safeId];
+                        if (ex && ex.linkedEmail && dTx.syncId) {
+                            try {
+                                const friendDirSnap = await getDoc(doc(db, 'userDirectory', ex.linkedEmail.toLowerCase()));
+                                if (friendDirSnap.exists()) {
+                                    const friendUid = friendDirSnap.data().uid;
+                                    
+                                    // Query friend's transactions by syncId
+                                    const qTxs = query(collection(db, 'users', friendUid, 'transactions'), where('syncId', '==', dTx.syncId));
+                                    const snap = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js").then(m=>m.getDocs(qTxs));
+                                    snap.forEach(fTx => {
+                                        batch.delete(doc(db, 'users', friendUid, 'transactions', fTx.id));
+                                    });
+                                    
+                                    // Revert their contact balance
+                                    const mySafeIdInFriend = appData.userName.replace(/[^a-zA-Z0-9]/g, '_');
+                                    batch.set(doc(db, 'users', friendUid, 'contacts', mySafeIdInFriend), { balance: increment(-delta) }, { merge: true });
+                                }
+                            } catch(err) { console.error("Mirror delete failed", err); }
+                        }
                     }
                 }
                 
@@ -1389,7 +1426,7 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
             aiChatHistory.push({ role: 'user', parts: userParts });
 
             const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${key}`;
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
             const delays = [600, 1200, 2000];
             
             try {
@@ -1473,7 +1510,7 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
                         txs.push({ type: 'SPLIT_SHARE', amt: share, desc: a.description+' (My Share)', person: 'Self', source: 'NONE', date, timestamp: now+1, syncId: now.toString() });
                         (a.split_with||[]).forEach((p, i) => txs.push({ type: 'SPLIT_DEBIT', amt: share, desc: a.description, person: p, source: 'NONE', date, timestamp: now+2+i, syncId: now.toString() }));
                     } else {
-                        txs.push({ type: 'PAID_BY', amt: share, desc: a.description+` (Paid by ${a.payer})`, person: a.payer, source: 'CASH', date, timestamp: now, syncId: now.toString() });
+                        txs.push({ type: 'PAID_BY', amt: share, desc: a.description+` (Paid by ${a.payer})`, person: a.payer, source: 'NONE', date, timestamp: now, syncId: now.toString() });
                     }
                     await executeTxList(txs);
                 } else if (n === 'record_friend_payment') {
@@ -1507,7 +1544,327 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
             if(c) c.querySelector('.ai-card-actions').innerHTML = `<p class="w-full text-center text-[10px] font-bold text-ink-muted bg-canvas border border-border py-1.5 rounded">Action Cancelled</p>`;
         };
 
-        if ('serviceWorker' in navigator) {
+        
+        window.wizGoBack = () => {
+            closeModal();
+        };
+
+        window.openWizard = (mode) => {
+            const body = document.getElementById('wizardBody');
+            const footer = document.getElementById('wizardFooter');
+            const title = document.getElementById('wizardTitle');
+            
+            document.getElementById('wizardBackBtn').classList.remove('hidden');
+            
+            let bHtml = '';
+            let fHtml = '';
+            
+            const friendsOpts = Object.keys(appData.people).map(p => `<option value="${p}">${p}</option>`).join('');
+            const catOpts = ALL_CATS.map(c => `<option value="${c.n}">${c.n}</option>`).join('');
+            
+            if (mode === 'expense') {
+                title.innerText = 'Add Expense';
+                bHtml = `
+                    <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
+                    <div class="mt-4 flex items-center gap-3">
+                        <button onclick="openIconPicker()" class="w-12 h-12 rounded-xl border border-border bg-canvas flex items-center justify-center text-ink shrink-0 active:scale-95"><i id="wizIconView" data-lucide="receipt" class="w-6 h-6"></i></button>
+                        <div class="flex-1"><p class="text-xs font-bold text-ink-muted">Icon</p><p class="text-sm font-bold text-ink">Choose Icon</p></div>
+                        <input type="hidden" id="wizIcon" value="receipt">
+                    </div>
+                `;
+                fHtml = `<button onclick="saveWizardExpense()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Expense</button>`;
+            }
+            else if (mode === 'send' || mode === 'receive') {
+                title.innerText = mode === 'send' ? 'Send Money' : 'Receive Money';
+                bHtml = `
+                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
+                    <datalist id="friendsListDatalist">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\/option>/g, '')}</datalist>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizNote" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
+                `;
+                fHtml = `<button onclick="saveWizardTransfer('${mode}')" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save ${mode === 'send' ? 'Transfer' : 'Receipt'}</button>`;
+            }
+            else if (mode === 'split') {
+                title.innerText = 'Split Bill';
+                bHtml = `
+                    <div><p class="text-xs font-bold text-ink-muted mb-1">Total Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Paid By</p><input type="text" id="wizPayer" list="friendsListDatalistSelf" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Self or Friend Name" value="Self"></div>
+                    <datalist id="friendsListDatalistSelf"><option value="Self">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\/option>/g, '')}</datalist>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Split Mode</p><select id="wizSplitMode" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="Equal">Equal</option><option value="Exact Amounts">Exact Amounts</option><option value="Percentages">Percentages</option></select></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Split With (comma separated names)</p><input type="text" id="wizSplitWith" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Friend1, Friend2"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet (if Self paid)</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
+                `;
+                fHtml = `<button onclick="saveWizardSplit()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Split</button>`;
+            }
+            else if (mode === 'paidFor' || mode === 'paidBy') {
+                title.innerText = mode === 'paidFor' ? 'Paid For Friend' : 'Paid By Friend';
+                bHtml = `
+                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
+                    <div class="mt-4" ${mode === 'paidBy' ? 'style="display:none;"' : ''}><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
+                `;
+                fHtml = `<button onclick="saveWizardPaid('${mode}')" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save</button>`;
+            }
+            else if (mode === 'transfer') {
+                title.innerText = 'Transfer Cash ⇄ Bank';
+                bHtml = `
+                    <div><p class="text-xs font-bold text-ink-muted mb-1">Direction</p><select id="wizDir" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="TRF_DEP">Cash -> Bank (Deposit)</option><option value="TRF_WDL">Bank -> Cash (Withdraw)</option></select></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Fee / Tax</p><input type="number" id="wizTax" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" value="0"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizNote" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                `;
+                fHtml = `<button onclick="saveWizardCashBank()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Transfer</button>`;
+            }
+            else if (mode === 'subscriptions') {
+                title.innerText = 'Add Subscription';
+                bHtml = `
+                    <div><p class="text-xs font-bold text-ink-muted mb-1">Name</p><input type="text" id="wizName" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Due Date</p><input type="text" id="wizDate" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="e.g. 5th of every month"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
+                    <div class="mt-4 flex items-center gap-3">
+                        <button onclick="openIconPicker()" class="w-12 h-12 rounded-xl border border-border bg-canvas flex items-center justify-center text-ink shrink-0 active:scale-95"><i id="wizIconView" data-lucide="calendar-clock" class="w-6 h-6"></i></button>
+                        <div class="flex-1"><p class="text-xs font-bold text-ink-muted">Icon</p><p class="text-sm font-bold text-ink">Choose Icon</p></div>
+                        <input type="hidden" id="wizIcon" value="calendar-clock">
+                    </div>
+                `;
+                fHtml = `<button onclick="saveWizardSub()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Subscription</button>`;
+            }
+            else if (mode === 'addFriend') {
+                title.innerText = 'Add Friend';
+                bHtml = `
+                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend Name</p><input type="text" id="wizName" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Linked Email (Optional)</p><input type="email" id="wizEmail" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="To auto-sync splits"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">WhatsApp (Optional)</p><input type="text" id="wizWa" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="e.g. +923001234567"></div>
+                `;
+                fHtml = `<button onclick="saveWizardFriend()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Friend</button>`;
+            }
+            else if (mode === 'lostCash') {
+                title.innerText = 'Adjust Cash Balance';
+                bHtml = `
+                    <div class="mb-4 bg-canvas p-4 rounded-xl border border-border"><p class="text-sm text-ink-muted">System Cash: <span class="font-bold text-ink">${appData.cash} PKR</span></p></div>
+                    <div><p class="text-xs font-bold text-ink-muted mb-1">Actual Cash in Hand</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                `;
+                fHtml = `<button onclick="saveWizardLostCash()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Update Balance</button>`;
+            }
+
+            body.innerHTML = bHtml;
+            footer.innerHTML = fHtml;
+            
+            openModal('wizard');
+            window.makeSelectsCustom();
+            lucide.createIcons();
+        };
+
+        window.saveWizardExpense = async () => {
+            const amt = parseInt(document.getElementById('wizAmt').value, 10);
+            const desc = document.getElementById('wizDesc').value;
+            const cat = document.getElementById('wizCat').value;
+            const source = document.getElementById('wizSource').value;
+            const icon = document.getElementById('wizIcon').value;
+            if (!amt || !desc) return customAlert("Amount and description required");
+            const now = Date.now();
+            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+            await executeTxList([{ type: 'EXPENSE', amt, desc, source, person: 'Self', date, timestamp: now, category: cat, icon, syncId: now.toString() }]);
+            closeModal();
+        };
+
+        window.saveWizardTransfer = async (mode) => {
+            const friend = document.getElementById('wizFriend').value;
+            const amt = parseInt(document.getElementById('wizAmt').value, 10);
+            const note = document.getElementById('wizNote').value;
+            const source = document.getElementById('wizSource').value;
+            if (!amt || !friend) return customAlert("Amount and friend required");
+            const now = Date.now();
+            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+            const type = mode === 'send' ? 'TRANSFER_OUT' : 'TRANSFER_IN';
+            await executeTxList([{ type, amt, desc: note || (mode === 'send' ? 'Sent Money' : 'Received Money'), source, person: friend, date, timestamp: now, syncId: now.toString() }]);
+            closeModal();
+        };
+
+        window.saveWizardSplit = async () => {
+            const total = parseInt(document.getElementById('wizAmt').value, 10);
+            const desc = document.getElementById('wizDesc').value;
+            const cat = document.getElementById('wizCat').value;
+            const payer = document.getElementById('wizPayer').value || 'Self';
+            const splitMode = document.getElementById('wizSplitMode').value;
+            const splitWithStr = document.getElementById('wizSplitWith').value;
+            const source = document.getElementById('wizSource').value;
+            if (!total || !desc || !splitWithStr) return customAlert("Total, description, and friends required");
+            
+            const splitWith = splitWithStr.split(',').map(s=>s.trim()).filter(Boolean);
+            const now = Date.now();
+            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+            const txs = [];
+            
+            const share = Math.round(total / (splitWith.length + 1)); 
+            
+            if (payer.toLowerCase() === 'self') {
+                txs.push({ type: 'SPLIT_MAIN', amt: total, desc: desc+' (Total)', person: 'Self', source, category: cat, date, timestamp: now, syncId: now.toString() });
+                txs.push({ type: 'SPLIT_SHARE', amt: share, desc: desc+' (My Share)', person: 'Self', source: 'NONE', category: cat, date, timestamp: now+1, syncId: now.toString() });
+                splitWith.forEach((p, i) => txs.push({ type: 'SPLIT_DEBIT', amt: share, desc, person: p, source: 'NONE', category: cat, date, timestamp: now+2+i, syncId: now.toString() }));
+            } else {
+                txs.push({ type: 'PAID_BY', amt: share, desc: desc+` (Paid by ${payer})`, person: payer, source: 'NONE', category: cat, date, timestamp: now, syncId: now.toString() });
+            }
+            await executeTxList(txs);
+            closeModal();
+        };
+
+        window.saveWizardPaid = async (mode) => {
+            const friend = document.getElementById('wizFriend').value;
+            const amt = parseInt(document.getElementById('wizAmt').value, 10);
+            const desc = document.getElementById('wizDesc').value;
+            const cat = document.getElementById('wizCat').value;
+            const source = mode === 'paidFor' ? document.getElementById('wizSource').value : 'NONE';
+            if (!amt || !friend || !desc) return customAlert("Amount, friend, and description required");
+            const now = Date.now();
+            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+            const type = mode === 'paidFor' ? 'PAID_FOR' : 'PAID_BY';
+            await executeTxList([{ type, amt, desc, source, person: friend, category: cat, date, timestamp: now, syncId: now.toString() }]);
+            closeModal();
+        };
+
+        window.saveWizardCashBank = async () => {
+            const type = document.getElementById('wizDir').value;
+            const amt = parseInt(document.getElementById('wizAmt').value, 10);
+            const tax = parseInt(document.getElementById('wizTax').value, 10) || 0;
+            const desc = document.getElementById('wizNote').value || 'Transfer';
+            if (!amt) return customAlert("Amount required");
+            const now = Date.now();
+            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+            await executeTxList([{ type, amt, tax, desc, source: 'CASH', person: 'Self', date, timestamp: now, syncId: now.toString() }]);
+            closeModal();
+        };
+
+        window.saveWizardSub = async () => {
+            const name = document.getElementById('wizName').value;
+            const amt = parseInt(document.getElementById('wizAmt').value, 10);
+            const dueDate = document.getElementById('wizDate').value;
+            const source = document.getElementById('wizSource').value;
+            const icon = document.getElementById('wizIcon').value;
+            if (!name || !amt) return customAlert("Name and amount required");
+            
+            const { doc, collection, setDoc, getFirestore } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+            const db = getFirestore();
+            const docRef = doc(collection(db, 'users', currentUser.uid, 'subscriptions'));
+            await setDoc(docRef, { name, amt, dueDate, source, icon });
+            closeModal();
+        };
+
+        window.saveWizardFriend = async () => {
+            const name = document.getElementById('wizName').value;
+            const email = document.getElementById('wizEmail').value;
+            const wa = document.getElementById('wizWa').value;
+            if (!name) return customAlert("Friend name required");
+            
+            const { doc, collection, setDoc, getFirestore } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+            const db = getFirestore();
+            if (email) {
+                const reqRef = doc(collection(db, 'friendRequests'));
+                await setDoc(reqRef, { from: currentUser.email.toLowerCase(), fromName: appData.userName, to: email.toLowerCase(), status: 'pending', timestamp: Date.now() });
+                await setDoc(doc(db, 'users', currentUser.uid, 'contacts', name.replace(/[^a-zA-Z0-9]/g, '_')), { name, linkedEmail: email.toLowerCase(), whatsapp: wa }, { merge: true });
+            } else {
+                await setDoc(doc(db, 'users', currentUser.uid, 'contacts', name.replace(/[^a-zA-Z0-9]/g, '_')), { name, whatsapp: wa }, { merge: true });
+            }
+            closeModal();
+        };
+
+        window.saveWizardLostCash = async () => {
+            const actual = parseInt(document.getElementById('wizAmt').value, 10);
+            if (isNaN(actual)) return customAlert("Actual amount required");
+            const diff = actual - appData.cash;
+            if (diff === 0) { closeModal(); return; }
+            
+            const now = Date.now();
+            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+            await executeTxList([{ type: 'BALANCE_CORRECTION', amt: diff, desc: 'Balance Correction', source: 'CASH', person: 'Self', date, timestamp: now, syncId: now.toString(), icon: 'ghost' }]);
+            closeModal();
+        };
+
+        window.openAddMoneyModal = () => {
+            const body = document.getElementById('wizardBody');
+            const footer = document.getElementById('wizardFooter');
+            const title = document.getElementById('wizardTitle');
+            
+            title.innerText = 'Add Money';
+            document.getElementById('wizardBackBtn').classList.add('hidden');
+            
+            body.innerHTML = `
+                <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
+                <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Source / Note</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" value="Income"></div>
+                <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
+            `;
+            footer.innerHTML = `<button onclick="saveAddMoney()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Income</button>`;
+            openModal('wizard');
+            window.makeSelectsCustom();
+        };
+
+        window.saveAddMoney = async () => {
+            const amt = parseInt(document.getElementById('wizAmt').value, 10);
+            const desc = document.getElementById('wizDesc').value;
+            const source = document.getElementById('wizSource').value;
+            if (!amt) return;
+            const now = Date.now();
+            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+            await executeTxList([{ type: 'INCOME', amt, desc, source, person: 'Self', date, timestamp: now, syncId: now.toString(), icon: 'plus' }]);
+            closeModal();
+        };
+
+        window.showWeekDetails = () => {
+            const limitType = appData.limitType || 'weekly';
+            customAlert(`Current ${limitType} spend: ${appData.week.toLocaleString()} PKR\nBudget remaining: ${(appData.weekLimit - appData.week).toLocaleString()} PKR`, `${limitType.charAt(0).toUpperCase() + limitType.slice(1)} Budget`);
+        };
+
+        window.openSettle = (name) => {
+            window.currentSettleName = name;
+            document.getElementById('settleTitle').innerText = `Settle with ${esc(name)}`;
+            const meta = appData.contactsMeta[name.replace(/[^a-zA-Z0-9]/g, '_')] || {};
+            
+            const waBtn = document.getElementById('settleWaBtn');
+            if (meta.whatsapp) {
+                waBtn.classList.remove('hidden');
+                waBtn.onclick = () => {
+                    const bal = appData.people[name] || 0;
+                    const text = bal > 0 ? `Hey! Just a reminder to settle ${bal} PKR on Splitify.` : `Hey! I am ready to settle ${Math.abs(bal)} PKR on Splitify.`;
+                    window.open(`https://wa.me/${meta.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(text)}`, '_blank');
+                };
+            } else {
+                waBtn.classList.add('hidden');
+            }
+            
+            openModal('settle');
+        };
+
+        window.confirmSettle = async (source) => {
+            const name = window.currentSettleName;
+            const bal = appData.people[name];
+            if (!bal) return closeModal();
+            
+            const amt = Math.abs(bal);
+            const type = bal > 0 ? 'TRANSFER_IN' : 'TRANSFER_OUT';
+            
+            const now = Date.now();
+            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+            await executeTxList([{ type, amt, desc: 'Settled Balance', source, person: name, date, timestamp: now, syncId: now.toString(), icon: 'handshake' }]);
+            closeModal();
+        };
+
+        window.acceptFriend = async (reqId, fromEmail, fromName) => {
+            const { doc, updateDoc, setDoc, getFirestore } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+            const db = getFirestore();
+            const reqRef = doc(db, 'friendRequests', reqId);
+            await updateDoc(reqRef, { status: 'accepted', toName: appData.userName });
+            await setDoc(doc(db, 'users', currentUser.uid, 'contacts', fromName.replace(/[^a-zA-Z0-9]/g, '_')), { name: fromName, linkedEmail: fromEmail, balance: 0 }, { merge: true });
+        };
+\n        if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js').catch(err => {
                     console.log('ServiceWorker registration failed: ', err);
