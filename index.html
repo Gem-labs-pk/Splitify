@@ -1307,7 +1307,7 @@
             
             const friendsOpts = Object.keys(appData.people).map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
             const catOpts = ALL_CATS.map(c => `<option value="${esc(c.n)}">${esc(c.n)}</option>`).join('');
-              const splitPills = Object.keys(appData.people).map(p => `<button type="button" onclick="this.classList.toggle('bg-brand'); this.classList.toggle('text-white'); this.classList.toggle('bg-canvas'); this.classList.toggle('text-ink'); this.classList.toggle('border-brand'); this.classList.toggle('border-border'); this.classList.toggle('selected-pill'); document.getElementById('wizAmt').dispatchEvent(new Event('input'));" class="split-pill px-3 py-1.5 rounded-full border border-border bg-canvas text-ink text-sm font-bold active:scale-95" data-name="${esc(p)}">${esc(p)}</button>`).join('');
+              const splitPills = Object.keys(appData.people).map(p => `<button type="button" onclick="this.classList.toggle('bg-ink'); this.classList.toggle('text-white'); this.classList.toggle('bg-canvas'); this.classList.toggle('text-ink'); this.classList.toggle('border-ink'); this.classList.toggle('border-border'); this.classList.toggle('selected-pill'); document.getElementById('wizAmt').dispatchEvent(new Event('input'));" class="split-pill px-3 py-1.5 rounded-full border border-border bg-canvas text-ink text-sm font-bold active:scale-95" data-name="${esc(p)}">${esc(p)}</button>`).join('');
             
             if (mode === 'expense') {
                 title.innerText = 'Log Expense';
@@ -1344,11 +1344,11 @@
                                 <option value="" disabled selected>Select Friend</option>
                                 ${friendsOpts}
                             </select>
-                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-brand mt-1 font-bold">+ New Friend</button>
+                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-tab mt-1 font-bold">+ New Friend</button>
                         </div>
                         <div id="wizNewFriendDiv" class="hidden">
                             <input type="text" id="wizNewFriend" placeholder="Enter new friend name" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
-                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-brand mt-1 font-bold">Pick existing</button>
+                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-tab mt-1 font-bold">Pick existing</button>
                         </div>
                         <input type="hidden" id="wizFriendMode" value="select">
                     </div>
@@ -1370,11 +1370,11 @@
                                 <option value="" disabled selected>Select Friend</option>
                                 ${friendsOpts}
                             </select>
-                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-brand mt-1 font-bold">+ New Friend</button>
+                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-tab mt-1 font-bold">+ New Friend</button>
                         </div>
                         <div id="wizNewFriendDiv" class="hidden">
                             <input type="text" id="wizNewFriend" placeholder="Enter new friend name" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
-                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-brand mt-1 font-bold">Pick existing</button>
+                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-tab mt-1 font-bold">Pick existing</button>
                         </div>
                         <input type="hidden" id="wizFriendMode" value="select">
                     </div>
@@ -1391,7 +1391,7 @@
                     <div><p class="text-xs font-bold text-ink-muted mb-1">Total Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Paid By</p><input type="text" id="wizPayer" list="friendsListDatalistSelf" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Self or Friend Name" value="Self"></div>
+                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Paid By</p><select id="wizPayer" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="Self" selected>Self (You)</option>${friendsOpts}</select></div>
                     
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Split Mode</p><select id="wizSplitMode" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="Equal Split">Equal Split</option><option value="Custom Amounts">Custom Amounts</option><option value="Percentages">Percentages</option></select></div>
                     <div class="mt-4">
@@ -1399,7 +1399,7 @@
                         <div id="wizFriendPills" class="flex flex-wrap gap-2 mt-2">${splitPills}</div>
                         <div class="mt-2 flex gap-2">
                             <input type="text" id="wizNewSplitFriend" placeholder="New friend name..." class="flex-1 text-sm bg-canvas border border-border rounded-xl px-3 py-2 outline-none">
-                            <button type="button" onclick="const i=document.getElementById('wizNewSplitFriend'); if(i.value.trim()){ const b=document.createElement('button'); b.type='button'; b.className='split-pill selected-pill px-3 py-1.5 rounded-full border border-brand bg-brand text-white text-sm font-bold active:scale-95'; b.setAttribute('data-name', i.value.trim()); b.innerText=i.value.trim(); b.onclick=function(){ this.classList.toggle('bg-brand'); this.classList.toggle('text-white'); this.classList.toggle('bg-canvas'); this.classList.toggle('text-ink'); this.classList.toggle('border-brand'); this.classList.toggle('border-border'); this.classList.toggle('selected-pill'); document.getElementById('wizAmt').dispatchEvent(new Event('input')); }; document.getElementById('wizFriendPills').appendChild(b); i.value=''; document.getElementById('wizAmt').dispatchEvent(new Event('input')); }" class="px-4 py-2 bg-brand text-white rounded-xl text-sm font-bold">Add</button>
+                            <button type="button" onclick="const i=document.getElementById('wizNewSplitFriend'); if(i.value.trim()){ const b=document.createElement('button'); b.type='button'; b.className='split-pill selected-pill px-3 py-1.5 rounded-full border border-ink bg-ink text-white text-sm font-bold active:scale-95'; b.setAttribute('data-name', i.value.trim()); b.innerText=i.value.trim(); b.onclick=function(){ this.classList.toggle('bg-ink'); this.classList.toggle('text-white'); this.classList.toggle('bg-canvas'); this.classList.toggle('text-ink'); this.classList.toggle('border-ink'); this.classList.toggle('border-border'); this.classList.toggle('selected-pill'); document.getElementById('wizAmt').dispatchEvent(new Event('input')); }; document.getElementById('wizFriendPills').appendChild(b); i.value=''; document.getElementById('wizAmt').dispatchEvent(new Event('input')); }" class="px-4 py-2 bg-ink text-white rounded-xl text-sm font-bold">Add</button>
                         </div>
                     </div>
                     <div id="wizCustomSplits" class="mt-4 space-y-2 hidden"></div>
@@ -1418,11 +1418,11 @@
                                 <option value="" disabled selected>Select Friend</option>
                                 ${friendsOpts}
                             </select>
-                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-brand mt-1 font-bold">+ New Friend</button>
+                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-tab mt-1 font-bold">+ New Friend</button>
                         </div>
                         <div id="wizNewFriendDiv" class="hidden">
                             <input type="text" id="wizNewFriend" placeholder="Enter new friend name" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
-                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-brand mt-1 font-bold">Pick existing</button>
+                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-tab mt-1 font-bold">Pick existing</button>
                         </div>
                         <input type="hidden" id="wizFriendMode" value="select">
                     </div>
@@ -1444,11 +1444,11 @@
                                 <option value="" disabled selected>Select Friend</option>
                                 ${friendsOpts}
                             </select>
-                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-brand mt-1 font-bold">+ New Friend</button>
+                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-tab mt-1 font-bold">+ New Friend</button>
                         </div>
                         <div id="wizNewFriendDiv" class="hidden">
                             <input type="text" id="wizNewFriend" placeholder="Enter new friend name" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
-                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-brand mt-1 font-bold">Pick existing</button>
+                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-tab mt-1 font-bold">Pick existing</button>
                         </div>
                         <input type="hidden" id="wizFriendMode" value="select">
                     </div>
