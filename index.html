@@ -81,6 +81,7 @@
                                 <p id="heroUserName" class="font-bold text-sm">Hi, User</p>
                                 <div class="mt-0.5">
                                     <span id="syncStatusText" class="text-[10px] text-white/50 font-medium tracking-wide">Synced</span>
+                                    <button onclick="manualRefresh()" title="Refresh & Update" class="inline-flex items-center justify-center text-white/60 hover:text-gold active:scale-90 transition ml-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -215,7 +216,7 @@
                     </div>
                 </div>
             </div>
-            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.4.12</p>
+            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.5</p>
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
@@ -474,6 +475,21 @@
                 };
                 return escape[match];
             });
+        };
+        
+        window.manualRefresh = async () => {
+            const icon = event.currentTarget.querySelector('i');
+            if (icon) icon.classList.add('animate-spin');
+            if ('serviceWorker' in navigator) {
+                try {
+                    const reg = await navigator.serviceWorker.getRegistration();
+                    if (reg) await reg.update();
+                } catch(e) {}
+            }
+            if (typeof recalcAndRender === 'function') recalcAndRender();
+            const st = document.getElementById('syncStatusText');
+            if (st) st.innerText = 'Refreshed';
+            setTimeout(() => { if (icon) icon.classList.remove('animate-spin'); if (st && st.innerText === 'Refreshed') st.innerText = 'Synced'; }, 1000);
         };
         window.onload = () => {
             lucide.createIcons();
@@ -1526,7 +1542,13 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
                         await setDoc(doc(db, 'users', currentUser.uid, 'contacts', a.name.replace(/[^a-zA-Z0-9]/g, '_')), { name: a.name, whatsapp: a.whatsapp||'' }, { merge: true }); 
                     }
                 } else if (n === 'query_ledger') {
-                    customAlert("Ledger queried successfully.");
+                    const sb = Object.entries(appData.people).filter(p=>p[1]!==0).map(p=>`${esc(p[0])}: ${p[1]}`).join(', ') || 'No pending balances';
+                    const msg = `**Ledger Summary:**\nCash: ${appData.cash}\nBank: ${appData.bank}\nLimit used: ${appData.week}/${appData.weekLimit}\nBalances: ${sb}`;
+                    const win = document.getElementById('aiChatWindow');
+                    if(win) {
+                        win.innerHTML += `<div class="text-left"><span class="bg-white text-ink px-3 py-2 rounded-xl inline-block text-xs shadow-sm border border-border">${msg.replace(/\n/g,'<br>')}</span></div>`;
+                        win.scrollTop = win.scrollHeight;
+                    }
                 }
                 
                 const c = document.getElementById('aiCard_' + id);
@@ -1598,6 +1620,7 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
                     <datalist id="friendsListDatalistSelf"><option value="Self">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\/option>/g, '')}</datalist>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Split Mode</p><select id="wizSplitMode" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="Equal">Equal</option><option value="Exact Amounts">Exact Amounts</option><option value="Percentages">Percentages</option></select></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Split With (comma separated names)</p><input type="text" id="wizSplitWith" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Friend1, Friend2"></div>
+                    <div id="wizCustomSplits" class="mt-4 space-y-2 hidden"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet (if Self paid)</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
                 `;
                 fHtml = `<button onclick="saveWizardSplit()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Split</button>`;
@@ -1662,6 +1685,33 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
             openModal('wizard');
             window.makeSelectsCustom();
             lucide.createIcons();
+            
+            if (mode === 'split') {
+                const renderSplits = () => {
+                    const mode = document.getElementById('wizSplitMode').value;
+                    const totalStr = document.getElementById('wizAmt').value;
+                    const total = parseFloat(totalStr) || 0;
+                    const friendsStr = document.getElementById('wizSplitWith').value;
+                    const friends = friendsStr.split(',').map(s=>s.trim()).filter(Boolean);
+                    const container = document.getElementById('wizCustomSplits');
+                    
+                    if (mode === 'Equal' || friends.length === 0) {
+                        container.classList.add('hidden');
+                        container.innerHTML = '';
+                        return;
+                    }
+                    container.classList.remove('hidden');
+                    const allPeople = ['Self', ...friends];
+                    let html = `<p class="text-xs font-bold text-ink-muted mb-1">${mode === 'Percentages' ? 'Percentage' : 'Amount'} per person</p>`;
+                    allPeople.forEach((p, idx) => {
+                        html += `<div class="flex items-center justify-between gap-2"><span class="text-sm font-bold w-24 truncate">${esc(p)}</span><input type="number" id="split_share_${idx}" data-name="${esc(p)}" class="custom-split-val flex-1 text-right text-sm bg-canvas border border-border rounded-xl px-3 py-2 outline-none" placeholder="${mode === 'Percentages' ? '%' : 'PKR'}"></div>`;
+                    });
+                    container.innerHTML = html;
+                };
+                document.getElementById('wizSplitMode').addEventListener('change', renderSplits);
+                document.getElementById('wizSplitWith').addEventListener('input', renderSplits);
+                document.getElementById('wizAmt').addEventListener('input', renderSplits);
+            }
         };
 
         window.saveWizardExpense = async () => {
@@ -1691,7 +1741,7 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
         };
 
         window.saveWizardSplit = async () => {
-            const total = parseInt(document.getElementById('wizAmt').value, 10);
+            const total = parseFloat(document.getElementById('wizAmt').value);
             const desc = document.getElementById('wizDesc').value;
             const cat = document.getElementById('wizCat').value;
             const payer = document.getElementById('wizPayer').value || 'Self';
@@ -1701,18 +1751,38 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
             if (!total || !desc || !splitWithStr) return customAlert("Total, description, and friends required");
             
             const splitWith = splitWithStr.split(',').map(s=>s.trim()).filter(Boolean);
+            const allPeople = ['Self', ...splitWith];
             const now = Date.now();
             const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
             const txs = [];
             
-            const share = Math.round(total / (splitWith.length + 1)); 
+            let shares = {};
+            if (splitMode === 'Equal') {
+                const eqShare = Math.round(total / allPeople.length);
+                allPeople.forEach(p => shares[p] = eqShare);
+            } else {
+                let sum = 0;
+                document.querySelectorAll('.custom-split-val').forEach(inp => {
+                    const val = parseFloat(inp.value) || 0;
+                    shares[inp.dataset.name] = val;
+                    sum += val;
+                });
+                if (splitMode === 'Percentages') {
+                    if (Math.abs(sum - 100) > 0.1) return customAlert("Percentages must sum to 100%");
+                    allPeople.forEach(p => shares[p] = Math.round((shares[p] / 100) * total));
+                } else if (splitMode === 'Exact Amounts') {
+                    if (Math.abs(sum - total) > 0.1) return customAlert("Amounts must sum to total " + total);
+                }
+            }
             
             if (payer.toLowerCase() === 'self') {
                 txs.push({ type: 'SPLIT_MAIN', amt: total, desc: desc+' (Total)', person: 'Self', source, category: cat, date, timestamp: now, syncId: now.toString() });
-                txs.push({ type: 'SPLIT_SHARE', amt: share, desc: desc+' (My Share)', person: 'Self', source: 'NONE', category: cat, date, timestamp: now+1, syncId: now.toString() });
-                splitWith.forEach((p, i) => txs.push({ type: 'SPLIT_DEBIT', amt: share, desc, person: p, source: 'NONE', category: cat, date, timestamp: now+2+i, syncId: now.toString() }));
+                txs.push({ type: 'SPLIT_SHARE', amt: shares['Self'], desc: desc+' (My Share)', person: 'Self', source: 'NONE', category: cat, date, timestamp: now+1, syncId: now.toString() });
+                splitWith.forEach((p, i) => txs.push({ type: 'SPLIT_DEBIT', amt: shares[p], desc, person: p, source: 'NONE', category: cat, date, timestamp: now+2+i, syncId: now.toString() }));
             } else {
-                txs.push({ type: 'PAID_BY', amt: share, desc: desc+` (Paid by ${payer})`, person: payer, source: 'NONE', category: cat, date, timestamp: now, syncId: now.toString() });
+                txs.push({ type: 'PAID_BY', amt: shares['Self'], desc: desc+` (Paid by ${payer})`, person: payer, source: 'NONE', category: cat, date, timestamp: now, syncId: now.toString() });
+                // We're skipping creating SPLIT_MAIN and SPLIT_DEBIT on our end if someone else paid, 
+                // just recording PAID_BY for our own share as per the existing logic
             }
             await executeTxList(txs);
             closeModal();
@@ -1752,8 +1822,6 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
             const icon = document.getElementById('wizIcon').value;
             if (!name || !amt) return customAlert("Name and amount required");
             
-            const { doc, collection, setDoc, getFirestore } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
-            const db = getFirestore();
             const docRef = doc(collection(db, 'users', currentUser.uid, 'subscriptions'));
             await setDoc(docRef, { name, amt, dueDate, source, icon });
             closeModal();
@@ -1765,8 +1833,6 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
             const wa = document.getElementById('wizWa').value;
             if (!name) return customAlert("Friend name required");
             
-            const { doc, collection, setDoc, getFirestore } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
-            const db = getFirestore();
             if (email) {
                 const reqRef = doc(collection(db, 'friendRequests'));
                 await setDoc(reqRef, { from: currentUser.email.toLowerCase(), fromName: appData.userName, to: email.toLowerCase(), status: 'pending', timestamp: Date.now() });
@@ -1858,13 +1924,12 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
         };
 
         window.acceptFriend = async (reqId, fromEmail, fromName) => {
-            const { doc, updateDoc, setDoc, getFirestore } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
-            const db = getFirestore();
             const reqRef = doc(db, 'friendRequests', reqId);
             await updateDoc(reqRef, { status: 'accepted', toName: appData.userName });
             await setDoc(doc(db, 'users', currentUser.uid, 'contacts', fromName.replace(/[^a-zA-Z0-9]/g, '_')), { name: fromName, linkedEmail: fromEmail, balance: 0 }, { merge: true });
         };
-\n        if ('serviceWorker' in navigator) {
+
+        if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js').catch(err => {
                     console.log('ServiceWorker registration failed: ', err);
