@@ -272,6 +272,12 @@
                 </div>
                 <div id="burnChart" class="h-32 flex items-end gap-1.5 justify-between"></div>
             </div>
+
+            <div class="bg-card rounded-3xl p-5 shadow-sm border border-border mb-4">
+                <h3 class="text-xs font-bold text-ink-muted uppercase tracking-wider mb-1">Income Sources</h3>
+                <p id="summaryIncomeDetail" class="text-[10px] text-ink-muted mb-4"></p>
+                <div id="incomeSpendingList" class="space-y-3"></div>
+            </div>
             <div class="bg-card rounded-3xl p-5 shadow-sm border border-border mb-4">
                 <div class="flex justify-between items-end mb-4">
                     <div>
@@ -358,6 +364,20 @@
                 <div class="w-10 h-1.5 bg-border rounded-full mx-auto mt-3 mb-2 shrink-0"></div>
                 <div class="px-5 pb-4 shrink-0"><input type="text" id="iconSearch" onkeyup="renderIconPicker()" placeholder="Search icons..." class="w-full bg-canvas border border-border rounded-xl px-4 py-3 outline-none focus:border-ink text-sm"></div>
                 <div id="iconGrid" class="flex-1 overflow-y-auto hide-scroll p-5 grid grid-cols-5 gap-4 content-start"></div>
+            </div>
+        </div>
+
+        
+        <!-- Custom Alert/Confirm -->
+        <div id="modal-custom-dialog" class="modal-overlay fixed inset-0 z-[200] flex items-center justify-center hidden">
+            <div class="absolute inset-0 bg-ink/40"></div>
+            <div class="modal-content w-[85%] max-w-sm bg-card rounded-3xl shadow-2xl relative z-10 p-6 flex flex-col">
+                <h3 id="dialogTitle" class="font-extrabold text-xl text-ink mb-2">Alert</h3>
+                <p id="dialogMessage" class="text-sm text-ink-muted mb-6"></p>
+                <div class="flex justify-end gap-3">
+                    <button id="dialogCancel" class="px-4 py-2 rounded-xl font-bold text-ink-muted bg-canvas hidden active:scale-95">Cancel</button>
+                    <button id="dialogOk" class="px-4 py-2 rounded-xl font-bold text-white bg-ink active:scale-95">OK</button>
+                </div>
             </div>
         </div>
 
@@ -651,12 +671,55 @@
             input.dispatchEvent(new Event('change'));
         };
 
-        window.openOptionsModal = (id, title, optsJson) => {
+        window.openOptionsModal = (id, title, optsJson, currentVal) => {
             document.getElementById('modal-options').classList.add('active');
             document.getElementById('optionsTitle').innerText = title;
             const opts = JSON.parse(decodeURIComponent(optsJson));
             const list = document.getElementById('optionsList');
-            list.innerHTML = opts.map(o => `<button onclick="selectOption('${id}', '${o.val}', '${o.label}')" class="w-full text-left p-3 border-b border-border active:bg-canvas transition text-sm font-bold text-ink">${o.label}</button>`).join('');
+            list.innerHTML = opts.map(o => `
+                <button onclick="selectOption('${id}', '${o.val}', '${o.label}')" class="flex justify-between items-center w-full p-4 border-b border-border active:bg-canvas transition">
+                    <span class="text-sm font-bold text-ink">${o.label}</span>
+                    <div class="w-5 h-5 rounded-full border-2 border-ink flex items-center justify-center">
+                        <div class="w-2.5 h-2.5 rounded-full bg-ink ${o.val === currentVal ? '' : 'hidden'}"></div>
+                    </div>
+                </button>`).join('');
+        };
+
+        
+        window.customAlert = (msg, title = 'Splitify') => {
+            return new Promise(resolve => {
+                const m = document.getElementById('modal-custom-dialog');
+                document.getElementById('dialogTitle').innerText = title;
+                document.getElementById('dialogMessage').innerText = msg;
+                document.getElementById('dialogCancel').classList.add('hidden');
+                m.classList.remove('hidden');
+                setTimeout(() => m.classList.add('active'), 10);
+                
+                document.getElementById('dialogOk').onclick = () => {
+                    m.classList.remove('active');
+                    setTimeout(() => { m.classList.add('hidden'); resolve(true); }, 200);
+                };
+            });
+        };
+
+        window.customConfirm = (msg, title = 'Confirm') => {
+            return new Promise(resolve => {
+                const m = document.getElementById('modal-custom-dialog');
+                document.getElementById('dialogTitle').innerText = title;
+                document.getElementById('dialogMessage').innerText = msg;
+                document.getElementById('dialogCancel').classList.remove('hidden');
+                m.classList.remove('hidden');
+                setTimeout(() => m.classList.add('active'), 10);
+                
+                document.getElementById('dialogCancel').onclick = () => {
+                    m.classList.remove('active');
+                    setTimeout(() => { m.classList.add('hidden'); resolve(false); }, 200);
+                };
+                document.getElementById('dialogOk').onclick = () => {
+                    m.classList.remove('active');
+                    setTimeout(() => { m.classList.add('hidden'); resolve(true); }, 200);
+                };
+            });
         };
 
         window.makeSelectsCustom = () => {
@@ -675,7 +738,7 @@
                 btn.className = baseClass + " flex justify-between items-center active:scale-95 transition";
                 btn.innerHTML = `<span id="${sel.id}_label" class="${selectedOpt.disabled ? 'text-ink-muted' : 'text-ink'}">${lbl}</span><svg class="w-4 h-4 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>`;
                 
-                btn.onclick = () => openOptionsModal(sel.id, 'Select Option', optsJson);
+                btn.onclick = () => openOptionsModal(sel.id, 'Select Option', optsJson, sel.value);
                 
                 sel.parentNode.insertBefore(btn, sel.nextSibling);
             });
@@ -686,22 +749,39 @@
             let c=0, b=0, w=0;
             const weekStats = {};
             const catStats = {};
-            const today = new Date();
-            today.setHours(0,0,0,0);
-            const sevenDaysAgo = new Date(today);
-            sevenDaysAgo.setDate(today.getDate() - 6);
+            const incomeStats = {};
+            
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            // Week starts on Monday
+            const dayOfWeek = now.getDay() || 7; 
+            const weekStart = todayStart - ((dayOfWeek - 1) * 86400000);
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+            const sevenDaysAgo = new Date(todayStart - 6 * 86400000).getTime();
+
+            const limitType = appData.limitType || 'weekly';
+            let limitStart = weekStart;
+            if (limitType === 'daily') limitStart = todayStart;
+            else if (limitType === 'monthly') limitStart = monthStart;
 
             appData.trans.forEach(t => {
                 const amt = parseInt(t.amt,10)||0;
+                const ts = t.timestamp || 0;
+                const inLimitPeriod = ts >= limitStart;
+                
                 if (t.type === 'EXPENSE') {
                     if (t.source === 'CASH') c -= amt; else b -= amt;
-                    if (!t.weekReset) w += amt;
+                    if (inLimitPeriod) w += amt;
                 } else if (t.type === 'INCOME' || t.type === 'BALANCE_CORRECTION') {
                     if (t.source === 'CASH') c += amt; else b += amt;
+                    if (t.type === 'INCOME') {
+                        const src = t.source || 'Other';
+                        incomeStats[src] = (incomeStats[src] || 0) + amt;
+                    }
                 } else if (t.type === 'PAID_FOR' || t.type === 'SPLIT_MAIN') {
                     if (t.source === 'CASH') c -= amt; else b -= amt;
                 } else if (t.type === 'PAID_BY' || t.type === 'SPLIT_SHARE') {
-                    if (!t.weekReset) w += amt;
+                    if (inLimitPeriod) w += amt;
                 } else if (t.type === 'TRANSFER_IN') {
                     if (t.source === 'CASH') c += amt; else b += amt;
                 } else if (t.type === 'TRANSFER_OUT') {
@@ -712,10 +792,8 @@
                     b -= (amt + (parseInt(t.tax,10)||0)); c += amt;
                 }
 
-                // Summary Stats
-                const tDate = new Date(t.timestamp);
-                if (tDate >= sevenDaysAgo && ['EXPENSE','SPLIT_SHARE','PAID_BY'].includes(t.type)) {
-                    const dayKey = tDate.toLocaleDateString('en-GB',{weekday:'short'});
+                if (ts >= sevenDaysAgo && ['EXPENSE','SPLIT_SHARE','PAID_BY'].includes(t.type)) {
+                    const dayKey = new Date(ts).toLocaleDateString('en-GB',{weekday:'short'});
                     weekStats[dayKey] = (weekStats[dayKey]||0) + amt;
                 }
                 if (['EXPENSE','SPLIT_SHARE','PAID_BY'].includes(t.type)) {
@@ -729,12 +807,13 @@
             document.getElementById('heroCashBal').innerText = c.toLocaleString();
             document.getElementById('heroBankBal').innerText = b.toLocaleString();
             
-            const pct = Math.min(100, Math.round((w / appData.weekLimit) * 100));
-            document.getElementById('heroWeekText').innerText = `${w.toLocaleString()} PKR`;
+            const pct = Math.min(100, Math.round((w / (appData.weekLimit || 1)) * 100));
+            document.getElementById('heroWeekBar').style.width = pct + '%';
+            document.getElementById('heroWeekText').innerText = `${w.toLocaleString()} / ${(appData.weekLimit || 0).toLocaleString()} PKR`;
             
             renderBalances();
             renderActivity();
-            renderSummary(weekStats, catStats);
+            renderSummary(weekStats, catStats, incomeStats);
             lucide.createIcons();
         }
 
@@ -795,6 +874,7 @@
                 if (f.c === 'EXPENSES' && t.type !== 'EXPENSE') return;
                 if (f.c === 'SPLITS' && !t.type.startsWith('SPLIT_')) return;
                 if (f.c === 'TRANSFERS' && !t.type.startsWith('TRF_') && !t.type.startsWith('TRANSFER_')) return;
+                if (t.type === 'SPLIT_SHARE' || t.type === 'SPLIT_DEBIT') return;
                 if (f.q && !(t.desc || '').toLowerCase().includes(f.q) && !(t.source || '').toLowerCase().includes(f.q) && !(t.person || '').toLowerCase().includes(f.q) && !(t.friends || []).join(' ').toLowerCase().includes(f.q)) return;
 
                 const amt = parseInt(t.amt,10)||0;
@@ -995,462 +1075,72 @@
             }
         };
 
-        window.deleteTx = async (id) => {
+                        window.deleteTx = async (id) => {
             const tx = appData.trans.find(t => t.id === id);
-            if (!tx || !confirm('Delete transaction?')) return;
+            if (!tx || !await customConfirm('Delete transaction?')) return;
             
-            const batch = writeBatch(db);
-            const uid = currentUser.uid;
-            batch.delete(doc(db, 'users', uid, 'transactions', id));
-            
-            let d = 0;
-            if (tx.type === 'PAID_FOR' || tx.type === 'SPLIT_DEBIT') d = -tx.amt;
-            else if (tx.type === 'PAID_BY') d = tx.amt;
-            else if (tx.type === 'TRANSFER_IN' && tx.person && tx.person !== 'Self') d = tx.amt;
-            else if (tx.type === 'TRANSFER_OUT' && tx.person && tx.person !== 'Self') d = -tx.amt;
-            
-            if (d !== 0 && tx.person && tx.person !== 'Self') {
-                const safeId = tx.person.replace(/[^a-zA-Z0-9]/g, '_');
-                const ex = appData.contactsMeta[safeId] || { balance: 0 };
-                batch.set(doc(db, 'users', uid, 'contacts', safeId), { balance: (ex.balance || 0) + d }, { merge: true });
+            if(window.setWizLoading) window.setWizLoading(true);
+            try {
+                const toDelete = tx.syncId ? appData.trans.filter(t => t.syncId === tx.syncId) : [tx];
+                const batch = writeBatch(db);
+                const uid = currentUser.uid;
+                const deltas = {};
+
+                for (const dTx of toDelete) {
+                    batch.delete(doc(db, 'users', uid, 'transactions', dTx.id));
+                    
+                    let delta = 0;
+                    if (dTx.type === 'SPLIT_DEBIT' || dTx.type === 'PAID_FOR' || dTx.type === 'TRANSFER_OUT') delta = -dTx.amt;
+                    else if (dTx.type === 'PAID_BY' || dTx.type === 'TRANSFER_IN') delta = dTx.amt;
+                    
+                    if (delta !== 0 && dTx.person && dTx.person !== 'Self') {
+                        deltas[dTx.person] = (deltas[dTx.person] || 0) + delta;
+                    }
+                }
+                
+                for (const [person, delta] of Object.entries(deltas)) {
+                    const safeId = person.replace(/[^a-zA-Z0-9]/g, '_');
+                    batch.set(doc(db, 'users', uid, 'contacts', safeId), { balance: increment(delta) }, { merge: true });
+                }
+                
+                await batch.commit();
+                closeModal();
+            } catch (e) {
+                console.error(e);
+                await customAlert("Error deleting transaction: " + e.message);
+            } finally {
+                if(window.setWizLoading) window.setWizLoading(false);
             }
-            
-            await batch.commit();
-            closeModal();
         };
 
         window.deleteAllData = async () => {
-            if(!confirm("Are you sure you want to delete all transactions, contacts, and subscriptions? This cannot be undone.")) return;
+            if(!await customConfirm("Are you sure you want to delete all transactions, contacts, and subscriptions? This cannot be undone.")) return;
+            if(window.setWizLoading) window.setWizLoading(true);
             try {
-                const b = writeBatch(db);
-                appData.trans.forEach(t => b.delete(doc(db, 'users', currentUser.uid, 'transactions', t.id)));
-                Object.keys(appData.contactsMeta).forEach(id => b.delete(doc(db, 'users', currentUser.uid, 'contacts', id)));
-                appData.subs.forEach(s => b.delete(doc(db, 'users', currentUser.uid, 'subscriptions', s.id)));
-                await b.commit();
-                
-                await setDoc(doc(db, 'users', currentUser.uid), { weekLimit: 2500, limitType: 'weekly' }, { merge: true });
+                const batch = writeBatch(db);
+                for(const t of appData.trans) batch.delete(doc(db, 'users', currentUser.uid, 'transactions', t.id));
+                for(const cid of Object.keys(appData.contactsMeta)) batch.delete(doc(db, 'users', currentUser.uid, 'contacts', cid));
+                for(const s of appData.subs) batch.delete(doc(db, 'users', currentUser.uid, 'subscriptions', s.id));
+                await batch.commit();
+                await customAlert("All data deleted.");
                 closeModal();
-                alert("All data deleted.");
             } catch(e) {
-                alert("Error deleting data: " + e.message);
+                await customAlert("Error deleting data: " + e.message);
+            } finally {
+                if(window.setWizLoading) window.setWizLoading(false);
             }
         };
 
         window.logoutUser = async () => {
-            if(!confirm("Are you sure you want to sign out?")) return;
+            if(!await customConfirm("Are you sure you want to sign out?")) return;
             try {
                 await signOut(auth);
-                location.reload();
-            } catch (e) {
-                console.error("Logout Error:", e);
-                alert("Failed to sign out.");
-            }
-        };
-
-        window.openSettle = (name) => {
-            document.getElementById('settleTitle').innerText = `Settle ${name}`;
-            window.pendingSettleName = name;
-            
-            const meta = appData.contactsMeta[name.replace(/[^a-zA-Z0-9]/g, '_')] || {};
-            const waBtn = document.getElementById('settleWaBtn');
-            if (meta.whatsapp) {
-                waBtn.classList.remove('hidden');
-                waBtn.onclick = () => window.open(`https://wa.me/${meta.whatsapp.replace(/\+/g,'')}`, '_blank');
-            } else {
-                waBtn.classList.add('hidden');
-            }
-            openModal('settle');
-        };
-
-        window.confirmSettle = async (source) => {
-            const name = window.pendingSettleName;
-            const bal = appData.people[name];
-            if (!bal) return;
-            const amt = Math.abs(bal);
-            const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
-            
-            const type = bal > 0 ? 'TRANSFER_IN' : 'TRANSFER_OUT'; // they pay me vs I pay them
-            await executeTxList([{
-                type, amt, desc: 'Settlement', source, person: name, date, timestamp: now, syncId: now.toString()
-            }]);
-            closeModal();
-        };
-        let wizState = {};
-        
-        window.wizNextStep = (step) => {
-            document.querySelectorAll('.wiz-step').forEach(el => el.classList.add('hidden'));
-            document.getElementById('wizStep' + step).classList.remove('hidden');
-            const backBtn = document.getElementById('wizardBackBtn');
-            if(step > 1) backBtn.classList.remove('hidden');
-            else backBtn.classList.add('hidden');
-            wizState.step = step;
-        };
-
-        window.wizGoBack = () => {
-            if(wizState.step > 1) wizNextStep(wizState.step - 1);
-        };
-
-        window.getFriendSelectHtml = (id, allowSelf=false, multi=false) => {
-            const fList = Object.keys(appData.people);
-            if (multi) {
-                return `<div id="${id}" class="space-y-2 max-h-40 overflow-y-auto">${fList.map(f => `<label class="flex items-center gap-3 bg-canvas border border-border rounded-xl px-3 py-2.5 cursor-pointer"><input type="checkbox" value="${f}" class="w-4 h-4 accent-ink"><span class="text-sm font-bold text-ink">${f}</span></label>`).join('')}</div>`;
-            }
-            let opts = allowSelf ? '<option value="Self">Self</option>' : '<option value="" disabled selected>Select a friend</option>';
-            fList.forEach(f => opts += `<option value="${f}">${f}</option>`);
-            return `<select id="${id}" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${opts}</select>`;
-        };
-
-        // All 9 Grid Wizards
-        window.selectWallet = (val, el) => {
-            document.getElementById('wizSrc').value = val;
-            document.querySelectorAll('.wallet-btn').forEach(b => {
-                b.classList.remove('bg-ink', 'text-white', 'border-ink');
-                b.classList.add('bg-canvas', 'text-ink', 'border-border');
-            });
-            el.classList.remove('bg-canvas', 'text-ink', 'border-border');
-            el.classList.add('bg-ink', 'text-white', 'border-ink');
-        };
-
-        window.openWizard = (type) => {
-            closeModal();
-            wizState = { type, step: 1 };
-            const body = document.getElementById('wizardBody'), foot = document.getElementById('wizardFooter');
-            document.getElementById('wizardTitle').innerText = type.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-            document.getElementById('wizardBackBtn').classList.add('hidden');
-            
-            const lastWallet = localStorage.getItem('splitify_last_wallet') || 'CASH';
-            const srcSelect = `
-                <div class="flex gap-2">
-                    <button type="button" onclick="window.selectWallet('CASH', this)" class="wallet-btn flex-1 py-3 flex flex-col items-center justify-center gap-1 border rounded-xl transition ${lastWallet === 'CASH' ? 'bg-ink text-white border-ink' : 'bg-canvas text-ink border-border'}">
-                        <i data-lucide="banknote" class="w-5 h-5"></i>
-                        <span class="text-[11px] font-bold">Cash</span>
-                    </button>
-                    <button type="button" onclick="window.selectWallet('BANK', this)" class="wallet-btn flex-1 py-3 flex flex-col items-center justify-center gap-1 border rounded-xl transition ${lastWallet === 'BANK' ? 'bg-ink text-white border-ink' : 'bg-canvas text-ink border-border'}">
-                        <i data-lucide="credit-card" class="w-5 h-5"></i>
-                        <span class="text-[11px] font-bold">Bank / Digital</span>
-                    </button>
-                </div>
-                <input type="hidden" id="wizSrc" value="${lastWallet}">
-            `;
-
-            if (type === 'expense') {
-                body.innerHTML = `
-                    <div id="wizStep1" class="wiz-step space-y-4">
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    </div>
-                    <div id="wizStep2" class="wiz-step space-y-4 hidden">
-                        <p class="text-xs font-bold text-ink-muted mb-2">Category</p>
-                        <div class="grid grid-cols-4 gap-3">
-                            ${ALL_CATS.map(c => `<button onclick="window.selectCategory('${c.n}','${c.i}', this)" class="cat-btn bg-canvas border border-border rounded-xl p-3 flex flex-col items-center gap-2 active:scale-95"><i data-lucide="${c.i}" class="w-5 h-5 text-ink-muted"></i><span class="text-[9px] font-bold text-ink">${c.n}</span></button>`).join('')}
-                        </div>
-                        <input type="hidden" id="wizCat" value="Other">
-                        <input type="hidden" id="wizIcon" value="layout-grid">
-                    </div>
-                    <div id="wizStep3" class="wiz-step space-y-4 hidden">
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Source Wallet</p>${srcSelect}</div>
-                    </div>
-                `;
-                foot.innerHTML = `
-                    <button id="btnWizNext" onclick="wizNextStep(2)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Next</button>
-                    <button id="btnWizNext2" onclick="wizNextStep(3)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Next</button>
-                    <button id="btnWizDone" onclick="commitExpense()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Log Expense</button>
-                `;
-            } else if (type === 'send' || type === 'receive' || type === 'paidFor' || type === 'paidBy') {
-                body.innerHTML = `
-                    <div id="wizStep1" class="wiz-step space-y-4">
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Select Friend</p>${getFriendSelectHtml('wizPerson')}</div>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    </div>
-                    <div id="wizStep2" class="wiz-step space-y-4 hidden">
-                        <p class="text-xs font-bold text-ink-muted mb-2">Category</p>
-                        <div class="grid grid-cols-4 gap-3">
-                            ${ALL_CATS.map(c => `<button onclick="window.selectCategory('${c.n}','${c.i}', this)" class="cat-btn bg-canvas border border-border rounded-xl p-3 flex flex-col items-center gap-2 active:scale-95"><i data-lucide="${c.i}" class="w-5 h-5 text-ink-muted"></i><span class="text-[9px] font-bold text-ink">${c.n}</span></button>`).join('')}
-                        </div>
-                        <input type="hidden" id="wizCat" value="Other">
-                        <input type="hidden" id="wizIcon" value="layout-grid">
-                    </div>
-                    ${type !== 'paidBy' ? `
-                    <div id="wizStep3" class="wiz-step space-y-4 hidden">
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p>${srcSelect}</div>
-                    </div>
-                    ` : ''}
-                `;
-                foot.innerHTML = `
-                    <button id="btnWizNext" onclick="wizNextStep(2)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Next</button>
-                    ${type !== 'paidBy' ? `<button id="btnWizNext2" onclick="wizNextStep(3)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Next</button>` : ''}
-                    <button id="btnWizDone" onclick="commitP2P('${type}')" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Confirm</button>
-                `;
-            } else if (type === 'split') {
-                body.innerHTML = `
-                    <div id="wizStep1" class="wiz-step space-y-4">
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Total Bill Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    </div>
-                    <div id="wizStep2" class="wiz-step space-y-4 hidden">
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Who Paid?</p>${getFriendSelectHtml('wizPayer', true)}</div>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Split With</p>${getFriendSelectHtml('wizFriends', false, true)}</div>
-                    </div>
-                    <div id="wizStep3" class="wiz-step space-y-4 hidden">
-                        <p class="text-xs font-bold text-ink-muted mb-2">Category</p>
-                        <div class="grid grid-cols-4 gap-3">
-                            ${ALL_CATS.map(c => `<button onclick="window.selectCategory('${c.n}','${c.i}', this)" class="cat-btn bg-canvas border border-border rounded-xl p-3 flex flex-col items-center gap-2 active:scale-95"><i data-lucide="${c.i}" class="w-5 h-5 text-ink-muted"></i><span class="text-[9px] font-bold text-ink">${c.n}</span></button>`).join('')}
-                        </div>
-                        <input type="hidden" id="wizCat" value="Other">
-                        <input type="hidden" id="wizIcon" value="users">
-                    </div>
-                    <div id="wizStep4" class="wiz-step space-y-4 hidden">
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet (if Self paid)</p>${srcSelect}</div>
-                    </div>
-                `;
-                foot.innerHTML = `
-                    <button id="btnWizNext" onclick="wizNextStep(2)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Next</button>
-                    <button id="btnWizNext2" onclick="wizNextStep(3)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Next</button>
-                    <button id="btnWizNext3" onclick="wizNextStep(4)" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Next</button>
-                    <button id="btnWizDone" onclick="commitSplit()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95 hidden">Split Bill</button>
-                `;
-            } else if (type === 'transfer') {
-                body.innerHTML = `
-                    <div id="wizStep1" class="wiz-step space-y-4">
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Direction</p><select id="wizDir" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="DEP">Cash to Digital (Deposit)</option><option value="WDL">Digital to Cash (Withdraw)</option></select></div>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Fee / Tax (Optional)</p><input type="number" id="wizTax" value="0" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    </div>
-                `;
-                foot.innerHTML = `<button onclick="commitTransfer()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Transfer</button>`;
-            } else if (type === 'subscriptions') {
-                body.innerHTML = `
-                    <div id="wizStep1" class="wiz-step space-y-4">
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Subscription Name</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                        <div class="flex gap-2">
-                            <div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Cycle</p><select id="wizCycle" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select></div>
-                            <div class="flex-1"><p class="text-xs font-bold text-ink-muted mb-1">Due Date</p><input type="number" id="wizDate" min="1" max="31" value="1" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                        </div>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet Source</p>${srcSelect}</div>
-                    </div>
-                `;
-                foot.innerHTML = `<button onclick="commitSub()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Add Subscription</button>`;
-            } else if (type === 'lostCash') {
-                body.innerHTML = `
-                    <div id="wizStep1" class="wiz-step space-y-4">
-                        <p class="text-sm text-ink-muted">Log missing money to correct your balances.</p>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Amount Lost</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p>${srcSelect}</div>
-                    </div>
-                `;
-                foot.innerHTML = `<button onclick="commitLost()" class="w-full py-3 bg-red-600 text-white font-bold rounded-xl active:scale-95">Deduct Amount</button>`;
-            } else if (type === 'addFriend') {
-                body.innerHTML = `
-                    <div id="wizStep1" class="wiz-step space-y-4">
-                        <p class="text-sm text-ink-muted mb-2">Add a friend locally, or connect with their Gmail.</p>
-                        <div><p class="text-xs font-bold text-ink-muted mb-1">Friend's Name</p><input type="text" id="wizPerson" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                        <div class="mt-3"><p class="text-xs font-bold text-ink-muted mb-1">Connection Type</p>
-                            <select id="wizFriendType" onchange="document.getElementById('wizEmailDiv').style.display=this.value==='SPLITIFY'?'block':'none'" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
-                                <option value="LOCAL">Local Only</option>
-                                <option value="SPLITIFY">Splitify User (Sync via Gmail)</option>
-                            </select>
-                        </div>
-                        <div id="wizEmailDiv" style="display:none" class="mt-3">
-                            <p class="text-xs font-bold text-ink-muted mb-1">Their Gmail Address</p>
-                            <input type="email" id="wizEmail" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
-                        </div>
-                    </div>
-                `;
-                foot.innerHTML = `<button onclick="commitAddFriend()" class="w-full py-3 bg-blue-600 text-white font-bold rounded-xl active:scale-95">Add Friend</button>`;
-            }
-            
-            // Re-bind wizNextStep to toggle buttons
-            const originalWizNext = window.wizNextStep;
-            window.wizNextStep = (step) => {
-                originalWizNext(step);
-                document.querySelectorAll('#wizardFooter button').forEach(b => b.classList.add('hidden'));
-                
-                if (wizState.type === 'split') {
-                    if (step === 1) document.getElementById('btnWizNext').classList.remove('hidden');
-                    else if (step === 2) document.getElementById('btnWizNext2').classList.remove('hidden');
-                    else if (step === 3) document.getElementById('btnWizNext3').classList.remove('hidden');
-                    else document.getElementById('btnWizDone').classList.remove('hidden');
-                } else if (wizState.type === 'expense' || wizState.type === 'send' || wizState.type === 'receive' || wizState.type === 'paidFor') {
-                    if (step === 1) document.getElementById('btnWizNext').classList.remove('hidden');
-                    else if (step === 2) document.getElementById('btnWizNext2').classList.remove('hidden');
-                    else document.getElementById('btnWizDone').classList.remove('hidden');
-                } else if (wizState.type === 'paidBy') {
-                    if (step === 1) document.getElementById('btnWizNext').classList.remove('hidden');
-                    else document.getElementById('btnWizDone').classList.remove('hidden');
-                } else {
-                    const btns = document.querySelectorAll('#wizardFooter button');
-                    if(btns.length > 0) btns[0].classList.remove('hidden');
-                }
-            };
-            
-            window.selectCategory = (name, icon, el) => {
-                document.getElementById('wizCat').value = name;
-                document.getElementById('wizIcon').value = icon;
-                document.querySelectorAll('.cat-btn').forEach(b => {
-                    b.classList.remove('border-ink', 'bg-ink/5');
-                });
-                el.classList.add('border-ink', 'bg-ink/5');
-            };
-
-            openModal('wizard');
-            window.wizNextStep(1);
-            window.makeSelectsCustom();
-            lucide.createIcons();
-        };
-        window.commitExpense = async () => {
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const desc = document.getElementById('wizDesc').value.trim();
-            const source = document.getElementById('wizSrc').value;
-            const icon = document.getElementById('wizIcon').value;
-            const cat = document.getElementById('wizCat').value || 'Other';
-            if (!amt || !desc) return;
-            localStorage.setItem('splitify_last_wallet', source);
-            const now = Date.now();
-            await executeTxList([{ type: 'EXPENSE', amt, desc, source, category: cat, date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, person: 'Self', icon, syncId: now.toString() }]);
-            closeModal();
-        };
-
-        window.commitP2P = async (type) => {
-            const person = document.getElementById('wizPerson').value.trim();
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const desc = document.getElementById('wizDesc').value.trim();
-            const icon = document.getElementById('wizIcon').value;
-            const cat = document.getElementById('wizCat') ? document.getElementById('wizCat').value : 'Other';
-            const source = document.getElementById('wizSrc') ? document.getElementById('wizSrc').value : 'NONE';
-            if (!person || !amt || !desc) return;
-            
-            let t = type === 'send' ? 'TRANSFER_OUT' : type === 'receive' ? 'TRANSFER_IN' : type === 'paidFor' ? 'PAID_FOR' : 'PAID_BY';
-            const now = Date.now();
-            await executeTxList([{ type: t, amt, desc, source, person, category: cat, date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, icon, syncId: now.toString() }]);
-            closeModal();
-        };
-
-        window.commitSplit = async () => {
-            const total = parseInt(document.getElementById('wizAmt').value, 10);
-            const payer = document.getElementById('wizPayer').value.trim();
-            let friends = Array.from(document.querySelectorAll('#wizFriends input[type="checkbox"]:checked')).map(cb => cb.value.trim()).filter(Boolean);
-            const desc = document.getElementById('wizDesc').value.trim();
-            const source = document.getElementById('wizSrc') ? document.getElementById('wizSrc').value : 'CASH';
-            const icon = document.getElementById('wizIcon').value;
-            const cat = document.getElementById('wizCat') ? document.getElementById('wizCat').value : 'Other';
-            if (!total || !payer || friends.length === 0 || !desc) return;
-
-            friends = [...new Set(friends)].filter(f => f.toLowerCase() !== payer.toLowerCase());
-            
-            const share = Math.round(total / (friends.length + 1));
-            const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-            const txs = [];
-
-            if (payer.toLowerCase() === 'self' || payer.toLowerCase() === appData.userName.toLowerCase()) {
-                txs.push({ type: 'SPLIT_MAIN', amt: total, desc: desc+' (Total)', person: 'Self', source, category: cat, date, timestamp: now, icon, syncId: now.toString() });
-                txs.push({ type: 'SPLIT_SHARE', amt: share, desc: desc+' (My Share)', person: 'Self', source: 'NONE', category: cat, date, timestamp: now+1, icon, syncId: now.toString() });
-                friends.forEach((p, idx) => txs.push({ type: 'SPLIT_DEBIT', amt: share, desc, person: p, source: 'NONE', category: cat, date, timestamp: now+2+idx, icon, syncId: now.toString() }));
-            } else {
-                txs.push({ type: 'PAID_BY', amt: share, desc: desc+` (Paid by ${payer})`, person: payer, source: 'CASH', category: cat, date, timestamp: now, icon, syncId: now.toString() });
-            }
-            await executeTxList(txs);
-            closeModal();
-        };
-
-        window.commitTransfer = async () => {
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const tax = parseInt(document.getElementById('wizTax').value, 10) || 0;
-            const dir = document.getElementById('wizDir').value;
-            if (!amt) return;
-            const type = dir === 'DEP' ? 'TRF_DEP' : 'TRF_WDL';
-            const now = Date.now();
-            await executeTxList([{ type, amt, desc: type==='TRF_DEP'?'Cash Deposit':'ATM Withdraw', source: 'BANK', person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, tax, syncId: now.toString() }]);
-            closeModal();
-        };
-
-        window.commitLost = async () => {
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const source = document.getElementById('wizSrc').value;
-            if (!amt) return;
-            const now = Date.now();
-            await executeTxList([{ type: 'BALANCE_CORRECTION', amt: -Math.abs(amt), desc: 'Missing / Lost Cash', source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, icon: 'ghost', syncId: now.toString() }]);
-            closeModal();
-        };
-
-        window.acceptFriend = async (reqId, fromEmail, fromName) => {
-            try {
-                const safeId = fromName.replace(/[^a-zA-Z0-9]/g, '_');
-                await setDoc(doc(db, 'users', currentUser.uid, 'contacts', safeId), { name: fromName, linkedEmail: fromEmail, balance: 0 }, {merge: true});
-                await updateDoc(doc(db, 'friendRequests', reqId), { status: 'accepted', toName: appData.userName });
+                closeModal();
             } catch(e) {
-                alert("Error accepting friend.");
+                await customAlert("Failed to sign out.");
             }
         };
 
-        window.commitAddFriend = async () => {
-            const name = document.getElementById('wizPerson').value.trim();
-            const type = document.getElementById('wizFriendType').value;
-            const email = document.getElementById('wizEmail').value.trim().toLowerCase();
-            if (!name) return;
-            if (type === 'SPLITIFY' && !email) return alert("Email required.");
-
-            try {
-                if (type === 'LOCAL') {
-                    const safeId = name.replace(/[^a-zA-Z0-9]/g, '_');
-                    await setDoc(doc(db, 'users', currentUser.uid, 'contacts', safeId), { name, balance: 0 }, { merge: true });
-                    closeModal();
-                } else {
-                    const reqRef = doc(collection(db, 'friendRequests'));
-                    await setDoc(reqRef, {
-                        from: currentUser.email.toLowerCase(),
-                        fromName: appData.userName,
-                        to: email,
-                        status: 'pending',
-                        timestamp: Date.now()
-                    });
-                    alert("Friend request sent!");
-                    closeModal();
-                }
-            } catch(e) { console.error(e); alert('Error adding friend.'); }
-        };
-
-        window.commitSub = async () => {
-            const name = document.getElementById('wizDesc').value.trim();
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const cycle = document.getElementById('wizCycle').value;
-            const date = document.getElementById('wizDate').value;
-            const source = document.getElementById('wizSrc').value;
-            if(!name || !amt || !date) return;
-            await setDoc(doc(collection(db, 'users', currentUser.uid, 'subscriptions')), { name, amt, cycle, dueDate: date, source, icon: 'calendar-clock' });
-            closeModal();
-        };
-
-        window.openAddMoneyModal = () => {
-            closeModal();
-            document.getElementById('wizardTitle').innerText = 'Add Money / Income';
-            document.getElementById('wizardBody').innerHTML = `
-                <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                <div><p class="text-xs font-bold text-ink-muted mb-1">Source / Type</p>
-                    <select id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="Allowance / Home">Allowance / Home</option><option value="Salary / Income">Salary / Income</option><option value="Gift">Gift</option><option value="Bonus">Bonus</option></select>
-                </div>
-                <div><p class="text-xs font-bold text-ink-muted mb-1">Deposit To</p>
-                    <select id="wizSrc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select>
-                </div>
-            `;
-            document.getElementById('wizardFooter').innerHTML = `<button onclick="commitIncome()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Add to Wallet</button>`;
-            openModal('wizard');
-            window.makeSelectsCustom();
-        };
-        window.commitIncome = async () => {
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const desc = document.getElementById('wizDesc').value;
-            const source = document.getElementById('wizSrc').value;
-            if (!amt) return;
-            const now = Date.now();
-            await executeTxList([{ type: 'INCOME', amt, desc, source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, icon: 'coins', syncId: now.toString() }]);
-            closeModal();
-        };
-
-        window.showWeekDetails = () => { filterActivity('EXPENSES'); switchTab('activity'); };
         window.openFriendLedger = (name) => { filterActivity('ALL'); document.getElementById('activitySearch').value = name.toLowerCase(); switchTab('activity'); renderActivity(); };
         window.openAccountLedger = (src) => { filterActivity('ALL'); document.getElementById('activitySearch').value = src; switchTab('activity'); renderActivity(); };
         // Export / Import
@@ -1470,8 +1160,8 @@
                         b.set(doc(collection(db, 'users', currentUser.uid, 'transactions')), tx); 
                     });
                     await b.commit();
-                    alert("Imported!");
-                } catch(err) { alert("Invalid File"); }
+                    customAlert("Imported!");
+                } catch(err) { customAlert("Invalid File"); }
             };
             r.readAsText(inp.files[0]);
         };
@@ -1498,7 +1188,7 @@
 
 
         window.deleteSub = async (id) => {
-            if(!confirm('Delete subscription?')) return;
+            if(!await customConfirm('Delete subscription?')) return;
             await deleteDoc(doc(db, 'users', currentUser.uid, 'subscriptions', id));
         };
         window.renewSub = async (id) => {
@@ -1506,7 +1196,7 @@
             if(!s) return;
             const now = Date.now();
             await executeTxList([{ type: 'EXPENSE', amt: s.amt, desc: s.name, source: s.source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, icon: s.icon||'calendar-clock', syncId: now.toString() }]);
-            alert(`Renewed ${s.name} for ${s.amt} PKR!`);
+            customAlert(`Renewed ${s.name} for ${s.amt} PKR!`);
         };
 
         // --- SPLITIFY AI ENGINE ---
@@ -1529,13 +1219,13 @@
                 localStorage.setItem('splitify_gemini_key', k);
                 document.getElementById('aiLockedState').classList.add('hidden');
                 document.getElementById('aiActiveState').classList.remove('hidden');
-                alert("Gemini API Key Saved!");
+                customAlert("Gemini API Key Saved!");
             }
         };
 
         window.toggleVoiceInput = () => {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) return alert("Voice input not supported in this browser.");
+            if (!SpeechRecognition) return customAlert("Voice input not supported in this browser.");
             if (recognition) {
                 recognition.stop();
                 recognition = null;
@@ -1799,13 +1489,13 @@ Use tools for logging, splitting, friend payments, transfers, linking friends, o
                         await setDoc(doc(db, 'users', currentUser.uid, 'contacts', a.name.replace(/[^a-zA-Z0-9]/g, '_')), { name: a.name, whatsapp: a.whatsapp||'' }, { merge: true }); 
                     }
                 } else if (n === 'query_ledger') {
-                    alert("Ledger queried successfully.");
+                    customAlert("Ledger queried successfully.");
                 }
                 
                 const c = document.getElementById('aiCard_' + id);
                 if(c) c.querySelector('.ai-card-actions').innerHTML = `<p class="w-full text-center text-[10px] font-bold text-green-600 bg-green-50 py-1.5 rounded">Action Saved</p>`;
             } catch(e) {
-                alert("Error saving AI action: " + e.message);
+                customAlert("Error saving AI action: " + e.message);
             }
         };
 
