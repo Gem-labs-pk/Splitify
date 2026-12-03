@@ -1307,6 +1307,7 @@
             
             const friendsOpts = Object.keys(appData.people).map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
             const catOpts = ALL_CATS.map(c => `<option value="${esc(c.n)}">${esc(c.n)}</option>`).join('');
+              const splitPills = Object.keys(appData.people).map(p => `<button type="button" onclick="this.classList.toggle('bg-brand'); this.classList.toggle('text-white'); this.classList.toggle('bg-canvas'); this.classList.toggle('text-ink'); this.classList.toggle('border-brand'); this.classList.toggle('border-border'); this.classList.toggle('selected-pill'); document.getElementById('wizAmt').dispatchEvent(new Event('input'));" class="split-pill px-3 py-1.5 rounded-full border border-border bg-canvas text-ink text-sm font-bold active:scale-95" data-name="${esc(p)}">${esc(p)}</button>`).join('');
             
             if (mode === 'expense') {
                 title.innerText = 'Log Expense';
@@ -1335,8 +1336,23 @@
             else if (mode === 'send') {
                 title.innerText = 'Money Given';
                 bHtml = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
-                    <datalist id="friendsListDatalist">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\/option>/g, '')}</datalist>
+                    
+                    <div id="wizFriendWrapper">
+                        <p class="text-xs font-bold text-ink-muted mb-1">Friend</p>
+                        <div id="wizSelectFriendDiv">
+                            <select id="wizFriend" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                                <option value="" disabled selected>Select Friend</option>
+                                ${friendsOpts}
+                            </select>
+                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-brand mt-1 font-bold">+ New Friend</button>
+                        </div>
+                        <div id="wizNewFriendDiv" class="hidden">
+                            <input type="text" id="wizNewFriend" placeholder="Enter new friend name" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-brand mt-1 font-bold">Pick existing</button>
+                        </div>
+                        <input type="hidden" id="wizFriendMode" value="select">
+                    </div>
+                    
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizNote" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" value="Money Given"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
@@ -1346,8 +1362,23 @@
             else if (mode === 'receive') {
                 title.innerText = 'Money Got';
                 bHtml = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
-                    <datalist id="friendsListDatalist">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\/option>/g, '')}</datalist>
+                    
+                    <div id="wizFriendWrapper">
+                        <p class="text-xs font-bold text-ink-muted mb-1">Friend</p>
+                        <div id="wizSelectFriendDiv">
+                            <select id="wizFriend" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                                <option value="" disabled selected>Select Friend</option>
+                                ${friendsOpts}
+                            </select>
+                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-brand mt-1 font-bold">+ New Friend</button>
+                        </div>
+                        <div id="wizNewFriendDiv" class="hidden">
+                            <input type="text" id="wizNewFriend" placeholder="Enter new friend name" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-brand mt-1 font-bold">Pick existing</button>
+                        </div>
+                        <input type="hidden" id="wizFriendMode" value="select">
+                    </div>
+                    
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizNote" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" value="Money Got"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
@@ -1361,9 +1392,16 @@
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Paid By</p><input type="text" id="wizPayer" list="friendsListDatalistSelf" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Self or Friend Name" value="Self"></div>
-                    <datalist id="friendsListDatalistSelf"><option value="Self">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\/option>/g, '')}</datalist>
+                    
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Split Mode</p><select id="wizSplitMode" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="Equal Split">Equal Split</option><option value="Custom Amounts">Custom Amounts</option><option value="Percentages">Percentages</option></select></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Split With (comma separated names)</p><input type="text" id="wizSplitWith" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Friend1, Friend2"></div>
+                    <div class="mt-4">
+                        <p class="text-xs font-bold text-ink-muted mb-1">Split With</p>
+                        <div id="wizFriendPills" class="flex flex-wrap gap-2 mt-2">${splitPills}</div>
+                        <div class="mt-2 flex gap-2">
+                            <input type="text" id="wizNewSplitFriend" placeholder="New friend name..." class="flex-1 text-sm bg-canvas border border-border rounded-xl px-3 py-2 outline-none">
+                            <button type="button" onclick="const i=document.getElementById('wizNewSplitFriend'); if(i.value.trim()){ const b=document.createElement('button'); b.type='button'; b.className='split-pill selected-pill px-3 py-1.5 rounded-full border border-brand bg-brand text-white text-sm font-bold active:scale-95'; b.setAttribute('data-name', i.value.trim()); b.innerText=i.value.trim(); b.onclick=function(){ this.classList.toggle('bg-brand'); this.classList.toggle('text-white'); this.classList.toggle('bg-canvas'); this.classList.toggle('text-ink'); this.classList.toggle('border-brand'); this.classList.toggle('border-border'); this.classList.toggle('selected-pill'); document.getElementById('wizAmt').dispatchEvent(new Event('input')); }; document.getElementById('wizFriendPills').appendChild(b); i.value=''; document.getElementById('wizAmt').dispatchEvent(new Event('input')); }" class="px-4 py-2 bg-brand text-white rounded-xl text-sm font-bold">Add</button>
+                        </div>
+                    </div>
                     <div id="wizCustomSplits" class="mt-4 space-y-2 hidden"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet (if Self paid)</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
                 `;
@@ -1372,7 +1410,22 @@
             else if (mode === 'paidFor') {
                 title.innerText = 'Paid For Friend';
                 bHtml = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
+                    
+                    <div id="wizFriendWrapper">
+                        <p class="text-xs font-bold text-ink-muted mb-1">Friend</p>
+                        <div id="wizSelectFriendDiv">
+                            <select id="wizFriend" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                                <option value="" disabled selected>Select Friend</option>
+                                ${friendsOpts}
+                            </select>
+                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-brand mt-1 font-bold">+ New Friend</button>
+                        </div>
+                        <div id="wizNewFriendDiv" class="hidden">
+                            <input type="text" id="wizNewFriend" placeholder="Enter new friend name" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-brand mt-1 font-bold">Pick existing</button>
+                        </div>
+                        <input type="hidden" id="wizFriendMode" value="select">
+                    </div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
@@ -1383,7 +1436,22 @@
             else if (mode === 'paidBy') {
                 title.innerText = 'Paid By Friend';
                 bHtml = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
+                    
+                    <div id="wizFriendWrapper">
+                        <p class="text-xs font-bold text-ink-muted mb-1">Friend</p>
+                        <div id="wizSelectFriendDiv">
+                            <select id="wizFriend" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                                <option value="" disabled selected>Select Friend</option>
+                                ${friendsOpts}
+                            </select>
+                            <button type="button" onclick="document.getElementById('wizSelectFriendDiv').classList.add('hidden'); document.getElementById('wizNewFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='new';" class="text-xs text-brand mt-1 font-bold">+ New Friend</button>
+                        </div>
+                        <div id="wizNewFriendDiv" class="hidden">
+                            <input type="text" id="wizNewFriend" placeholder="Enter new friend name" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">
+                            <button type="button" onclick="document.getElementById('wizNewFriendDiv').classList.add('hidden'); document.getElementById('wizSelectFriendDiv').classList.remove('hidden'); document.getElementById('wizFriendMode').value='select';" class="text-xs text-brand mt-1 font-bold">Pick existing</button>
+                        </div>
+                        <input type="hidden" id="wizFriendMode" value="select">
+                    </div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
                     <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
@@ -1443,8 +1511,7 @@
                     const mode = document.getElementById('wizSplitMode').value;
                     const totalStr = document.getElementById('wizAmt').value;
                     const total = parseFloat(totalStr) || 0;
-                    const friendsStr = document.getElementById('wizSplitWith').value;
-                    const friends = friendsStr.split(',').map(s=>s.trim()).filter(Boolean);
+                    const friends = Array.from(document.querySelectorAll('#wizFriendPills .selected-pill')).map(p => p.getAttribute('data-name'));
                     const container = document.getElementById('wizCustomSplits');
                     
                     if (mode === 'Equal Split' || friends.length === 0) {
@@ -1461,7 +1528,7 @@
                     container.innerHTML = html;
                 };
                 document.getElementById('wizSplitMode').addEventListener('change', renderSplits);
-                document.getElementById('wizSplitWith').addEventListener('input', renderSplits);
+                
                 document.getElementById('wizAmt').addEventListener('input', renderSplits);
             }
         };
@@ -1491,7 +1558,8 @@
         };
 
         window.saveWizardSend = async () => {
-            const friend = document.getElementById('wizFriend').value;
+            const mode = document.getElementById('wizFriendMode')?.value;
+            const friend = (mode === 'new' ? document.getElementById('wizNewFriend')?.value?.trim() : document.getElementById('wizFriend')?.value) || '';
             const amt = parseInt(document.getElementById('wizAmt').value, 10);
             const note = document.getElementById('wizNote').value || 'Money Given';
             const source = document.getElementById('wizSource').value;
@@ -1503,7 +1571,8 @@
         };
 
         window.saveWizardReceive = async () => {
-            const friend = document.getElementById('wizFriend').value;
+            const mode = document.getElementById('wizFriendMode')?.value;
+            const friend = (mode === 'new' ? document.getElementById('wizNewFriend')?.value?.trim() : document.getElementById('wizFriend')?.value) || '';
             const amt = parseInt(document.getElementById('wizAmt').value, 10);
             const note = document.getElementById('wizNote').value || 'Money Got';
             const source = document.getElementById('wizSource').value;
@@ -1520,11 +1589,9 @@
             const cat = document.getElementById('wizCat').value;
             const payer = document.getElementById('wizPayer').value || 'Self';
             const splitMode = document.getElementById('wizSplitMode').value;
-            const splitWithStr = document.getElementById('wizSplitWith').value;
             const source = document.getElementById('wizSource').value;
-            if (!total || !desc || !splitWithStr) return customAlert("Total, description, and friends required");
-            
-            const splitWith = splitWithStr.split(',').map(s=>s.trim()).filter(Boolean);
+            const splitWith = Array.from(document.querySelectorAll('#wizFriendPills .selected-pill')).map(p => p.getAttribute('data-name'));
+            if (!total || !desc || splitWith.length === 0) return customAlert("Total, description, and friends required");
             const allPeople = ['Self', ...splitWith];
             const now = Date.now();
             const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -1561,7 +1628,8 @@
         };
 
         window.saveWizardPaidFor = async () => {
-            const friend = document.getElementById('wizFriend').value;
+            const mode = document.getElementById('wizFriendMode')?.value;
+            const friend = (mode === 'new' ? document.getElementById('wizNewFriend')?.value?.trim() : document.getElementById('wizFriend')?.value) || '';
             const amt = parseInt(document.getElementById('wizAmt').value, 10);
             const desc = document.getElementById('wizDesc').value;
             const cat = document.getElementById('wizCat').value;
@@ -1574,7 +1642,8 @@
         };
 
         window.saveWizardPaidBy = async () => {
-            const friend = document.getElementById('wizFriend').value;
+            const mode = document.getElementById('wizFriendMode')?.value;
+            const friend = (mode === 'new' ? document.getElementById('wizNewFriend')?.value?.trim() : document.getElementById('wizFriend')?.value) || '';
             const amt = parseInt(document.getElementById('wizAmt').value, 10);
             const desc = document.getElementById('wizDesc').value;
             const cat = document.getElementById('wizCat').value;
