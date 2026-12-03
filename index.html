@@ -81,7 +81,7 @@
                                 <p id="heroUserName" class="font-bold text-sm">Hi, User</p>
                                 <div class="mt-0.5">
                                     <span id="syncStatusText" class="text-[10px] text-white/50 font-medium tracking-wide">Synced</span>
-                                    <button onclick="manualRefresh()" title="Refresh & Update" class="inline-flex items-center justify-center text-white/60 hover:text-gold active:scale-90 transition ml-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i></button>
+                                    <button onclick="manualRefresh(this)" title="Refresh & Update" class="inline-flex items-center justify-center text-white/60 hover:text-gold active:scale-90 transition ml-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -104,7 +104,7 @@
                     <div class="flex flex-col gap-2 items-end mb-1">
                         <button onclick="openAddMoneyModal()" class="bg-white/10 hover:bg-white/20 border border-white/20 p-2 rounded-xl flex flex-col items-center justify-center w-14 h-14 active:scale-95 transition">
                             <i data-lucide="plus" class="w-5 h-5 text-white mb-0.5"></i>
-                            <span class="text-[9px] font-semibold text-white/90">Money</span>
+                            <span class="text-[9px] font-semibold text-white/90">Add Funds</span>
                         </button>
                     </div>
                 </div>
@@ -140,11 +140,11 @@
                     </button>
                     <button onclick="openWizard('send')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition shadow-sm border-b-2 border-border">
                         <div class="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center"><i data-lucide="arrow-up-right" class="w-5 h-5"></i></div>
-                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Send<br>Money</span>
+                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Money<br>Given</span>
                     </button>
                     <button onclick="openWizard('receive')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition shadow-sm border-b-2 border-border">
                         <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="arrow-down-left" class="w-5 h-5"></i></div>
-                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Receive<br>Money</span>
+                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Money<br>Got</span>
                     </button>
                     <button onclick="openWizard('split')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition shadow-sm border-b-2 border-border">
                         <div class="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
@@ -164,59 +164,16 @@
                     </button>
                     <button onclick="openWizard('subscriptions')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition shadow-sm border-b-2 border-border">
                         <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="calendar-clock" class="w-5 h-5"></i></div>
-                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Subs</span>
+                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Bills &<br>Subs</span>
                     </button>
-                    <button onclick="openModal('moreSheet')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition shadow-sm border-b-2 border-border">
-                        <div class="w-10 h-10 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center"><i data-lucide="settings" class="w-5 h-5"></i></div>
-                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Settings</span>
+                    <button onclick="openWizard('lostCash')" class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center gap-2 active:scale-95 transition shadow-sm border-b-2 border-border">
+                        <div class="w-10 h-10 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center"><i data-lucide="ghost" class="w-5 h-5"></i></div>
+                        <span class="text-[10px] font-bold text-ink text-center leading-tight">Missing<br>Cash</span>
                     </button>
                 </div>
             </div>
 
-            <!-- AI Zone -->
-            <div class="bg-card border border-border mx-4 mt-4 p-4 rounded-3xl shadow-sm text-ink relative">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-purple-600"></i></div>
-                        <span class="font-bold text-sm">Splitify AI</span>
-                    </div>
-                </div>
-                
-                <div id="aiLockedState" class="bg-canvas rounded-2xl p-4 border border-border text-center">
-                    <p class="text-xs text-ink-muted mb-3 font-medium">Enter Gemini API Key to Activate AI</p>
-                    <div class="flex gap-2 max-w-[200px] mx-auto">
-                        <input type="password" id="inlineAiKey" placeholder="Paste key..." class="flex-1 text-xs bg-card border border-border rounded-xl px-3 py-2 outline-none text-ink focus:border-purple-600">
-                        <button onclick="saveInlineGeminiKey()" class="text-[10px] bg-gold text-ink font-bold px-3 py-1.5 rounded-xl active:scale-95">Save</button>
-                    </div>
-                </div>
-
-                <div id="aiActiveState" class="hidden space-y-3">
-                    <div id="aiChatWindow" class="h-36 bg-canvas rounded-2xl p-3 overflow-y-auto text-xs space-y-2 border border-border flex flex-col hide-scroll">
-                        <div class="text-ink-muted text-center text-[10px] my-auto italic">Try "Split 1500 dinner with John"<br>or "Paid 500 for coffee from Bank"</div>
-                    </div>
-                    
-                    <div class="flex gap-2 items-end">
-                        <button onclick="document.getElementById('aiImageInput').click()" class="w-10 h-10 rounded-xl bg-canvas flex items-center justify-center shrink-0 active:scale-95 border border-border text-ink-muted"><i data-lucide="camera" class="w-4 h-4"></i></button>
-                        <button id="btnAiMic" onclick="toggleVoiceInput()" class="w-10 h-10 rounded-xl bg-canvas border border-border text-ink-muted flex items-center justify-center shrink-0 active:scale-95 relative">
-                            <i data-lucide="mic" class="w-4 h-4"></i>
-                            <div id="aiMicIndicator" class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse hidden"></div>
-                        </button>
-                        <div class="flex-1 bg-canvas rounded-xl flex items-center px-2 py-1 border border-border relative">
-                            <input type="file" id="aiImageInput" accept="image/*" class="hidden" onchange="processAiImage(this)">
-                            <input type="text" id="aiInput" placeholder="Ask AI..." class="w-full bg-transparent text-ink text-xs outline-none px-2 py-2" onkeypress="if(event.key==='Enter') sendAiMessage()">
-                            <button onclick="sendAiMessage()" class="w-8 h-8 rounded-lg bg-purple-600 text-white flex items-center justify-center shrink-0 active:scale-95"><i data-lucide="send" class="w-3.5 h-3.5"></i></button>
-                        </div>
-                    </div>
-                    <div id="aiAttachmentPreview" class="hidden flex items-center justify-between bg-canvas p-1.5 rounded-lg border border-border mt-1">
-                        <div class="flex items-center gap-2">
-                            <img id="aiThumb" src="" class="w-8 h-8 object-cover rounded" />
-                            <span class="text-[10px] text-ink-muted">Image attached</span>
-                        </div>
-                        <button onclick="clearAiAttachment()" class="text-ink-muted hover:text-ink p-1"><i data-lucide="x" class="w-3 h-3"></i></button>
-                    </div>
-                </div>
-            </div>
-            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.0.5</p>
+            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.1</p>
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
@@ -264,6 +221,15 @@
         <!-- Summary Tab -->
         <div id="viewSummary" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
             <h2 class="text-2xl font-extrabold mb-4">Summary</h2>
+            <div class="bg-card rounded-3xl p-5 shadow-sm border border-border mb-4">
+                <div class="flex justify-between items-end mb-4">
+                    <div>
+                        <h3 class="text-xs font-bold text-ink-muted uppercase tracking-wider mb-1">4-Week Comparison</h3>
+                        <p class="text-xs font-bold" id="summaryWeekComparison">--</p>
+                    </div>
+                </div>
+                <div id="fourWeekChart" class="h-32 flex items-end gap-1.5 justify-between"></div>
+            </div>
             <div class="bg-card rounded-3xl p-5 shadow-sm border border-border mb-4">
                 <div class="flex justify-between items-end mb-4">
                     <div>
@@ -430,10 +396,7 @@
                             <input type="number" id="profileLimit" class="w-20 text-right text-sm font-bold bg-canvas border border-border rounded-lg px-2 py-1 outline-none focus:border-ink" placeholder="2500" onblur="saveProfile()">
                         </div>
                     </div>
-                    <div class="bg-card rounded-2xl shadow-sm border border-border p-4">
-                        <div class="flex items-center gap-3 mb-3"><div class="w-8 h-8 rounded-full bg-purpleZone/20 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-purpleZone"></i></div><p class="text-sm font-bold text-ink">Gemini API Key</p></div>
-                        <div class="flex gap-2"><input type="password" id="profileGeminiKey" placeholder="AI Studio Key" class="flex-1 text-xs bg-canvas border border-border rounded-xl px-3 py-2 outline-none"><button onclick="saveGeminiKey('profileGeminiKey')" class="px-4 py-2 bg-purpleZone text-white font-bold text-xs rounded-xl active:scale-95">Save</button></div>
-                    </div>
+                    
                     <div class="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
                         <button onclick="exportData()" class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-ink border-b border-border active:bg-canvas"><i data-lucide="download" class="w-4 h-4"></i> Export JSON</button>
                         <label class="w-full p-4 flex items-center justify-center gap-2 text-sm font-bold text-ink border-b border-border active:bg-canvas cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i> Import JSON<input type="file" accept=".json" class="hidden" onchange="importData(this)"></label>
@@ -477,8 +440,8 @@
             });
         };
         
-        window.manualRefresh = async () => {
-            const icon = event.currentTarget.querySelector('i');
+        window.manualRefresh = async (btn) => {
+            const icon = (btn || event?.currentTarget)?.querySelector('i');
             if (icon) icon.classList.add('animate-spin');
             if ('serviceWorker' in navigator) {
                 try {
@@ -494,10 +457,7 @@
         window.onload = () => {
             lucide.createIcons();
             window.makeSelectsCustom();
-            if (localStorage.getItem('splitify_gemini_key')) {
-                document.getElementById('aiLockedState').classList.add('hidden');
-                document.getElementById('aiActiveState').classList.remove('hidden');
-            }
+            
         };
 
         window.signIn = () => { signInWithPopup(auth, new GoogleAuthProvider()).catch(console.error); };
@@ -726,7 +686,7 @@
             const list = document.getElementById('optionsList');
             list.innerHTML = opts.map(o => `
                 <button onclick="selectOption('${id}', '${o.val}', '${o.label}')" class="flex justify-between items-center w-full p-4 border-b border-border active:bg-canvas transition">
-                    <span class="text-sm font-bold text-ink">${o.label}</span>
+                    <span class="text-sm font-bold text-ink">${esc(o.label)}</span>
                     <div class="w-5 h-5 rounded-full border-2 border-ink flex items-center justify-center">
                         <div class="w-2.5 h-2.5 rounded-full bg-ink ${o.val === currentVal ? '' : 'hidden'}"></div>
                     </div>
@@ -777,7 +737,7 @@
                 
                 const opts = Array.from(sel.options).map(o => ({val: o.value, label: o.innerText, disabled: o.disabled}));
                 const selectedOpt = sel.options[sel.selectedIndex] || sel.options[0];
-                const lbl = selectedOpt.innerText;
+                const lbl = esc(selectedOpt.innerText);
                 const optsJson = encodeURIComponent(JSON.stringify(opts.filter(o => !o.disabled)));
                 
                 const btn = document.createElement('button');
@@ -798,6 +758,7 @@
             const weekStats = {};
             const catStats = {};
             const incomeStats = {};
+            const fourWeekTotals = [0, 0, 0, 0]; // [3w Ago, 2w Ago, Last Wk, This Wk]
             
             const now = new Date();
             const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -840,6 +801,13 @@
                     b -= (amt + (parseInt(t.tax,10)||0)); c += amt;
                 }
 
+                // 4-week calc
+                if (['EXPENSE','SPLIT_SHARE','PAID_BY'].includes(t.type)) {
+                    if (ts >= weekStart) fourWeekTotals[3] += amt;
+                    else if (ts >= weekStart - 86400000 * 7) fourWeekTotals[2] += amt;
+                    else if (ts >= weekStart - 86400000 * 14) fourWeekTotals[1] += amt;
+                    else if (ts >= weekStart - 86400000 * 21) fourWeekTotals[0] += amt;
+                }
                 if (ts >= sevenDaysAgo && ['EXPENSE','SPLIT_SHARE','PAID_BY'].includes(t.type)) {
                     const dayKey = new Date(ts).toLocaleDateString('en-GB',{weekday:'short'});
                     weekStats[dayKey] = (weekStats[dayKey]||0) + amt;
@@ -861,7 +829,7 @@
             
             renderBalances();
             renderActivity();
-            renderSummary(weekStats, catStats, incomeStats);
+            renderSummary(weekStats, catStats, incomeStats, fourWeekTotals);
             lucide.createIcons();
         }
 
@@ -882,7 +850,7 @@
                 } else if (bal < 0) {
                     badgeHtml = `<p class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600 inline-block mt-0.5">You owe ${Math.abs(bal).toLocaleString()} PKR</p>`;
                 } else {
-                    badgeHtml = `<p class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 inline-block mt-0.5">Settled up</p>`;
+                    badgeHtml = `<p class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 inline-block mt-0.5">Settled</p>`;
                 }
 
                 fHtml += `<div class="bg-card rounded-2xl p-4 shadow-sm border border-border flex items-center gap-3">
@@ -961,7 +929,41 @@
         ];
         const CAT_ICONS = Object.fromEntries(ALL_CATS.map(c => [c.n, c.i]));
 
-        function renderSummary(weekStats, catStats, incomeStats) {
+        function renderSummary(weekStats, catStats, incomeStats, fourWeekTotals) {
+            // Render 4-Week Comparison
+            if (fourWeekTotals) {
+                const fwChart = document.getElementById('fourWeekChart');
+                const labels = ['3w Ago', '2w Ago', 'Last Wk', 'This Wk'];
+                const maxFw = Math.max(...fourWeekTotals, 100);
+                let fwHtml = '';
+                fourWeekTotals.forEach((val, idx) => {
+                    const h = Math.max(10, Math.round((val/maxFw)*100));
+                    fwHtml += `<div class="flex flex-col items-center flex-1 gap-1"><div class="w-full bg-tab/20 rounded-t-sm relative flex items-end justify-center" style="height: 100px"><div class="w-full bg-tab rounded-t-sm transition-all relative group" style="height: ${h}%"><div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-ink text-white text-[9px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">${val.toLocaleString()}</div></div></div><span class="text-[9px] font-bold text-ink-muted">${labels[idx]}</span></div>`;
+                });
+                if (fwChart) fwChart.innerHTML = fwHtml;
+                
+                const compBadge = document.getElementById('summaryWeekComparison');
+                if (compBadge) {
+                    const thisWk = fourWeekTotals[3];
+                    const lastWk = fourWeekTotals[2];
+                    if (lastWk === 0) {
+                        compBadge.innerText = 'No data for last week';
+                        compBadge.className = 'text-xs font-bold text-ink-muted';
+                    } else {
+                        const pct = Math.round(((thisWk - lastWk) / lastWk) * 100);
+                        if (pct > 0) {
+                            compBadge.innerText = `▲ ${pct}% vs last week`;
+                            compBadge.className = 'text-xs font-bold text-red-500';
+                        } else if (pct < 0) {
+                            compBadge.innerText = `▼ ${Math.abs(pct)}% vs last week`;
+                            compBadge.className = 'text-xs font-bold text-green-600';
+                        } else {
+                            compBadge.innerText = 'Same as last week';
+                            compBadge.className = 'text-xs font-bold text-ink-muted';
+                        }
+                    }
+                }
+            }
             const chart = document.getElementById('burnChart');
             const totalBurn = Object.values(weekStats).reduce((a,b)=>a+b, 0);
             document.getElementById('summaryBurnTotal').innerText = totalBurn.toLocaleString() + ' PKR';
@@ -1116,6 +1118,22 @@
             
             if(window.setWizLoading) window.setWizLoading(true);
             try {
+                const tx = appData.trans.find(t => t.id === id);
+                if (tx && tx.amt !== amt && tx.person && tx.person !== 'Self') {
+                    // Update friend balance delta
+                    const diff = amt - tx.amt;
+                    let delta = 0;
+                    if (tx.type === 'SPLIT_DEBIT' || tx.type === 'PAID_FOR' || tx.type === 'TRANSFER_OUT') delta = diff;
+                    else if (tx.type === 'PAID_BY' || tx.type === 'TRANSFER_IN') delta = -diff;
+                    
+                    if (delta !== 0) {
+                        const safeId = tx.person.replace(/[^a-zA-Z0-9]/g, '_');
+                        await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js").then(m => {
+                            m.setDoc(m.doc(db, 'users', currentUser.uid, 'contacts', safeId), { balance: m.increment(delta) }, { merge: true });
+                        });
+                    }
+                }
+                
                 await updateDoc(doc(db, 'users', currentUser.uid, 'transactions', id), { amt, desc, source });
                 closeModal();
             } finally {
@@ -1268,683 +1286,6 @@
             const now = Date.now();
             await executeTxList([{ type: 'EXPENSE', amt: s.amt, desc: s.name, source: s.source, person: 'Self', date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), timestamp: now, icon: s.icon||'calendar-clock', syncId: now.toString() }]);
             customAlert(`Renewed ${s.name} for ${s.amt} PKR!`);
-        };
-
-        // --- SPLITIFY AI ENGINE ---
-        window.pendingAiImage = null;
-        window.aiChatHistory = [];
-        window.pendingAiActions = {};
-        let recognition = null;
-
-        window.saveInlineGeminiKey = () => {
-            const k = document.getElementById('inlineAiKey').value.trim();
-            if (k) {
-                localStorage.setItem('splitify_gemini_key', k);
-                document.getElementById('aiLockedState').classList.add('hidden');
-                document.getElementById('aiActiveState').classList.remove('hidden');
-            }
-        };
-        window.saveGeminiKey = (id) => {
-            const k = document.getElementById(id).value.trim();
-            if (k) {
-                localStorage.setItem('splitify_gemini_key', k);
-                document.getElementById('aiLockedState').classList.add('hidden');
-                document.getElementById('aiActiveState').classList.remove('hidden');
-                customAlert("Gemini API Key Saved!");
-            }
-        };
-
-        window.toggleVoiceInput = () => {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) return customAlert("Voice input not supported in this browser.");
-            if (recognition) {
-                recognition.stop();
-                recognition = null;
-                document.getElementById('aiMicIndicator').classList.add('hidden');
-                return;
-            }
-            recognition = new SpeechRecognition();
-            recognition.lang = 'en-US';
-            recognition.interimResults = false;
-            recognition.onstart = () => { document.getElementById('aiMicIndicator').classList.remove('hidden'); };
-            recognition.onresult = (e) => {
-                const t = e.results[0][0].transcript;
-                document.getElementById('aiInput').value = t;
-            };
-            recognition.onend = () => {
-                document.getElementById('aiMicIndicator').classList.add('hidden');
-                recognition = null;
-            };
-            recognition.start();
-        };
-
-        window.processAiImage = (inp) => {
-            if (!inp.files[0]) return;
-            const r = new FileReader();
-            r.onload = (e) => {
-                const b64 = e.target.result;
-                const mime = inp.files[0].type;
-                window.pendingAiImage = { base64: b64.split(',')[1], mimeType: mime, dataUrl: b64 };
-                document.getElementById('aiThumb').src = b64;
-                document.getElementById('aiAttachmentPreview').classList.remove('hidden');
-            };
-            r.readAsDataURL(inp.files[0]);
-        };
-
-        window.clearAiAttachment = () => {
-            window.pendingAiImage = null;
-            document.getElementById('aiImageInput').value = '';
-            document.getElementById('aiAttachmentPreview').classList.add('hidden');
-        };
-
-        const GEMINI_TOOLS = [
-            {
-                functionDeclarations: [
-                    {
-                        name: 'add_expense',
-                        description: 'Record personal expense paid by user.',
-                        parameters: {
-                            type: 'OBJECT',
-                            properties: {
-                                amount: { type: 'NUMBER' },
-                                description: { type: 'STRING' },
-                                source: { type: 'STRING', enum: ['CASH', 'BANK'] },
-                                category: { type: 'STRING', enum: ['Food', 'Transport', 'Utilities', 'Shopping', 'Entertainment', 'Health', 'Bills', 'Groceries', 'Travel', 'Education', 'Personal', 'Gifts', 'Pets', 'Tech', 'Home', 'Other'] }
-                            },
-                            required: ['amount', 'description', 'source']
-                        }
-                    },
-                    {
-                        name: 'split_bill',
-                        description: 'Split bill among friends.',
-                        parameters: {
-                            type: 'OBJECT',
-                            properties: {
-                                total_amount: { type: 'NUMBER' },
-                                description: { type: 'STRING' },
-                                payer: { type: 'STRING' },
-                                source: { type: 'STRING', enum: ['CASH', 'BANK'] },
-                                split_with: { type: 'ARRAY', items: { type: 'STRING' } }
-                            },
-                            required: ['total_amount', 'description', 'payer', 'split_with']
-                        }
-                    },
-                    {
-                        name: 'record_friend_payment',
-                        description: 'Record user paid for friend (PAID_FOR) or friend paid for user (PAID_BY)',
-                        parameters: {
-                            type: 'OBJECT',
-                            properties: {
-                                type: { type: 'STRING', enum: ['PAID_FOR', 'PAID_BY'] },
-                                person: { type: 'STRING' },
-                                amount: { type: 'NUMBER' },
-                                description: { type: 'STRING' },
-                                source: { type: 'STRING', enum: ['CASH', 'BANK'] }
-                            },
-                            required: ['type', 'person', 'amount', 'description', 'source']
-                        }
-                    },
-                    {
-                        name: 'transfer_funds',
-                        description: 'Cash/Bank deposit or withdraw.',
-                        parameters: {
-                            type: 'OBJECT',
-                            properties: {
-                                direction: { type: 'STRING', enum: ['IN', 'OUT'] },
-                                source: { type: 'STRING', enum: ['CASH', 'BANK'] },
-                                amount: { type: 'NUMBER' },
-                                description: { type: 'STRING' }
-                            },
-                            required: ['direction', 'source', 'amount']
-                        }
-                    },
-                    {
-                        name: 'manage_friend',
-                        description: 'Add a new friend, link Gmail, or update WhatsApp.',
-                        parameters: {
-                            type: 'OBJECT',
-                            properties: {
-                                action: { type: 'STRING', enum: ['ADD_FRIEND', 'LINK_GMAIL', 'UPDATE_WHATSAPP'] },
-                                name: { type: 'STRING' },
-                                email: { type: 'STRING' },
-                                whatsapp: { type: 'STRING' }
-                            },
-                            required: ['action', 'name']
-                        }
-                    },
-                    {
-                        name: 'query_ledger',
-                        description: 'Query ledger data.',
-                        parameters: {
-                            type: 'OBJECT',
-                            properties: { query_type: { type: 'STRING', enum: ['summary', 'person_balance'] } },
-                            required: ['query_type']
-                        }
-                    }
-                ]
-            }
-        ];
-
-        function getSystemInstructionText() {
-            const friendsList = Object.keys(appData.people).join(', ') || 'None';
-            const catList = ALL_CATS.map(c => c.n).join(', ');
-            return `You are Splitify AI.
-Current Balances: Cash = ${appData.cash} PKR, Bank = ${appData.bank} PKR.
-Registered Friends: ${friendsList}.
-Available Categories: ${catList}.
-Use tools for logging, splitting, friend payments, transfers, linking friends, or queries. If unsure of wallet source, default to CASH.`;
-        }
-
-        window.sendAiMessage = async () => {
-            const key = localStorage.getItem('splitify_gemini_key');
-            if(!key) return;
-            const inp = document.getElementById('aiInput');
-            const txt = inp.value.trim();
-            const img = pendingAiImage;
-            if(!txt && !img) return;
-
-            inp.value = '';
-            clearAiAttachment();
-
-            const win = document.getElementById('aiChatWindow');
-            win.innerHTML += `<div class="text-right flex items-end justify-end gap-1 flex-wrap"><span class="bg-purple-600 text-white px-3 py-2 rounded-xl inline-block text-xs shadow-sm">${txt || 'Image Attached'}</span></div>`;
-            if (img) {
-                win.innerHTML += `<div class="text-right flex justify-end"><img src="${img.dataUrl}" class="h-16 w-16 object-cover rounded-xl mt-1 border border-border shadow-sm"></div>`;
-            }
-            win.scrollTop = win.scrollHeight;
-
-            const userParts = [];
-            if (img) userParts.push({ inlineData: { mimeType: img.mimeType, data: img.base64 } });
-            userParts.push({ text: txt || 'Process this image.' });
-
-            aiChatHistory.push({ role: 'user', parts: userParts });
-
-            const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
-            const delays = [600, 1200, 2000];
-            
-            try {
-                let res;
-                for (let i = 0; i < 4; i++) {
-                    res = await fetch(endpoint, {
-                        method: 'POST', headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({
-                            contents: aiChatHistory.slice(-8),
-                            systemInstruction: { parts: [{ text: getSystemInstructionText() }] },
-                            tools: GEMINI_TOOLS
-                        })
-                    });
-                    if (res.ok) break;
-                    if (res.status === 503 || res.status === 429) {
-                        if (i < 3) await sleep(delays[i]);
-                        else throw new Error(`API Rate Limit / Down (${res.status})`);
-                    } else {
-                        throw new Error(`API Error: ${res.status}`);
-                    }
-                }
-
-                const data = await res.json();
-                const parts = data.candidates?.[0]?.content?.parts || [];
-                let hasCall = false;
-
-                parts.forEach(p => {
-                    if (p.text) {
-                        win.innerHTML += `<div class="text-left"><span class="bg-white text-ink px-3 py-2 rounded-xl inline-block text-xs shadow-sm border border-border">${p.text}</span></div>`;
-                    }
-                    if (p.functionCall) {
-                        hasCall = true;
-                        const actId = 'act_' + Date.now();
-                        pendingAiActions[actId] = { id: actId, name: p.functionCall.name, args: p.functionCall.args, status: 'pending' };
-                        
-                        win.innerHTML += `
-                        <div id="aiCard_${actId}" class="bg-white text-ink p-3 rounded-xl border border-border mt-2 shadow-sm text-left">
-                            <div class="flex items-center gap-1.5 mb-2"><i data-lucide="zap" class="w-3.5 h-3.5 text-purpleZone"></i><span class="text-[10px] font-bold text-ink-muted uppercase tracking-wider">Action Proposed</span></div>
-                            <p class="font-bold text-sm mb-1">${p.functionCall.name.replace(/_/g, ' ')}</p>
-                            <p class="text-[10px] text-ink-muted mb-3 font-mono break-all">${JSON.stringify(p.functionCall.args)}</p>
-                            <div class="flex gap-2 ai-card-actions">
-                                <button onclick="confirmAiAction('${actId}')" class="flex-1 bg-ink text-white font-bold text-xs py-2 rounded-lg active:scale-95">Confirm & Save</button>
-                                <button onclick="cancelAiAction('${actId}')" class="flex-1 bg-canvas text-ink font-bold text-xs py-2 rounded-lg border border-border active:scale-95">Cancel</button>
-                            </div>
-                        </div>`;
-                        lucide.createIcons();
-                    }
-                });
-                win.scrollTop = win.scrollHeight;
-
-                if (!hasCall && parts.length > 0) {
-                    aiChatHistory.push({ role: 'model', parts });
-                }
-            } catch (err) {
-                console.error(err);
-                aiChatHistory.pop(); // Remove user turn
-                win.innerHTML += `<div class="text-left"><span class="bg-red-50 text-red-600 px-3 py-2 rounded-xl inline-block text-xs shadow-sm border border-red-100 text-[10px] font-mono">Error: ${err.message}</span></div>`;
-                win.scrollTop = win.scrollHeight;
-            }
-        };
-
-        window.confirmAiAction = async (id) => {
-            const act = pendingAiActions[id];
-            if(!act || act.status !== 'pending') return;
-            act.status = 'confirmed';
-            
-            const n = act.name; const a = act.args;
-            const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-
-            try {
-                if (n === 'add_expense') {
-                    const c = a.category || 'Other';
-                    const iconMap = {'Food':'utensils', 'Transport':'car', 'Utilities':'zap', 'Shopping':'shopping-bag', 'Entertainment':'film', 'Health':'heart', 'Bills':'receipt', 'Groceries':'shopping-cart', 'Travel':'plane', 'Education':'graduation-cap', 'Personal':'user', 'Gifts':'gift', 'Pets':'paw-print', 'Tech':'smartphone', 'Home':'home', 'Other':'layout-grid'};
-                    await executeTxList([{ type: 'EXPENSE', amt: a.amount, desc: a.description, source: a.source, person: 'Self', date, timestamp: now, category: c, icon: iconMap[c] || 'receipt', syncId: now.toString() }]);
-                } else if (n === 'split_bill') {
-                    const share = Math.round(a.total_amount / ((a.split_with||[]).length + 1));
-                    const txs = [];
-                    if ((a.payer||'Self').toLowerCase() === 'self' || (a.payer||'').toLowerCase() === appData.userName.toLowerCase()) {
-                        txs.push({ type: 'SPLIT_MAIN', amt: a.total_amount, desc: a.description+' (Total)', person: 'Self', source: a.source||'CASH', date, timestamp: now, syncId: now.toString() });
-                        txs.push({ type: 'SPLIT_SHARE', amt: share, desc: a.description+' (My Share)', person: 'Self', source: 'NONE', date, timestamp: now+1, syncId: now.toString() });
-                        (a.split_with||[]).forEach((p, i) => txs.push({ type: 'SPLIT_DEBIT', amt: share, desc: a.description, person: p, source: 'NONE', date, timestamp: now+2+i, syncId: now.toString() }));
-                    } else {
-                        txs.push({ type: 'PAID_BY', amt: share, desc: a.description+` (Paid by ${a.payer})`, person: a.payer, source: 'NONE', date, timestamp: now, syncId: now.toString() });
-                    }
-                    await executeTxList(txs);
-                } else if (n === 'record_friend_payment') {
-                    await executeTxList([{ type: a.type, amt: a.amount, desc: a.description, source: a.source||'CASH', person: a.person, date, timestamp: now, syncId: now.toString() }]);
-                } else if (n === 'transfer_funds') {
-                    const t = a.direction === 'OUT' ? 'TRANSFER_OUT' : 'TRANSFER_IN';
-                    await executeTxList([{ type: t, amt: a.amount, desc: a.description, source: a.source||'CASH', person: 'Self', date, timestamp: now, syncId: now.toString() }]);
-                } else if (n === 'manage_friend') {
-                    if (a.email) { 
-                        await setDoc(doc(collection(db, 'friendRequests')), { from: currentUser.email.toLowerCase(), fromName: appData.userName, to: a.email.toLowerCase(), status: 'pending', timestamp: Date.now() }); 
-                        await setDoc(doc(db, 'users', currentUser.uid, 'contacts', a.name.replace(/[^a-zA-Z0-9]/g, '_')), { name: a.name, linkedEmail: a.email.toLowerCase(), whatsapp: a.whatsapp||'' }, { merge: true });
-                    } else { 
-                        await setDoc(doc(db, 'users', currentUser.uid, 'contacts', a.name.replace(/[^a-zA-Z0-9]/g, '_')), { name: a.name, whatsapp: a.whatsapp||'' }, { merge: true }); 
-                    }
-                } else if (n === 'query_ledger') {
-                    const sb = Object.entries(appData.people).filter(p=>p[1]!==0).map(p=>`${esc(p[0])}: ${p[1]}`).join(', ') || 'No pending balances';
-                    const msg = `**Ledger Summary:**\nCash: ${appData.cash}\nBank: ${appData.bank}\nLimit used: ${appData.week}/${appData.weekLimit}\nBalances: ${sb}`;
-                    const win = document.getElementById('aiChatWindow');
-                    if(win) {
-                        win.innerHTML += `<div class="text-left"><span class="bg-white text-ink px-3 py-2 rounded-xl inline-block text-xs shadow-sm border border-border">${msg.replace(/\n/g,'<br>')}</span></div>`;
-                        win.scrollTop = win.scrollHeight;
-                    }
-                }
-                
-                const c = document.getElementById('aiCard_' + id);
-                if(c) c.querySelector('.ai-card-actions').innerHTML = `<p class="w-full text-center text-[10px] font-bold text-green-600 bg-green-50 py-1.5 rounded">Action Saved</p>`;
-            } catch(e) {
-                customAlert("Error saving AI action: " + e.message);
-            }
-        };
-
-        window.cancelAiAction = (id) => {
-            const act = pendingAiActions[id];
-            if(!act || act.status !== 'pending') return;
-            act.status = 'cancelled';
-            const c = document.getElementById('aiCard_' + id);
-            if(c) c.querySelector('.ai-card-actions').innerHTML = `<p class="w-full text-center text-[10px] font-bold text-ink-muted bg-canvas border border-border py-1.5 rounded">Action Cancelled</p>`;
-        };
-
-        
-        window.wizGoBack = () => {
-            closeModal();
-        };
-
-        window.openWizard = (mode) => {
-            const body = document.getElementById('wizardBody');
-            const footer = document.getElementById('wizardFooter');
-            const title = document.getElementById('wizardTitle');
-            
-            document.getElementById('wizardBackBtn').classList.remove('hidden');
-            
-            let bHtml = '';
-            let fHtml = '';
-            
-            const friendsOpts = Object.keys(appData.people).map(p => `<option value="${p}">${p}</option>`).join('');
-            const catOpts = ALL_CATS.map(c => `<option value="${c.n}">${c.n}</option>`).join('');
-            
-            if (mode === 'expense') {
-                title.innerText = 'Add Expense';
-                bHtml = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
-                    <div class="mt-4 flex items-center gap-3">
-                        <button onclick="openIconPicker()" class="w-12 h-12 rounded-xl border border-border bg-canvas flex items-center justify-center text-ink shrink-0 active:scale-95"><i id="wizIconView" data-lucide="receipt" class="w-6 h-6"></i></button>
-                        <div class="flex-1"><p class="text-xs font-bold text-ink-muted">Icon</p><p class="text-sm font-bold text-ink">Choose Icon</p></div>
-                        <input type="hidden" id="wizIcon" value="receipt">
-                    </div>
-                `;
-                fHtml = `<button onclick="saveWizardExpense()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Expense</button>`;
-            }
-            else if (mode === 'send' || mode === 'receive') {
-                title.innerText = mode === 'send' ? 'Send Money' : 'Receive Money';
-                bHtml = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
-                    <datalist id="friendsListDatalist">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\/option>/g, '')}</datalist>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizNote" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
-                `;
-                fHtml = `<button onclick="saveWizardTransfer('${mode}')" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save ${mode === 'send' ? 'Transfer' : 'Receipt'}</button>`;
-            }
-            else if (mode === 'split') {
-                title.innerText = 'Split Bill';
-                bHtml = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Total Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Paid By</p><input type="text" id="wizPayer" list="friendsListDatalistSelf" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Self or Friend Name" value="Self"></div>
-                    <datalist id="friendsListDatalistSelf"><option value="Self">${friendsOpts.replace(/<option value="/g, '<option value="').replace(/<\/option>/g, '')}</datalist>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Split Mode</p><select id="wizSplitMode" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="Equal">Equal</option><option value="Exact Amounts">Exact Amounts</option><option value="Percentages">Percentages</option></select></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Split With (comma separated names)</p><input type="text" id="wizSplitWith" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Friend1, Friend2"></div>
-                    <div id="wizCustomSplits" class="mt-4 space-y-2 hidden"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet (if Self paid)</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
-                `;
-                fHtml = `<button onclick="saveWizardSplit()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Split</button>`;
-            }
-            else if (mode === 'paidFor' || mode === 'paidBy') {
-                title.innerText = mode === 'paidFor' ? 'Paid For Friend' : 'Paid By Friend';
-                bHtml = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend</p><input type="text" id="wizFriend" list="friendsListDatalist" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="Name"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Description</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Category</p><select id="wizCat" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none">${catOpts}</select></div>
-                    <div class="mt-4" ${mode === 'paidBy' ? 'style="display:none;"' : ''}><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
-                `;
-                fHtml = `<button onclick="saveWizardPaid('${mode}')" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save</button>`;
-            }
-            else if (mode === 'transfer') {
-                title.innerText = 'Transfer Cash ⇄ Bank';
-                bHtml = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Direction</p><select id="wizDir" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="TRF_DEP">Cash -> Bank (Deposit)</option><option value="TRF_WDL">Bank -> Cash (Withdraw)</option></select></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Fee / Tax</p><input type="number" id="wizTax" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" value="0"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Note</p><input type="text" id="wizNote" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                `;
-                fHtml = `<button onclick="saveWizardCashBank()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Transfer</button>`;
-            }
-            else if (mode === 'subscriptions') {
-                title.innerText = 'Add Subscription';
-                bHtml = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Name</p><input type="text" id="wizName" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Due Date</p><input type="text" id="wizDate" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="e.g. 5th of every month"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
-                    <div class="mt-4 flex items-center gap-3">
-                        <button onclick="openIconPicker()" class="w-12 h-12 rounded-xl border border-border bg-canvas flex items-center justify-center text-ink shrink-0 active:scale-95"><i id="wizIconView" data-lucide="calendar-clock" class="w-6 h-6"></i></button>
-                        <div class="flex-1"><p class="text-xs font-bold text-ink-muted">Icon</p><p class="text-sm font-bold text-ink">Choose Icon</p></div>
-                        <input type="hidden" id="wizIcon" value="calendar-clock">
-                    </div>
-                `;
-                fHtml = `<button onclick="saveWizardSub()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Subscription</button>`;
-            }
-            else if (mode === 'addFriend') {
-                title.innerText = 'Add Friend';
-                bHtml = `
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Friend Name</p><input type="text" id="wizName" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Linked Email (Optional)</p><input type="email" id="wizEmail" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="To auto-sync splits"></div>
-                    <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">WhatsApp (Optional)</p><input type="text" id="wizWa" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" placeholder="e.g. +923001234567"></div>
-                `;
-                fHtml = `<button onclick="saveWizardFriend()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Friend</button>`;
-            }
-            else if (mode === 'lostCash') {
-                title.innerText = 'Adjust Cash Balance';
-                bHtml = `
-                    <div class="mb-4 bg-canvas p-4 rounded-xl border border-border"><p class="text-sm text-ink-muted">System Cash: <span class="font-bold text-ink">${appData.cash} PKR</span></p></div>
-                    <div><p class="text-xs font-bold text-ink-muted mb-1">Actual Cash in Hand</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                `;
-                fHtml = `<button onclick="saveWizardLostCash()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Update Balance</button>`;
-            }
-
-            body.innerHTML = bHtml;
-            footer.innerHTML = fHtml;
-            
-            openModal('wizard');
-            window.makeSelectsCustom();
-            lucide.createIcons();
-            
-            if (mode === 'split') {
-                const renderSplits = () => {
-                    const mode = document.getElementById('wizSplitMode').value;
-                    const totalStr = document.getElementById('wizAmt').value;
-                    const total = parseFloat(totalStr) || 0;
-                    const friendsStr = document.getElementById('wizSplitWith').value;
-                    const friends = friendsStr.split(',').map(s=>s.trim()).filter(Boolean);
-                    const container = document.getElementById('wizCustomSplits');
-                    
-                    if (mode === 'Equal' || friends.length === 0) {
-                        container.classList.add('hidden');
-                        container.innerHTML = '';
-                        return;
-                    }
-                    container.classList.remove('hidden');
-                    const allPeople = ['Self', ...friends];
-                    let html = `<p class="text-xs font-bold text-ink-muted mb-1">${mode === 'Percentages' ? 'Percentage' : 'Amount'} per person</p>`;
-                    allPeople.forEach((p, idx) => {
-                        html += `<div class="flex items-center justify-between gap-2"><span class="text-sm font-bold w-24 truncate">${esc(p)}</span><input type="number" id="split_share_${idx}" data-name="${esc(p)}" class="custom-split-val flex-1 text-right text-sm bg-canvas border border-border rounded-xl px-3 py-2 outline-none" placeholder="${mode === 'Percentages' ? '%' : 'PKR'}"></div>`;
-                    });
-                    container.innerHTML = html;
-                };
-                document.getElementById('wizSplitMode').addEventListener('change', renderSplits);
-                document.getElementById('wizSplitWith').addEventListener('input', renderSplits);
-                document.getElementById('wizAmt').addEventListener('input', renderSplits);
-            }
-        };
-
-        window.saveWizardExpense = async () => {
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const desc = document.getElementById('wizDesc').value;
-            const cat = document.getElementById('wizCat').value;
-            const source = document.getElementById('wizSource').value;
-            const icon = document.getElementById('wizIcon').value;
-            if (!amt || !desc) return customAlert("Amount and description required");
-            const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-            await executeTxList([{ type: 'EXPENSE', amt, desc, source, person: 'Self', date, timestamp: now, category: cat, icon, syncId: now.toString() }]);
-            closeModal();
-        };
-
-        window.saveWizardTransfer = async (mode) => {
-            const friend = document.getElementById('wizFriend').value;
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const note = document.getElementById('wizNote').value;
-            const source = document.getElementById('wizSource').value;
-            if (!amt || !friend) return customAlert("Amount and friend required");
-            const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-            const type = mode === 'send' ? 'TRANSFER_OUT' : 'TRANSFER_IN';
-            await executeTxList([{ type, amt, desc: note || (mode === 'send' ? 'Sent Money' : 'Received Money'), source, person: friend, date, timestamp: now, syncId: now.toString() }]);
-            closeModal();
-        };
-
-        window.saveWizardSplit = async () => {
-            const total = parseFloat(document.getElementById('wizAmt').value);
-            const desc = document.getElementById('wizDesc').value;
-            const cat = document.getElementById('wizCat').value;
-            const payer = document.getElementById('wizPayer').value || 'Self';
-            const splitMode = document.getElementById('wizSplitMode').value;
-            const splitWithStr = document.getElementById('wizSplitWith').value;
-            const source = document.getElementById('wizSource').value;
-            if (!total || !desc || !splitWithStr) return customAlert("Total, description, and friends required");
-            
-            const splitWith = splitWithStr.split(',').map(s=>s.trim()).filter(Boolean);
-            const allPeople = ['Self', ...splitWith];
-            const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-            const txs = [];
-            
-            let shares = {};
-            if (splitMode === 'Equal') {
-                const eqShare = Math.round(total / allPeople.length);
-                allPeople.forEach(p => shares[p] = eqShare);
-            } else {
-                let sum = 0;
-                document.querySelectorAll('.custom-split-val').forEach(inp => {
-                    const val = parseFloat(inp.value) || 0;
-                    shares[inp.dataset.name] = val;
-                    sum += val;
-                });
-                if (splitMode === 'Percentages') {
-                    if (Math.abs(sum - 100) > 0.1) return customAlert("Percentages must sum to 100%");
-                    allPeople.forEach(p => shares[p] = Math.round((shares[p] / 100) * total));
-                } else if (splitMode === 'Exact Amounts') {
-                    if (Math.abs(sum - total) > 0.1) return customAlert("Amounts must sum to total " + total);
-                }
-            }
-            
-            if (payer.toLowerCase() === 'self') {
-                txs.push({ type: 'SPLIT_MAIN', amt: total, desc: desc+' (Total)', person: 'Self', source, category: cat, date, timestamp: now, syncId: now.toString() });
-                txs.push({ type: 'SPLIT_SHARE', amt: shares['Self'], desc: desc+' (My Share)', person: 'Self', source: 'NONE', category: cat, date, timestamp: now+1, syncId: now.toString() });
-                splitWith.forEach((p, i) => txs.push({ type: 'SPLIT_DEBIT', amt: shares[p], desc, person: p, source: 'NONE', category: cat, date, timestamp: now+2+i, syncId: now.toString() }));
-            } else {
-                txs.push({ type: 'PAID_BY', amt: shares['Self'], desc: desc+` (Paid by ${payer})`, person: payer, source: 'NONE', category: cat, date, timestamp: now, syncId: now.toString() });
-                // We're skipping creating SPLIT_MAIN and SPLIT_DEBIT on our end if someone else paid, 
-                // just recording PAID_BY for our own share as per the existing logic
-            }
-            await executeTxList(txs);
-            closeModal();
-        };
-
-        window.saveWizardPaid = async (mode) => {
-            const friend = document.getElementById('wizFriend').value;
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const desc = document.getElementById('wizDesc').value;
-            const cat = document.getElementById('wizCat').value;
-            const source = mode === 'paidFor' ? document.getElementById('wizSource').value : 'NONE';
-            if (!amt || !friend || !desc) return customAlert("Amount, friend, and description required");
-            const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-            const type = mode === 'paidFor' ? 'PAID_FOR' : 'PAID_BY';
-            await executeTxList([{ type, amt, desc, source, person: friend, category: cat, date, timestamp: now, syncId: now.toString() }]);
-            closeModal();
-        };
-
-        window.saveWizardCashBank = async () => {
-            const type = document.getElementById('wizDir').value;
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const tax = parseInt(document.getElementById('wizTax').value, 10) || 0;
-            const desc = document.getElementById('wizNote').value || 'Transfer';
-            if (!amt) return customAlert("Amount required");
-            const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-            await executeTxList([{ type, amt, tax, desc, source: 'CASH', person: 'Self', date, timestamp: now, syncId: now.toString() }]);
-            closeModal();
-        };
-
-        window.saveWizardSub = async () => {
-            const name = document.getElementById('wizName').value;
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const dueDate = document.getElementById('wizDate').value;
-            const source = document.getElementById('wizSource').value;
-            const icon = document.getElementById('wizIcon').value;
-            if (!name || !amt) return customAlert("Name and amount required");
-            
-            const docRef = doc(collection(db, 'users', currentUser.uid, 'subscriptions'));
-            await setDoc(docRef, { name, amt, dueDate, source, icon });
-            closeModal();
-        };
-
-        window.saveWizardFriend = async () => {
-            const name = document.getElementById('wizName').value;
-            const email = document.getElementById('wizEmail').value;
-            const wa = document.getElementById('wizWa').value;
-            if (!name) return customAlert("Friend name required");
-            
-            if (email) {
-                const reqRef = doc(collection(db, 'friendRequests'));
-                await setDoc(reqRef, { from: currentUser.email.toLowerCase(), fromName: appData.userName, to: email.toLowerCase(), status: 'pending', timestamp: Date.now() });
-                await setDoc(doc(db, 'users', currentUser.uid, 'contacts', name.replace(/[^a-zA-Z0-9]/g, '_')), { name, linkedEmail: email.toLowerCase(), whatsapp: wa }, { merge: true });
-            } else {
-                await setDoc(doc(db, 'users', currentUser.uid, 'contacts', name.replace(/[^a-zA-Z0-9]/g, '_')), { name, whatsapp: wa }, { merge: true });
-            }
-            closeModal();
-        };
-
-        window.saveWizardLostCash = async () => {
-            const actual = parseInt(document.getElementById('wizAmt').value, 10);
-            if (isNaN(actual)) return customAlert("Actual amount required");
-            const diff = actual - appData.cash;
-            if (diff === 0) { closeModal(); return; }
-            
-            const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-            await executeTxList([{ type: 'BALANCE_CORRECTION', amt: diff, desc: 'Balance Correction', source: 'CASH', person: 'Self', date, timestamp: now, syncId: now.toString(), icon: 'ghost' }]);
-            closeModal();
-        };
-
-        window.openAddMoneyModal = () => {
-            const body = document.getElementById('wizardBody');
-            const footer = document.getElementById('wizardFooter');
-            const title = document.getElementById('wizardTitle');
-            
-            title.innerText = 'Add Money';
-            document.getElementById('wizardBackBtn').classList.add('hidden');
-            
-            body.innerHTML = `
-                <div><p class="text-xs font-bold text-ink-muted mb-1">Amount</p><input type="number" id="wizAmt" class="w-full text-2xl font-bold bg-canvas border border-border rounded-xl px-4 py-3 outline-none"></div>
-                <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Source / Note</p><input type="text" id="wizDesc" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none" value="Income"></div>
-                <div class="mt-4"><p class="text-xs font-bold text-ink-muted mb-1">Wallet</p><select id="wizSource" class="w-full text-sm bg-canvas border border-border rounded-xl px-4 py-3 outline-none"><option value="CASH">Cash</option><option value="BANK">Bank / Digital</option></select></div>
-            `;
-            footer.innerHTML = `<button onclick="saveAddMoney()" class="w-full py-3 bg-ink text-white font-bold rounded-xl active:scale-95">Save Income</button>`;
-            openModal('wizard');
-            window.makeSelectsCustom();
-        };
-
-        window.saveAddMoney = async () => {
-            const amt = parseInt(document.getElementById('wizAmt').value, 10);
-            const desc = document.getElementById('wizDesc').value;
-            const source = document.getElementById('wizSource').value;
-            if (!amt) return;
-            const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-            await executeTxList([{ type: 'INCOME', amt, desc, source, person: 'Self', date, timestamp: now, syncId: now.toString(), icon: 'plus' }]);
-            closeModal();
-        };
-
-        window.showWeekDetails = () => {
-            const limitType = appData.limitType || 'weekly';
-            customAlert(`Current ${limitType} spend: ${appData.week.toLocaleString()} PKR\nBudget remaining: ${(appData.weekLimit - appData.week).toLocaleString()} PKR`, `${limitType.charAt(0).toUpperCase() + limitType.slice(1)} Budget`);
-        };
-
-        window.openSettle = (name) => {
-            window.currentSettleName = name;
-            document.getElementById('settleTitle').innerText = `Settle with ${esc(name)}`;
-            const meta = appData.contactsMeta[name.replace(/[^a-zA-Z0-9]/g, '_')] || {};
-            
-            const waBtn = document.getElementById('settleWaBtn');
-            if (meta.whatsapp) {
-                waBtn.classList.remove('hidden');
-                waBtn.onclick = () => {
-                    const bal = appData.people[name] || 0;
-                    const text = bal > 0 ? `Hey! Just a reminder to settle ${bal} PKR on Splitify.` : `Hey! I am ready to settle ${Math.abs(bal)} PKR on Splitify.`;
-                    window.open(`https://wa.me/${meta.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(text)}`, '_blank');
-                };
-            } else {
-                waBtn.classList.add('hidden');
-            }
-            
-            openModal('settle');
-        };
-
-        window.confirmSettle = async (source) => {
-            const name = window.currentSettleName;
-            const bal = appData.people[name];
-            if (!bal) return closeModal();
-            
-            const amt = Math.abs(bal);
-            const type = bal > 0 ? 'TRANSFER_IN' : 'TRANSFER_OUT';
-            
-            const now = Date.now();
-            const date = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-            await executeTxList([{ type, amt, desc: 'Settled Balance', source, person: name, date, timestamp: now, syncId: now.toString(), icon: 'handshake' }]);
-            closeModal();
-        };
-
-        window.acceptFriend = async (reqId, fromEmail, fromName) => {
-            const reqRef = doc(db, 'friendRequests', reqId);
-            await updateDoc(reqRef, { status: 'accepted', toName: appData.userName });
-            await setDoc(doc(db, 'users', currentUser.uid, 'contacts', fromName.replace(/[^a-zA-Z0-9]/g, '_')), { name: fromName, linkedEmail: fromEmail, balance: 0 }, { merge: true });
         };
 
         if ('serviceWorker' in navigator) {
