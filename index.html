@@ -173,7 +173,7 @@
                 </div>
             </div>
 
-            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.2</p>
+            <p class="text-center text-[9px] font-bold text-ink-faint mt-4 mb-4 uppercase tracking-widest">Splitify v11.3</p>
         </div>
         <!-- Balances Tab -->
         <div id="viewBalances" class="flex-1 overflow-y-auto hide-scroll pb-24 hidden px-4 pt-6 bg-canvas">
@@ -1511,7 +1511,9 @@
                     const mode = document.getElementById('wizSplitMode').value;
                     const totalStr = document.getElementById('wizAmt').value;
                     const total = parseFloat(totalStr) || 0;
-                    const friends = Array.from(document.querySelectorAll('#wizFriendPills .selected-pill')).map(p => p.getAttribute('data-name'));
+                    const payer = document.getElementById('wizPayer')?.value || 'Self';
+                      let friends = Array.from(document.querySelectorAll('#wizFriendPills .selected-pill')).map(p => p.getAttribute('data-name'));
+                      if (payer !== 'Self') friends = friends.filter(f => f !== payer);
                     const container = document.getElementById('wizCustomSplits');
                     
                     if (mode === 'Equal Split' || friends.length === 0) {
@@ -1590,7 +1592,8 @@
             const payer = document.getElementById('wizPayer').value || 'Self';
             const splitMode = document.getElementById('wizSplitMode').value;
             const source = document.getElementById('wizSource').value;
-            const splitWith = Array.from(document.querySelectorAll('#wizFriendPills .selected-pill')).map(p => p.getAttribute('data-name'));
+            let splitWith = Array.from(document.querySelectorAll('#wizFriendPills .selected-pill')).map(p => p.getAttribute('data-name'));
+              if (payer !== 'Self') splitWith = splitWith.filter(f => f !== payer);
             if (!total || !desc || splitWith.length === 0) return customAlert("Total, description, and friends required");
             const allPeople = ['Self', ...splitWith];
             const now = Date.now();
@@ -1621,8 +1624,9 @@
                 txs.push({ type: 'SPLIT_SHARE', amt: shares['Self'], desc: desc+' (My Share)', person: 'Self', source: 'NONE', category: cat, date, timestamp: now+1, syncId: now.toString() });
                 splitWith.forEach((p, i) => txs.push({ type: 'SPLIT_DEBIT', amt: shares[p], desc, person: p, source: 'NONE', category: cat, date, timestamp: now+2+i, syncId: now.toString() }));
             } else {
-                txs.push({ type: 'PAID_BY', amt: shares['Self'], desc: desc+` (Paid by ${payer})`, person: payer, source: 'NONE', category: cat, date, timestamp: now, syncId: now.toString() });
-            }
+                  if (!shares['Self']) return customAlert("Your own share is missing or 0");
+                  txs.push({ type: 'PAID_BY', amt: shares['Self'], desc: desc+` (Paid by ${payer})`, person: payer, source: 'NONE', category: cat, date, timestamp: now, syncId: now.toString() });
+              }
             await executeTxList(txs);
             closeModal();
         };
